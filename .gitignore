@@ -13,5 +13,9 @@ CMakeUserPresets.json
 *.log
 *.tlog
 
-# Keep release DLL at repo root
+# Runtime-generated config
+PracticeHard.ini
+
+# Keep release DLL and source archive at repo root
 !PracticeHard.dll
+!PracticeHard_src.zip
