@@ -9,9 +9,9 @@
 
 ## 導入方法
 
-1. `th123\Modules\PracticeHard\` フォルダを作成し、`PracticeHard.dll` を配置します。
-2. `SWRSToys.ini` の `[Module]` セクションに以下を追記します。
+1. `th123\modules\PracticeHard\` フォルダを作成し、`PracticeHard.dll` を配置します。
+2. `SWRSToys.ini` の `[module]` セクションに以下を追記します。
    ```ini
-   PracticeHard=Modules/PracticeHard/PracticeHard.dll
+   PracticeHard=modules/PracticeHard/PracticeHard.dll
    ```
 3. 初回起動時に `PracticeHard.ini` および全20キャラ分のマクロ用フォルダが自動生成されます。
