@@ -891,14 +891,25 @@ bool g_postGuardArmed = false;
 bool g_postGuardCounting = false;
 int g_postGuardDelayRemaining = 0;
 int g_postGuardRolledMode = AFTER_GUARD_NONE;
+bool g_postGuardPreCheckDone = false;
+bool g_postGuardPreRolled = false;
+int g_postGuardPreRolledMode = AFTER_GUARD_NONE;
+bool g_postGuardPreMacroCounting = false;
+int g_postGuardPreMacroDelayRemaining = 0;
+bool g_postGuardPreFired = false;
 bool g_postAirGuardArmed = false;
 bool g_postAirGuardCounting = false;
 int g_postAirGuardDelayRemaining = 0;
+bool g_postAirGuardPreMacroCounting = false;
+int g_postAirGuardPreMacroDelayRemaining = 0;
+bool g_postAirGuardPreFired = false;
 bool g_postBeArmed = false;
 bool g_postBeCounting = false;
 int g_postBeDelayRemaining = 0;
 bool g_postBeFiredForCurrentBe = false;
 bool g_postBeIsAir = false;
+bool g_postBePreMacroCounting = false;
+int g_postBePreMacroDelayRemaining = 0;
 bool g_wakeupArmed = false;
 bool g_wakeupCounting = false;
 int g_wakeupDelayRemaining = 0;
@@ -908,9 +919,18 @@ bool g_wakeupPreRolled = false;
 int g_wakeupPreRolledMode = AFTER_GUARD_NONE;
 bool g_wakeupPreMacroCounting = false;
 int g_wakeupPreMacroDelayRemaining = 0;
+bool g_wakeupPreFired = false;
 bool g_postHitArmed = false;
 bool g_postHitCounting = false;
 int g_postHitDelayRemaining = 0;
+bool g_postHitPreMacroCounting = false;
+int g_postHitPreMacroDelayRemaining = 0;
+bool g_postHitPreFired = false;
+void resetPostGuardReversalState();
+void resetPostAirGuardReversalState();
+void resetPostBeReversalState();
+void resetWakeupReversalState();
+void resetPostHitReversalState();
 int g_timedGuardFrames = 0;
 bool g_backWalkApplied = false;
 bool g_postGuardCleanupNextFrame = false;
@@ -1074,10 +1094,30 @@ void reset1PMacroRecording()
 }
 
 // 2P macro playback state (driven in P2_ReadInputs)
+constexpr int kPreRecoveryMacroLeadFrames = 5;
+
+enum class MacroPlayOrigin : int {
+	Normal = 0,
+	GuardMid = 1,
+	PreRecovery = 2,
+};
+
+enum class PreRecoverySource : int {
+	None = 0,
+	AfterGuard = 1,
+	Wakeup = 2,
+	AfterHit = 3,
+	AfterAirGuard = 4,
+	AfterBe = 5,
+};
+
 std::vector<MacroInputState> g_macroPlayFrames;
 size_t g_macroPlayIndex = 0;
 bool g_macroPlaying = false;
 SokuLib::KeyInput g_macroPlayInputState{};
+MacroPlayOrigin g_macroPlayOrigin = MacroPlayOrigin::Normal;
+PreRecoverySource g_macroPreRecoverySource = PreRecoverySource::None;
+unsigned short g_macroPreStartComboHits = 0;
 
 void stopMacroPlayback()
 {
@@ -1085,6 +1125,9 @@ void stopMacroPlayback()
 	g_macroPlayIndex = 0;
 	g_macroPlayFrames.clear();
 	g_macroPlayInputState = SokuLib::KeyInput{};
+	g_macroPlayOrigin = MacroPlayOrigin::Normal;
+	g_macroPreRecoverySource = PreRecoverySource::None;
+	g_macroPreStartComboHits = 0;
 }
 
 // 1P macro playback state (driven in P1_ReadInputs)
@@ -4329,25 +4372,11 @@ PracticeMenu *__fastcall PracticeMenu_OnDestruct(PracticeMenu *This, int, unsign
 	g_airTechDelayRemaining = 0;
 	g_groundTechRolled = false;
 	resetGuardReversalState();
-	g_postGuardArmed = false;
-	g_postGuardCounting = false;
-	g_postGuardDelayRemaining = 0;
-	g_postGuardRolledMode = AFTER_GUARD_NONE;
-	g_postAirGuardArmed = false;
-	g_postAirGuardCounting = false;
-	g_postAirGuardDelayRemaining = 0;
-	g_postBeArmed = false;
-	g_postBeCounting = false;
-	g_postBeDelayRemaining = 0;
-	g_postBeFiredForCurrentBe = false;
-	g_postBeIsAir = false;
-	g_wakeupArmed = false;
-	g_wakeupCounting = false;
-	g_wakeupDelayRemaining = 0;
-	g_wakeupRolledMode = AFTER_GUARD_NONE;
-	g_postHitArmed = false;
-	g_postHitCounting = false;
-	g_postHitDelayRemaining = 0;
+	resetPostGuardReversalState();
+	resetPostAirGuardReversalState();
+	resetPostBeReversalState();
+	resetWakeupReversalState();
+	resetPostHitReversalState();
 	g_timedGuardFrames = 0;
 	g_backWalkApplied = false;
 	g_postGuardCleanupNextFrame = false;
@@ -4379,6 +4408,12 @@ bool isCharWakeupAction(SokuLib::Action action)
 bool isCharHitAction(SokuLib::Action action)
 {
 	return action >= SokuLib::ACTION_STAND_GROUND_HIT_SMALL_HITSTUN && action <= 142;
+}
+
+bool isGroundHitstunAction(SokuLib::Action action)
+{
+	return action >= SokuLib::ACTION_STAND_GROUND_HIT_SMALL_HITSTUN &&
+	       action < SokuLib::ACTION_AIR_HIT_SMALL_HITSTUN;
 }
 
 bool isCharGuardCancelAction(SokuLib::Action action)
@@ -5445,25 +5480,11 @@ SokuLib::Battle *__fastcall Battle_OnDestruct(SokuLib::Battle *This, int, char u
 	g_injectP1MacroInputThisCall = false;
 	g_p1InputSaved = false;
 	resetGuardReversalState();
-	g_postGuardArmed = false;
-	g_postGuardCounting = false;
-	g_postGuardDelayRemaining = 0;
-	g_postGuardRolledMode = AFTER_GUARD_NONE;
-	g_postAirGuardArmed = false;
-	g_postAirGuardCounting = false;
-	g_postAirGuardDelayRemaining = 0;
-	g_postBeArmed = false;
-	g_postBeCounting = false;
-	g_postBeDelayRemaining = 0;
-	g_postBeFiredForCurrentBe = false;
-	g_postBeIsAir = false;
-	g_wakeupArmed = false;
-	g_wakeupCounting = false;
-	g_wakeupDelayRemaining = 0;
-	g_wakeupRolledMode = AFTER_GUARD_NONE;
-	g_postHitArmed = false;
-	g_postHitCounting = false;
-	g_postHitDelayRemaining = 0;
+	resetPostGuardReversalState();
+	resetPostAirGuardReversalState();
+	resetPostBeReversalState();
+	resetWakeupReversalState();
+	resetPostHitReversalState();
 	g_timedGuardFrames = 0;
 	g_backWalkApplied = false;
 	g_postGuardCleanupNextFrame = false;
@@ -5705,6 +5726,12 @@ void resetPostGuardReversalState()
 	g_postGuardCounting = false;
 	g_postGuardDelayRemaining = 0;
 	g_postGuardRolledMode = AFTER_GUARD_NONE;
+	g_postGuardPreCheckDone = false;
+	g_postGuardPreRolled = false;
+	g_postGuardPreRolledMode = AFTER_GUARD_NONE;
+	g_postGuardPreMacroCounting = false;
+	g_postGuardPreMacroDelayRemaining = 0;
+	g_postGuardPreFired = false;
 }
 
 void resetPostAirGuardReversalState()
@@ -5712,6 +5739,9 @@ void resetPostAirGuardReversalState()
 	g_postAirGuardArmed = false;
 	g_postAirGuardCounting = false;
 	g_postAirGuardDelayRemaining = 0;
+	g_postAirGuardPreMacroCounting = false;
+	g_postAirGuardPreMacroDelayRemaining = 0;
+	g_postAirGuardPreFired = false;
 }
 
 void resetPostBeReversalState()
@@ -5721,6 +5751,8 @@ void resetPostBeReversalState()
 	g_postBeDelayRemaining = 0;
 	g_postBeFiredForCurrentBe = false;
 	g_postBeIsAir = false;
+	g_postBePreMacroCounting = false;
+	g_postBePreMacroDelayRemaining = 0;
 }
 
 bool isGroundBorderEscapeAction(SokuLib::Action action)
@@ -5753,6 +5785,7 @@ void resetWakeupReversalState()
 	g_wakeupPreRolledMode = AFTER_GUARD_NONE;
 	g_wakeupPreMacroCounting = false;
 	g_wakeupPreMacroDelayRemaining = 0;
+	g_wakeupPreFired = false;
 }
 
 int getRemainingActionFrames(const SokuLib::CharacterManager &chr)
@@ -5800,11 +5833,76 @@ int getRemainingActionFrames(const SokuLib::CharacterManager &chr)
 	return remaining;
 }
 
+int getRemainingBorderEscapeFrames(const SokuLib::CharacterManager &chr)
+{
+	static_assert(sizeof(SokuLib::FrameData) == 0xA8, "Unexpected FrameData size");
+	const auto *seqBytes = reinterpret_cast<const char *>(chr.objectBase.frameDataReader);
+	if (!seqBytes)
+		return -1;
+
+	const auto *curFrameData = chr.objectBase.frameData;
+	const DWORD curFlags = curFrameData
+		? *reinterpret_cast<const DWORD *>(reinterpret_cast<const char *>(curFrameData) + 0x4C)
+		: 0u;
+	if (chr.objectBase.actionBlockId >= 1 && (curFlags & 0x20u) != 0)
+		return 0;
+
+	const int poseDur = static_cast<int>(chr.objectBase.animationSubFrameMax);
+	const int poseElapsed = static_cast<int>(chr.objectBase.animationSubFrame);
+	int remaining = (poseDur > poseElapsed) ? (poseDur - poseElapsed) : 0;
+	int blockId = static_cast<int>(chr.objectBase.actionBlockId);
+
+	const auto *curBegin = *reinterpret_cast<const char *const *>(seqBytes + 0x04);
+	const auto *curEnd = *reinterpret_cast<const char *const *>(seqBytes + 0x08);
+	if (curBegin != nullptr && curEnd != nullptr && curEnd >= curBegin) {
+		const size_t poseCount = static_cast<size_t>(curEnd - curBegin) / 0xA8u;
+		const size_t curPose = static_cast<size_t>(chr.objectBase.animationCounter);
+		for (size_t p = curPose + 1; p < poseCount; ++p) {
+			const char *posePtr = curBegin + p * 0xA8u;
+			const DWORD flags = *reinterpret_cast<const DWORD *>(posePtr + 0x4Cu);
+			if (blockId >= 1 && (flags & 0x20u) != 0)
+				return remaining;
+			const short dur = *reinterpret_cast<const short *>(posePtr + 0x08u);
+			if (dur > 0)
+				remaining += static_cast<int>(dur);
+		}
+	}
+
+	const auto *nextSeq = *reinterpret_cast<const char *const *>(seqBytes + 0x1C);
+	int guardSteps = 0;
+	while (nextSeq != nullptr && nextSeq != seqBytes && guardSteps < 32) {
+		const auto *prevPtr = *reinterpret_cast<const char *const *>(nextSeq + 0x18);
+		if (prevPtr == nullptr)
+			break;
+		++blockId;
+		const auto *nBegin = *reinterpret_cast<const char *const *>(nextSeq + 0x04);
+		const auto *nEnd = *reinterpret_cast<const char *const *>(nextSeq + 0x08);
+		if (nBegin != nullptr && nEnd != nullptr && nEnd >= nBegin) {
+			const size_t nCount = static_cast<size_t>(nEnd - nBegin) / 0xA8u;
+			for (size_t p = 0; p < nCount; ++p) {
+				const char *posePtr = nBegin + p * 0xA8u;
+				const DWORD flags = *reinterpret_cast<const DWORD *>(posePtr + 0x4Cu);
+				if (blockId >= 1 && (flags & 0x20u) != 0)
+					return remaining;
+				const short dur = *reinterpret_cast<const short *>(posePtr + 0x08u);
+				if (dur > 0)
+					remaining += static_cast<int>(dur);
+			}
+		}
+		nextSeq = *reinterpret_cast<const char *const *>(nextSeq + 0x1C);
+		++guardSteps;
+	}
+	return remaining;
+}
+
 void resetPostHitReversalState()
 {
 	g_postHitArmed = false;
 	g_postHitCounting = false;
 	g_postHitDelayRemaining = 0;
+	g_postHitPreMacroCounting = false;
+	g_postHitPreMacroDelayRemaining = 0;
+	g_postHitPreFired = false;
 }
 
 void clearDummyNeutralKeyMap(SokuLib::CharacterManager &p2)
@@ -6282,6 +6380,9 @@ void updateGuardReversal(SokuLib::CharacterManager &p2)
 		(action >= SokuLib::ACTION_WRONGBLOCK_HIGH_SMALL_BLOCKSTUN &&
 		 action <= SokuLib::ACTION_WRONGBLOCK_LOW_HUGE_BLOCKSTUN);
 	const bool isZeniOnce = (!isAirGuard && groundMode == GUARD_REV_ZENI_ONCE);
+	const bool isMacroGuardRev = isAirGuard
+		? (airMode == 3 || airMode == 4)
+		: (groundMode == GUARD_REV_MACRO || groundMode == GUARD_REV_RANDOM_MACRO);
 
 	const bool inAnyGuard = isAirGuard
 		? (airMode != 0)
@@ -6296,9 +6397,9 @@ void updateGuardReversal(SokuLib::CharacterManager &p2)
 	if (g_continuousGuardCount <= 0)
 		g_continuousGuardCount = 1;
 
-	// When Action Overwrite is ON (and not Zeni-Once), do not fire during wrong-block,
+	// When Action Overwrite is ON (and not Zeni-Once / Macro), do not fire during wrong-block,
 	// while preserving g_continuousGuardCount across the continuous blockstring.
-	if (!isAirGuard && isGroundWrongBlock && overwrite && !isZeniOnce) {
+	if (!isAirGuard && isGroundWrongBlock && overwrite && !isZeniOnce && !isMacroGuardRev) {
 		g_guardReversalActive = false;
 		g_guardReversalFired = false;
 		g_guardReversalDelayRemaining = 0;
@@ -6311,7 +6412,8 @@ void updateGuardReversal(SokuLib::CharacterManager &p2)
 
 	const bool oppTimeStop =
 		(p2.objectBase.opponent != nullptr && p2.objectBase.opponent->timeStop > 0);
-	if (p2.objectBase.hitstop > 0 || oppTimeStop)
+	// Macro / Random Macro starts immediately from the guard frame without waiting for hitstop to end.
+	if ((!isMacroGuardRev && p2.objectBase.hitstop > 0) || oppTimeStop)
 		return;
 
 	if (g_guardReversalPendingBeDir >= 0) {
@@ -6379,20 +6481,22 @@ void updateGuardReversal(SokuLib::CharacterManager &p2)
 		} else if (airMode == 3 || airMode == 4) {
 			const bool started = (airMode == 4) ? startRandomMacroPlayback(p2) : startMacroPlayback(p2);
 			if (started) {
+				g_macroPlayOrigin = MacroPlayOrigin::GuardMid;
 				stepMacroPlayback(p2);
 				triggered = true;
 			}
 		}
-	} else if (isGroundRightBlock) {
+	} else if (isGroundRightBlock || (isGroundWrongBlock && isMacroGuardRev)) {
 		if (groundMode == GUARD_REV_MACRO || groundMode == GUARD_REV_RANDOM_MACRO) {
 			const bool started = (groundMode == GUARD_REV_RANDOM_MACRO)
 				? startRandomMacroPlayback(p2)
 				: startMacroPlayback(p2);
 			if (started) {
+				g_macroPlayOrigin = MacroPlayOrigin::GuardMid;
 				stepMacroPlayback(p2);
 				triggered = true;
 			}
-		} else {
+		} else if (isGroundRightBlock) {
 			triggered = tryTriggerGuardReversal(p2, groundMode);
 		}
 	}
@@ -7260,6 +7364,9 @@ bool startMacroPlaybackFromFrames(SokuLib::CharacterManager &p2, std::vector<Mac
 	g_macroPlayIndex = 0;
 	g_macroPlayInputState = SokuLib::KeyInput{};
 	g_macroPlaying = true;
+	g_macroPlayOrigin = MacroPlayOrigin::Normal;
+	g_macroPreRecoverySource = PreRecoverySource::None;
+	g_macroPreStartComboHits = 0;
 	return true;
 }
 
@@ -7609,6 +7716,7 @@ void __fastcall P2_ReadInputs(SokuLib::CharacterManager *This)
 		resetGuardReversalState();
 		resetPostGuardReversalState();
 		resetPostAirGuardReversalState();
+		resetPostBeReversalState();
 		resetWakeupReversalState();
 		resetPostHitReversalState();
 		g_timedGuardFrames = 0;
@@ -7636,6 +7744,31 @@ void __fastcall P2_ReadInputs(SokuLib::CharacterManager *This)
 		SokuLib::practiceSettings != nullptr &&
 		SokuLib::practiceSettings->state != SokuLib::DUMMY_STATE_2P_CONTROL;
 
+	if (activePractice && g_macroPlaying && g_macroPlayOrigin == MacroPlayOrigin::PreRecovery) {
+		const auto preAct = This->objectBase.action;
+		bool cancelPre = false;
+		switch (g_macroPreRecoverySource) {
+		case PreRecoverySource::AfterGuard:
+		case PreRecoverySource::AfterAirGuard:
+		case PreRecoverySource::AfterBe:
+			if (This->objectBase.hitstop > 0 || isCharHitAction(preAct))
+				cancelPre = true;
+			break;
+		case PreRecoverySource::AfterHit:
+			if (This->objectBase.hitstop > 0 ||
+				This->combo.nbHits != g_macroPreStartComboHits ||
+				(!isGroundHitstunAction(preAct) && isCharHitAction(preAct)))
+				cancelPre = true;
+			break;
+		case PreRecoverySource::Wakeup:
+			break;
+		default:
+			break;
+		}
+		if (cancelPre)
+			stopMacroPlayback();
+	}
+
 	if (activePractice && g_macroPlaying) {
 		stepMacroPlayback(*This);
 		refillInfiniteSpirit(*This);
@@ -7661,7 +7794,7 @@ void __fastcall P2_ReadInputs(SokuLib::CharacterManager *This)
 		// actionable state so delay 0 fires on frame 1 before vanilla Practice dummy actions (jump/sit/guard).
 		if (!hasConfiguredAfterGuardReversal()) {
 			resetPostGuardReversalState();
-		} else if (inGroundBlockstun) {
+		} else if (inGroundBlockstun && !g_postGuardPreMacroCounting && !g_postGuardPreFired) {
 			g_postGuardArmed = true;
 			g_postGuardCounting = false;
 			g_postGuardRolledMode = AFTER_GUARD_NONE;
@@ -7669,7 +7802,7 @@ void __fastcall P2_ReadInputs(SokuLib::CharacterManager *This)
 
 		if (!hasConfiguredWakeupReversal()) {
 			resetWakeupReversalState();
-		} else if (inGroundWakeup && !g_wakeupPreMacroCounting) {
+		} else if (inGroundWakeup && !g_wakeupPreMacroCounting && !g_wakeupPreFired) {
 			g_wakeupArmed = true;
 			g_wakeupCounting = false;
 			g_wakeupRolledMode = AFTER_GUARD_NONE;
@@ -7678,7 +7811,7 @@ void __fastcall P2_ReadInputs(SokuLib::CharacterManager *This)
 		const int afterHitMode = getConfiguredAfterHitMode();
 		if (afterHitMode == 0) {
 			resetPostHitReversalState();
-		} else if (isCharHitAction(preAction)) {
+		} else if (isCharHitAction(preAction) && !g_postHitPreMacroCounting && !g_postHitPreFired) {
 			g_postHitArmed = true;
 			g_postHitCounting = false;
 		}
@@ -7686,7 +7819,7 @@ void __fastcall P2_ReadInputs(SokuLib::CharacterManager *This)
 		const int afterAirGuardMode = getConfiguredAfterAirGuardMode();
 		if (afterAirGuardMode == 0) {
 			resetPostAirGuardReversalState();
-		} else if (inAirGuard) {
+		} else if (inAirGuard && !g_postAirGuardPreMacroCounting && !g_postAirGuardPreFired) {
 			g_postAirGuardArmed = true;
 			g_postAirGuardCounting = false;
 		}
@@ -7726,6 +7859,7 @@ void __fastcall P2_ReadInputs(SokuLib::CharacterManager *This)
 		resetGuardReversalState();
 		resetPostGuardReversalState();
 		resetPostAirGuardReversalState();
+		resetPostBeReversalState();
 		resetWakeupReversalState();
 		resetPostHitReversalState();
 		g_timedGuardFrames = 0;
@@ -7748,7 +7882,11 @@ void __fastcall P2_ReadInputs(SokuLib::CharacterManager *This)
 		(This->objectBase.position.y <= 0.0f) &&
 		(action <= SokuLib::ACTION_WALK_BACKWARD || action == SokuLib::ACTION_LANDING);
 	const bool reversalPending =
-		(g_postGuardArmed || g_wakeupArmed || g_postHitArmed || g_postAirGuardArmed || g_postBeArmed);
+		(g_postGuardArmed || g_postGuardPreMacroCounting ||
+		 g_wakeupArmed || g_wakeupPreMacroCounting ||
+		 g_postHitArmed || g_postHitPreMacroCounting ||
+		 g_postAirGuardArmed || g_postAirGuardPreMacroCounting ||
+		 g_postBeArmed || g_postBePreMacroCounting);
 	const bool timedGuardActive = (g_timedGuardFrames > 0);
 
 	if (timedGuardActive && This->keyMap.verticalAxis < 0)
@@ -7793,14 +7931,98 @@ void __fastcall P2_ReadInputs(SokuLib::CharacterManager *This)
 	}
 }
 
+bool startPreRecoveryMacro(SokuLib::CharacterManager &p2, bool isRandom, PreRecoverySource source)
+{
+	const bool started = isRandom ? startRandomMacroPlayback(p2) : startMacroPlayback(p2);
+	if (!started)
+		return false;
+	g_macroPlayOrigin = MacroPlayOrigin::PreRecovery;
+	g_macroPreRecoverySource = source;
+	g_macroPreStartComboHits = p2.combo.nbHits;
+	stepMacroPlayback(p2);
+	refillInfiniteSpirit(p2);
+	applyCharacterSkillSettings(p2, 1);
+	return true;
+}
+
 void __fastcall HookedCharPostUpdate(SokuLib::CharacterManager *This)
 {
-	if (isActivePracticeBattle() &&
+	const bool isDummyP2Post =
+		isActivePracticeBattle() &&
 		!is2PControlActive() &&
-		!g_macroPlaying &&
 		SokuLib::practiceSettings != nullptr &&
 		SokuLib::practiceSettings->state != SokuLib::DUMMY_STATE_2P_CONTROL &&
-		This == &SokuLib::getBattleMgr().rightCharacterManager) {
+		This == &SokuLib::getBattleMgr().rightCharacterManager;
+
+	if (isDummyP2Post && g_macroPlaying && g_macroPlayOrigin == MacroPlayOrigin::PreRecovery) {
+		const auto act = This->objectBase.action;
+		const bool inGroundBlk =
+			(act >= SokuLib::ACTION_RIGHTBLOCK_HIGH_SMALL_BLOCKSTUN &&
+			 act <= SokuLib::ACTION_RIGHTBLOCK_LOW_HUGE_BLOCKSTUN) ||
+			(act >= SokuLib::ACTION_WRONGBLOCK_HIGH_SMALL_BLOCKSTUN &&
+			 act <= SokuLib::ACTION_WRONGBLOCK_LOW_HUGE_BLOCKSTUN);
+		const bool inAirBlk = (act == SokuLib::ACTION_AIR_GUARD);
+		const bool inWake =
+			(act == SokuLib::ACTION_FORWARD_TECH ||
+			 act == SokuLib::ACTION_BACKWARD_TECH ||
+			 act == SokuLib::ACTION_NEUTRAL_TECH);
+		const bool inGrdHit = isGroundHitstunAction(act) && (This->objectBase.position.y <= 0.0f);
+		const bool inBe = isBorderEscapeAction(act);
+		const DWORD fFlags = This->objectBase.frameData
+			? *reinterpret_cast<const DWORD *>(reinterpret_cast<const char *>(This->objectBase.frameData) + 0x4C)
+			: 0u;
+		const bool beNowActionable = !inBe || (This->objectBase.actionBlockId >= 1 && (fFlags & 0x20u) != 0);
+
+		bool stillInStun = false;
+		bool cancelPre = false;
+		switch (g_macroPreRecoverySource) {
+		case PreRecoverySource::AfterGuard:
+			if (This->objectBase.hitstop > 0 || isCharHitAction(act))
+				cancelPre = true;
+			else if (inGroundBlk && getRemainingActionFrames(*This) > kPreRecoveryMacroLeadFrames)
+				cancelPre = true;
+			else
+				stillInStun = inGroundBlk;
+			break;
+		case PreRecoverySource::AfterAirGuard:
+			if (This->objectBase.hitstop > 0 || isCharHitAction(act))
+				cancelPre = true;
+			else if (inAirBlk && getRemainingActionFrames(*This) > kPreRecoveryMacroLeadFrames)
+				cancelPre = true;
+			else
+				stillInStun = inAirBlk;
+			break;
+		case PreRecoverySource::AfterHit:
+			if (This->objectBase.hitstop > 0 ||
+				This->combo.nbHits != g_macroPreStartComboHits ||
+				(!inGrdHit && isCharHitAction(act)) ||
+				(inGrdHit && getRemainingActionFrames(*This) > kPreRecoveryMacroLeadFrames))
+				cancelPre = true;
+			else
+				stillInStun = inGrdHit;
+			break;
+		case PreRecoverySource::Wakeup:
+			stillInStun = inWake;
+			break;
+		case PreRecoverySource::AfterBe:
+			if (This->objectBase.hitstop > 0 || isCharHitAction(act) || inGroundBlk || inAirBlk)
+				cancelPre = true;
+			else
+				stillInStun = !beNowActionable;
+			break;
+		default:
+			break;
+		}
+		if (cancelPre) {
+			stopMacroPlayback();
+		} else if (!stillInStun) {
+			g_macroPlayOrigin = MacroPlayOrigin::Normal;
+			g_macroPreRecoverySource = PreRecoverySource::None;
+			g_macroPreStartComboHits = 0;
+		}
+	}
+
+	if (isDummyP2Post && !g_macroPlaying) {
 		// Dispatch guard-time reversal right after vtable[0x40] (which updates +0x80E spellcard BE lock)
 		// and vtable[0x28] (blockstun progression), matching vanilla 0x00463CE0 / vtable[0x50] timing.
 		updateGuardReversal(*This);
@@ -7841,89 +8063,139 @@ void __fastcall HookedCharPostUpdate(SokuLib::CharacterManager *This)
 		int triggeredAirGuardMode = 0;
 		int triggeredAfterBeMode = AFTER_BE_NONE;
 		bool suppressDummyAutoAction = false;
+		bool startedPreRecoveryThisFrame = false;
 
-		// Menu 7..9: After-Guard reversal (dispatched right before vtable[0x50] on the exact frame blockstun ends)
+		// Menu 7..9: After-Guard reversal
+		// - Macro / Random Macro starts 5 frames before ground blockstun ends (+ Delay).
+		// - Other actions dispatch right before vtable[0x50] on the exact frame blockstun ends.
 		if (!hasConfiguredAfterGuardReversal()) {
 			resetPostGuardReversalState();
 		} else if (inGroundBlockstun) {
-			g_postGuardArmed = true;
+			const int rem = getRemainingActionFrames(*This);
+			if (rem > kPreRecoveryMacroLeadFrames) {
+				g_postGuardPreCheckDone = false;
+				g_postGuardPreRolled = false;
+				g_postGuardPreRolledMode = AFTER_GUARD_NONE;
+				g_postGuardPreMacroCounting = false;
+				g_postGuardPreMacroDelayRemaining = 0;
+				g_postGuardPreFired = false;
+			}
+			g_postGuardArmed = !g_postGuardPreFired;
 			g_postGuardCounting = false;
 			g_postGuardRolledMode = AFTER_GUARD_NONE;
-		} else if (g_postGuardArmed) {
-			if (isGroundedRecoverable) {
+
+			if (g_postGuardPreMacroCounting) {
 				if (canActThisFrame) {
-					if (!g_postGuardCounting) {
-						g_postGuardRolledMode = rollConfiguredAfterGuardMode();
-						if (g_postGuardRolledMode == AFTER_GUARD_NONE) {
-							resetPostGuardReversalState();
-						} else {
-							g_postGuardCounting = true;
-							g_postGuardDelayRemaining = getConfiguredOtherReversalDelay();
-						}
+					if (g_postGuardPreMacroDelayRemaining > 0) {
+						--g_postGuardPreMacroDelayRemaining;
+					} else {
+						const bool isRandom = (g_postGuardPreRolledMode == AFTER_GUARD_RANDOM_MACRO);
+						resetPostGuardReversalState();
+						g_postGuardPreFired = true;
+						g_postGuardPreCheckDone = true;
+						startedPreRecoveryThisFrame = startPreRecoveryMacro(*This, isRandom, PreRecoverySource::AfterGuard);
 					}
-					if (g_postGuardCounting) {
-						if (g_postGuardDelayRemaining > 0) {
-							--g_postGuardDelayRemaining;
+				}
+			} else if (!g_postGuardPreCheckDone && !g_postGuardPreFired && canActThisFrame &&
+				rem >= 0 && rem <= kPreRecoveryMacroLeadFrames) {
+				g_postGuardPreCheckDone = true;
+				const int rolled = rollConfiguredAfterGuardMode();
+				if (rolled == AFTER_GUARD_MACRO || rolled == AFTER_GUARD_RANDOM_MACRO) {
+					const int delay = getConfiguredOtherReversalDelay();
+					if (delay > 0) {
+						g_postGuardPreMacroCounting = true;
+						g_postGuardPreMacroDelayRemaining = delay - 1;
+						g_postGuardPreRolledMode = rolled;
+					} else {
+						resetPostGuardReversalState();
+						g_postGuardPreFired = true;
+						g_postGuardPreCheckDone = true;
+						startedPreRecoveryThisFrame = startPreRecoveryMacro(
+							*This, rolled == AFTER_GUARD_RANDOM_MACRO, PreRecoverySource::AfterGuard);
+					}
+				} else {
+					g_postGuardPreRolled = true;
+					g_postGuardPreRolledMode = rolled;
+				}
+			}
+		} else {
+			g_postGuardPreFired = false;
+			if (g_postGuardPreMacroCounting) {
+				if (isGroundedRecoverable) {
+					if (canActThisFrame) {
+						if (g_postGuardPreMacroDelayRemaining > 0) {
+							--g_postGuardPreMacroDelayRemaining;
 							suppressDummyAutoAction = true;
 						} else {
-							const int mode = g_postGuardRolledMode;
+							const int macroMode = (g_postGuardPreRolledMode == AFTER_GUARD_RANDOM_MACRO)
+								? AFTER_GUARD_RANDOM_MACRO
+								: AFTER_GUARD_MACRO;
 							resetPostGuardReversalState();
-							triggeredReversalMode = mode;
+							triggeredReversalMode = macroMode;
 						}
+					} else {
+						suppressDummyAutoAction = true;
 					}
-				} else if (g_postGuardCounting) {
-					suppressDummyAutoAction = true;
+				} else {
+					resetPostGuardReversalState();
 				}
-			} else {
+			} else if (g_postGuardArmed) {
+				if (isGroundedRecoverable) {
+					if (canActThisFrame) {
+						if (!g_postGuardCounting) {
+							g_postGuardRolledMode = g_postGuardPreRolled
+								? g_postGuardPreRolledMode
+								: rollConfiguredAfterGuardMode();
+							g_postGuardPreRolled = false;
+							g_postGuardPreRolledMode = AFTER_GUARD_NONE;
+							g_postGuardPreCheckDone = false;
+							if (g_postGuardRolledMode == AFTER_GUARD_NONE) {
+								resetPostGuardReversalState();
+							} else {
+								g_postGuardCounting = true;
+								g_postGuardDelayRemaining = getConfiguredOtherReversalDelay();
+							}
+						}
+						if (g_postGuardCounting) {
+							if (g_postGuardDelayRemaining > 0) {
+								--g_postGuardDelayRemaining;
+								suppressDummyAutoAction = true;
+							} else {
+								const int mode = g_postGuardRolledMode;
+								resetPostGuardReversalState();
+								triggeredReversalMode = mode;
+							}
+						}
+					} else if (g_postGuardCounting) {
+						suppressDummyAutoAction = true;
+					}
+				} else {
+					resetPostGuardReversalState();
+				}
+			} else if (g_postGuardPreCheckDone || g_postGuardPreRolled) {
 				resetPostGuardReversalState();
 			}
 		}
 
 		// Menu 10..12: Wakeup reversal
-		// - Macro action starts 5 frames before wakeup starts (during ACTION_KNOCKED_DOWN_STATIC with remaining <= 5).
+		// - Macro / Random Macro starts 5 frames before wakeup recovery ends (+ Delay).
 		// - Other actions dispatch right before vtable[0x50] on the exact frame wakeup ends.
-		const bool inKnockdownStatic = (postAction == SokuLib::ACTION_KNOCKED_DOWN_STATIC);
 		if (!hasConfiguredWakeupReversal()) {
 			resetWakeupReversalState();
-		} else if (inKnockdownStatic) {
-			if (g_wakeupPreMacroCounting) {
-				if (canActThisFrame) {
-					if (g_wakeupPreMacroDelayRemaining > 0) {
-						--g_wakeupPreMacroDelayRemaining;
-					} else {
-						const bool isRandom = (g_wakeupPreRolledMode == AFTER_GUARD_RANDOM_MACRO);
-						resetWakeupReversalState();
-						if (isRandom)
-							startRandomMacroPlayback(*This);
-						else
-							startMacroPlayback(*This);
-					}
-				}
-			} else if (!g_wakeupPreCheckDone) {
-				const int rem = getRemainingActionFrames(*This);
-				if (rem >= 0 && rem <= 5) {
-					g_wakeupPreCheckDone = true;
-					const int rolled = rollConfiguredWakeupReversalMode();
-					if (rolled == AFTER_GUARD_MACRO || rolled == AFTER_GUARD_RANDOM_MACRO) {
-						const int delay = getConfiguredOtherReversalDelay();
-						if (delay > 0) {
-							g_wakeupPreMacroCounting = true;
-							g_wakeupPreMacroDelayRemaining = delay;
-							g_wakeupPreRolledMode = rolled;
-						} else {
-							resetWakeupReversalState();
-							if (rolled == AFTER_GUARD_RANDOM_MACRO)
-								startRandomMacroPlayback(*This);
-							else
-								startMacroPlayback(*This);
-						}
-					} else {
-						g_wakeupPreRolled = true;
-						g_wakeupPreRolledMode = rolled;
-					}
-				}
-			}
 		} else if (inGroundWakeup) {
+			const int rem = getRemainingActionFrames(*This);
+			if (rem > kPreRecoveryMacroLeadFrames) {
+				g_wakeupPreCheckDone = false;
+				g_wakeupPreRolled = false;
+				g_wakeupPreRolledMode = AFTER_GUARD_NONE;
+				g_wakeupPreMacroCounting = false;
+				g_wakeupPreMacroDelayRemaining = 0;
+				g_wakeupPreFired = false;
+			}
+			g_wakeupArmed = !g_wakeupPreFired;
+			g_wakeupCounting = false;
+			g_wakeupRolledMode = AFTER_GUARD_NONE;
+
 			if (g_wakeupPreMacroCounting) {
 				if (canActThisFrame) {
 					if (g_wakeupPreMacroDelayRemaining > 0) {
@@ -7931,129 +8203,270 @@ void __fastcall HookedCharPostUpdate(SokuLib::CharacterManager *This)
 					} else {
 						const bool isRandom = (g_wakeupPreRolledMode == AFTER_GUARD_RANDOM_MACRO);
 						resetWakeupReversalState();
-						if (isRandom)
-							startRandomMacroPlayback(*This);
-						else
-							startMacroPlayback(*This);
+						g_wakeupPreFired = true;
+						g_wakeupPreCheckDone = true;
+						startedPreRecoveryThisFrame = startPreRecoveryMacro(*This, isRandom, PreRecoverySource::Wakeup);
 					}
 				}
-			} else {
-				g_wakeupArmed = true;
-				g_wakeupCounting = false;
-				g_wakeupRolledMode = AFTER_GUARD_NONE;
-			}
-		} else if (g_wakeupPreMacroCounting) {
-			if (isGroundedRecoverable) {
-				if (canActThisFrame) {
-					if (g_wakeupPreMacroDelayRemaining > 0) {
-						--g_wakeupPreMacroDelayRemaining;
-						suppressDummyAutoAction = true;
+			} else if (!g_wakeupPreCheckDone && !g_wakeupPreFired && canActThisFrame &&
+				rem >= 0 && rem <= kPreRecoveryMacroLeadFrames) {
+				g_wakeupPreCheckDone = true;
+				const int rolled = rollConfiguredWakeupReversalMode();
+				if (rolled == AFTER_GUARD_MACRO || rolled == AFTER_GUARD_RANDOM_MACRO) {
+					const int delay = getConfiguredOtherReversalDelay();
+					if (delay > 0) {
+						g_wakeupPreMacroCounting = true;
+						g_wakeupPreMacroDelayRemaining = delay - 1;
+						g_wakeupPreRolledMode = rolled;
 					} else {
-						const int macroMode = (g_wakeupPreRolledMode == AFTER_GUARD_RANDOM_MACRO)
-							? AFTER_GUARD_RANDOM_MACRO
-							: AFTER_GUARD_MACRO;
 						resetWakeupReversalState();
-						triggeredReversalMode = macroMode;
+						g_wakeupPreFired = true;
+						g_wakeupPreCheckDone = true;
+						startedPreRecoveryThisFrame = startPreRecoveryMacro(
+							*This, rolled == AFTER_GUARD_RANDOM_MACRO, PreRecoverySource::Wakeup);
 					}
 				} else {
-					suppressDummyAutoAction = true;
+					g_wakeupPreRolled = true;
+					g_wakeupPreRolledMode = rolled;
 				}
-			} else {
-				resetWakeupReversalState();
 			}
-		} else if (g_wakeupArmed) {
-			if (isGroundedRecoverable) {
-				if (canActThisFrame) {
-					if (!g_wakeupCounting) {
-						g_wakeupRolledMode = g_wakeupPreRolled ? g_wakeupPreRolledMode : rollConfiguredWakeupReversalMode();
-						g_wakeupPreRolled = false;
-						g_wakeupPreRolledMode = AFTER_GUARD_NONE;
-						if (g_wakeupRolledMode == AFTER_GUARD_NONE) {
-							resetWakeupReversalState();
-						} else {
-							g_wakeupCounting = true;
-							g_wakeupDelayRemaining = getConfiguredOtherReversalDelay();
-						}
-					}
-					if (g_wakeupCounting) {
-						if (g_wakeupDelayRemaining > 0) {
-							--g_wakeupDelayRemaining;
+		} else {
+			g_wakeupPreFired = false;
+			if (g_wakeupPreMacroCounting) {
+				if (isGroundedRecoverable) {
+					if (canActThisFrame) {
+						if (g_wakeupPreMacroDelayRemaining > 0) {
+							--g_wakeupPreMacroDelayRemaining;
 							suppressDummyAutoAction = true;
 						} else {
-							const int mode = g_wakeupRolledMode;
+							const int macroMode = (g_wakeupPreRolledMode == AFTER_GUARD_RANDOM_MACRO)
+								? AFTER_GUARD_RANDOM_MACRO
+								: AFTER_GUARD_MACRO;
 							resetWakeupReversalState();
-							triggeredReversalMode = mode;
+							triggeredReversalMode = macroMode;
 						}
+					} else {
+						suppressDummyAutoAction = true;
 					}
-				} else if (g_wakeupCounting) {
-					suppressDummyAutoAction = true;
+				} else {
+					resetWakeupReversalState();
 				}
-			} else {
+			} else if (g_wakeupArmed) {
+				if (isGroundedRecoverable) {
+					if (canActThisFrame) {
+						if (!g_wakeupCounting) {
+							g_wakeupRolledMode = g_wakeupPreRolled
+								? g_wakeupPreRolledMode
+								: rollConfiguredWakeupReversalMode();
+							g_wakeupPreRolled = false;
+							g_wakeupPreRolledMode = AFTER_GUARD_NONE;
+							g_wakeupPreCheckDone = false;
+							if (g_wakeupRolledMode == AFTER_GUARD_NONE) {
+								resetWakeupReversalState();
+							} else {
+								g_wakeupCounting = true;
+								g_wakeupDelayRemaining = getConfiguredOtherReversalDelay();
+							}
+						}
+						if (g_wakeupCounting) {
+							if (g_wakeupDelayRemaining > 0) {
+								--g_wakeupDelayRemaining;
+								suppressDummyAutoAction = true;
+							} else {
+								const int mode = g_wakeupRolledMode;
+								resetWakeupReversalState();
+								triggeredReversalMode = mode;
+							}
+						}
+					} else if (g_wakeupCounting) {
+						suppressDummyAutoAction = true;
+					}
+				} else {
+					resetWakeupReversalState();
+				}
+			} else if (g_wakeupPreCheckDone || g_wakeupPreRolled) {
 				resetWakeupReversalState();
 			}
-		} else if (g_wakeupPreCheckDone || g_wakeupPreRolled) {
-			resetWakeupReversalState();
 		}
 
-		// Menu 13: After-Hit reversal (dispatched right before vtable[0x50] on the exact frame hitstun ends)
+		// Menu 13: After-Hit reversal
+		// - Macro / Random Macro starts 5 frames before ground hitstun ends (+ Delay).
+		// - Other actions dispatch right before vtable[0x50] on the exact frame hitstun ends.
 		const int afterHitMode = getConfiguredAfterHitMode();
+		const bool isAfterHitMacro = (afterHitMode == AFTER_GUARD_MACRO || afterHitMode == AFTER_GUARD_RANDOM_MACRO);
+		const bool inGroundHitstun = isGroundHitstunAction(postAction) && (This->objectBase.position.y <= 0.0f);
 		if (afterHitMode == 0) {
 			resetPostHitReversalState();
-		} else if (isCharHitAction(postAction)) {
-			g_postHitArmed = true;
+		} else if (inGroundHitstun) {
+			const int rem = getRemainingActionFrames(*This);
+			if (rem > kPreRecoveryMacroLeadFrames) {
+				g_postHitPreMacroCounting = false;
+				g_postHitPreMacroDelayRemaining = 0;
+				g_postHitPreFired = false;
+			}
+			g_postHitArmed = !g_postHitPreFired;
 			g_postHitCounting = false;
-		} else if (g_postHitArmed) {
-			if (isGroundedRecoverable) {
-				if (canActThisFrame) {
-					if (!g_postHitCounting) {
-						g_postHitCounting = true;
-						g_postHitDelayRemaining = getConfiguredOtherReversalDelay();
+
+			if (isAfterHitMacro) {
+				if (g_postHitPreMacroCounting) {
+					if (canActThisFrame) {
+						if (g_postHitPreMacroDelayRemaining > 0) {
+							--g_postHitPreMacroDelayRemaining;
+						} else {
+							resetPostHitReversalState();
+							g_postHitPreFired = true;
+							startedPreRecoveryThisFrame = startPreRecoveryMacro(
+								*This, afterHitMode == AFTER_GUARD_RANDOM_MACRO, PreRecoverySource::AfterHit);
+						}
 					}
-					if (g_postHitDelayRemaining > 0) {
-						--g_postHitDelayRemaining;
-						suppressDummyAutoAction = true;
+				} else if (!g_postHitPreFired && canActThisFrame &&
+					rem >= 0 && rem <= kPreRecoveryMacroLeadFrames) {
+					const int delay = getConfiguredOtherReversalDelay();
+					if (delay > 0) {
+						g_postHitPreMacroCounting = true;
+						g_postHitPreMacroDelayRemaining = delay - 1;
 					} else {
 						resetPostHitReversalState();
-						triggeredReversalMode = afterHitMode;
+						g_postHitPreFired = true;
+						startedPreRecoveryThisFrame = startPreRecoveryMacro(
+							*This, afterHitMode == AFTER_GUARD_RANDOM_MACRO, PreRecoverySource::AfterHit);
 					}
-				} else if (g_postHitCounting) {
-					suppressDummyAutoAction = true;
 				}
-			} else {
-				resetPostHitReversalState();
+			}
+		} else if (isCharHitAction(postAction)) {
+			g_postHitPreMacroCounting = false;
+			g_postHitPreMacroDelayRemaining = 0;
+			g_postHitPreFired = false;
+			g_postHitArmed = true;
+			g_postHitCounting = false;
+		} else {
+			g_postHitPreFired = false;
+			if (g_postHitPreMacroCounting) {
+				if (isGroundedRecoverable) {
+					if (canActThisFrame) {
+						if (g_postHitPreMacroDelayRemaining > 0) {
+							--g_postHitPreMacroDelayRemaining;
+							suppressDummyAutoAction = true;
+						} else {
+							resetPostHitReversalState();
+							triggeredReversalMode = afterHitMode;
+						}
+					} else {
+						suppressDummyAutoAction = true;
+					}
+				} else {
+					resetPostHitReversalState();
+				}
+			} else if (g_postHitArmed) {
+				if (isGroundedRecoverable) {
+					if (canActThisFrame) {
+						if (!g_postHitCounting) {
+							g_postHitCounting = true;
+							g_postHitDelayRemaining = getConfiguredOtherReversalDelay();
+						}
+						if (g_postHitDelayRemaining > 0) {
+							--g_postHitDelayRemaining;
+							suppressDummyAutoAction = true;
+						} else {
+							resetPostHitReversalState();
+							triggeredReversalMode = afterHitMode;
+						}
+					} else if (g_postHitCounting) {
+						suppressDummyAutoAction = true;
+					}
+				} else {
+					resetPostHitReversalState();
+				}
 			}
 		}
 
-		// Menu 15: After-Air-Guard reversal (dispatched right before vtable[0x50] on the exact frame air guard ends)
+		// Menu 15: After-Air-Guard reversal
+		// - Macro / Random Macro starts 5 frames before air guard ends (+ After-Guard Delay).
+		// - Other actions dispatch right before vtable[0x50] on the exact frame air guard ends.
 		const int afterAirGuardMode = getConfiguredAfterAirGuardMode();
+		const bool isAfterAirGuardMacro = (afterAirGuardMode == 7 || afterAirGuardMode == 8);
 		if (afterAirGuardMode == 0) {
 			resetPostAirGuardReversalState();
 		} else if (inAirGuard) {
-			g_postAirGuardArmed = true;
+			const int rem = getRemainingActionFrames(*This);
+			if (rem > kPreRecoveryMacroLeadFrames) {
+				g_postAirGuardPreMacroCounting = false;
+				g_postAirGuardPreMacroDelayRemaining = 0;
+				g_postAirGuardPreFired = false;
+			}
+			g_postAirGuardArmed = !g_postAirGuardPreFired;
 			g_postAirGuardCounting = false;
-		} else if (g_postAirGuardArmed) {
-			if (isAirRecoverable) {
-				if (canActThisFrame) {
-					if (!g_postAirGuardCounting) {
-						g_postAirGuardCounting = true;
-						g_postAirGuardDelayRemaining = getConfiguredAfterGuardDelay();
+
+			if (isAfterAirGuardMacro) {
+				if (g_postAirGuardPreMacroCounting) {
+					if (canActThisFrame) {
+						if (g_postAirGuardPreMacroDelayRemaining > 0) {
+							--g_postAirGuardPreMacroDelayRemaining;
+						} else {
+							resetPostAirGuardReversalState();
+							g_postAirGuardPreFired = true;
+							startedPreRecoveryThisFrame = startPreRecoveryMacro(
+								*This, afterAirGuardMode == 8, PreRecoverySource::AfterAirGuard);
+						}
 					}
-					if (g_postAirGuardDelayRemaining > 0) {
-						--g_postAirGuardDelayRemaining;
-						suppressDummyAutoAction = true;
+				} else if (!g_postAirGuardPreFired && canActThisFrame &&
+					rem >= 0 && rem <= kPreRecoveryMacroLeadFrames) {
+					const int delay = getConfiguredAfterGuardDelay();
+					if (delay > 0) {
+						g_postAirGuardPreMacroCounting = true;
+						g_postAirGuardPreMacroDelayRemaining = delay - 1;
 					} else {
 						resetPostAirGuardReversalState();
-						triggeredAirGuardMode = afterAirGuardMode;
+						g_postAirGuardPreFired = true;
+						startedPreRecoveryThisFrame = startPreRecoveryMacro(
+							*This, afterAirGuardMode == 8, PreRecoverySource::AfterAirGuard);
 					}
-				} else if (g_postAirGuardCounting) {
-					suppressDummyAutoAction = true;
 				}
-			} else {
-				resetPostAirGuardReversalState();
+			}
+		} else {
+			g_postAirGuardPreFired = false;
+			if (g_postAirGuardPreMacroCounting) {
+				if (isAirRecoverable) {
+					if (canActThisFrame) {
+						if (g_postAirGuardPreMacroDelayRemaining > 0) {
+							--g_postAirGuardPreMacroDelayRemaining;
+							suppressDummyAutoAction = true;
+						} else {
+							resetPostAirGuardReversalState();
+							triggeredAirGuardMode = afterAirGuardMode;
+						}
+					} else {
+						suppressDummyAutoAction = true;
+					}
+				} else {
+					resetPostAirGuardReversalState();
+				}
+			} else if (g_postAirGuardArmed) {
+				if (isAirRecoverable) {
+					if (canActThisFrame) {
+						if (!g_postAirGuardCounting) {
+							g_postAirGuardCounting = true;
+							g_postAirGuardDelayRemaining = getConfiguredAfterGuardDelay();
+						}
+						if (g_postAirGuardDelayRemaining > 0) {
+							--g_postAirGuardDelayRemaining;
+							suppressDummyAutoAction = true;
+						} else {
+							resetPostAirGuardReversalState();
+							triggeredAirGuardMode = afterAirGuardMode;
+						}
+					} else if (g_postAirGuardCounting) {
+						suppressDummyAutoAction = true;
+					}
+				} else {
+					resetPostAirGuardReversalState();
+				}
 			}
 		}
 
-		// After-Border-Escape action (ground BE vs air BE; dispatched right before vtable[0x50] on first actionable frame)
+		// After-Border-Escape action (ground BE vs air BE)
+		// - Macro / Random Macro starts 5 frames before BE recovery ends (+ After-Guard Delay).
+		// - Other actions dispatch right before vtable[0x50] on first actionable frame.
 		const int afterGroundBeMode = getConfiguredAfterGroundBeMode();
 		const int afterAirBeMode = getConfiguredAfterAirBeMode();
 		if (afterGroundBeMode == AFTER_BE_NONE && afterAirBeMode == AFTER_BE_NONE) {
@@ -8069,6 +8482,8 @@ void __fastcall HookedCharPostUpdate(SokuLib::CharacterManager *This)
 				if (modeForThisBe != AFTER_BE_NONE) {
 					g_postBeArmed = true;
 					g_postBeCounting = false;
+					g_postBePreMacroCounting = false;
+					g_postBePreMacroDelayRemaining = 0;
 					g_postBeIsAir = inAirBe;
 				}
 			}
@@ -8083,8 +8498,10 @@ void __fastcall HookedCharPostUpdate(SokuLib::CharacterManager *This)
 						: 0u;
 					const bool isAirMove =
 						(activeBeMode >= AFTER_BE_FLY_1 && activeBeMode <= AFTER_BE_BACK_AIRDASH);
+					const bool isBeMacro =
+						(activeBeMode == AFTER_BE_MACRO || activeBeMode == AFTER_BE_RANDOM_MACRO);
 					const bool isGuardOrMacro =
-						(activeBeMode == AFTER_BE_GUARD || activeBeMode == AFTER_BE_MACRO || activeBeMode == AFTER_BE_RANDOM_MACRO);
+						(activeBeMode == AFTER_BE_GUARD || isBeMacro);
 					const bool airHeightOk =
 						!isAirMove || !(This->objectBase.speed.y > 0.0f && This->objectBase.position.y <= 100.0f);
 
@@ -8104,7 +8521,58 @@ void __fastcall HookedCharPostUpdate(SokuLib::CharacterManager *This)
 						beActionable = true;
 					}
 
-					if (beActionable) {
+					if (isBeMacro && g_postBePreMacroCounting) {
+						if (inBorderEscape || isAirRecoverable || isGroundedRecoverable) {
+							if (canActThisFrame) {
+								if (g_postBePreMacroDelayRemaining > 0) {
+									--g_postBePreMacroDelayRemaining;
+									if (beActionable)
+										suppressDummyAutoAction = true;
+								} else {
+									g_postBeArmed = false;
+									g_postBeCounting = false;
+									g_postBeDelayRemaining = 0;
+									g_postBePreMacroCounting = false;
+									g_postBePreMacroDelayRemaining = 0;
+									g_postBeFiredForCurrentBe = inBorderEscape;
+									if (inBorderEscape && !beActionable) {
+										startedPreRecoveryThisFrame = startPreRecoveryMacro(
+											*This, activeBeMode == AFTER_BE_RANDOM_MACRO, PreRecoverySource::AfterBe);
+									} else {
+										triggeredAfterBeMode = activeBeMode;
+									}
+								}
+							} else if (beActionable) {
+								suppressDummyAutoAction = true;
+							}
+						} else {
+							resetPostBeReversalState();
+						}
+					} else if (isBeMacro && inBorderEscape) {
+						const int rem = getRemainingBorderEscapeFrames(*This);
+						if (canActThisFrame && rem >= 0 && rem <= kPreRecoveryMacroLeadFrames) {
+							const int delay = getConfiguredAfterGuardDelay();
+							if (delay > 0) {
+								g_postBePreMacroCounting = true;
+								g_postBePreMacroDelayRemaining = delay - 1;
+								if (beActionable)
+									suppressDummyAutoAction = true;
+							} else {
+								g_postBeArmed = false;
+								g_postBeCounting = false;
+								g_postBeDelayRemaining = 0;
+								g_postBePreMacroCounting = false;
+								g_postBePreMacroDelayRemaining = 0;
+								g_postBeFiredForCurrentBe = true;
+								if (!beActionable) {
+									startedPreRecoveryThisFrame = startPreRecoveryMacro(
+										*This, activeBeMode == AFTER_BE_RANDOM_MACRO, PreRecoverySource::AfterBe);
+								} else {
+									triggeredAfterBeMode = activeBeMode;
+								}
+							}
+						}
+					} else if (beActionable) {
 						if (canActThisFrame) {
 							if (!g_postBeCounting) {
 								g_postBeCounting = true;
@@ -8117,6 +8585,8 @@ void __fastcall HookedCharPostUpdate(SokuLib::CharacterManager *This)
 								g_postBeArmed = false;
 								g_postBeCounting = false;
 								g_postBeDelayRemaining = 0;
+								g_postBePreMacroCounting = false;
+								g_postBePreMacroDelayRemaining = 0;
 								g_postBeFiredForCurrentBe = inBorderEscape;
 								triggeredAfterBeMode = activeBeMode;
 							}
@@ -8128,6 +8598,11 @@ void __fastcall HookedCharPostUpdate(SokuLib::CharacterManager *This)
 					}
 				}
 			}
+		}
+
+		if (startedPreRecoveryThisFrame || g_macroPlaying) {
+			(This->*ogCharPostUpdate)();
+			return;
 		}
 
 		if (triggeredReversalMode != AFTER_GUARD_NONE || triggeredAirGuardMode != 0 || triggeredAfterBeMode != AFTER_BE_NONE) {
@@ -8626,6 +9101,10 @@ int runCheckGuardWithDirection(
 				++g_continuousGuardCount;
 			}
 
+			// Cancel any 5F pre-recovery macro if a new guarded hit landed before recovery actually ended.
+			if (g_macroPlaying && g_macroPlayOrigin == MacroPlayOrigin::PreRecovery)
+				stopMacroPlayback();
+
 			// When Action Overwrite is ON, re-arm guard reversal on follow-up guarded hits while still in blockstun.
 			// When OFF (or after Zeni-Once has already triggered in this blockstring), keep the fired state.
 			const int guardRevMode = getConfiguredGuardReversalMode();
@@ -8633,16 +9112,19 @@ int runCheckGuardWithDirection(
 			const bool countReached = (g_continuousGuardCount >= triggerCount);
 			const bool allowOverwriteRearm =
 				(ret == 5) || (guardRevMode != GUARD_REV_ZENI_ONCE) || !g_guardReversalZeniOnceDone;
+			const int airRevMode = getConfiguredAirGuardReversalMode();
+			const bool macroGuardSelected = (ret == 5)
+				? (airRevMode == 3 || airRevMode == 4)
+				: (guardRevMode == GUARD_REV_MACRO || guardRevMode == GUARD_REV_RANDOM_MACRO);
+			const bool guardTypeOk = macroGuardSelected
+				? (ret >= 1 && ret <= 5)
+				: (ret == 1 || ret == 3 || ret == 5);
 			if (countReached && isGuardReversalOverwriteEnabled() && allowOverwriteRearm &&
-				(ret == 1 || ret == 3 || ret == 5) && g_guardReversalFired) {
+				guardTypeOk && g_guardReversalFired) {
 				g_guardReversalActive = true;
 				g_guardReversalFired = false;
 				g_guardReversalDelayRemaining = getConfiguredGuardReversalDelay();
 				*reinterpret_cast<unsigned char *>(reinterpret_cast<char *>(This) + 0x83C) = 0;
-				const int airRevMode = getConfiguredAirGuardReversalMode();
-				const bool macroGuardSelected = (ret == 5)
-					? (airRevMode == 3 || airRevMode == 4)
-					: (guardRevMode == GUARD_REV_MACRO || guardRevMode == GUARD_REV_RANDOM_MACRO);
 				if (g_macroPlaying && macroGuardSelected)
 					stopMacroPlayback();
 			}
