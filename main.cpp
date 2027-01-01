@@ -152,7 +152,6 @@ constexpr const char kControl2PBindShiftJIS[] = "\x32\x50\x91\x80\x8D\xEC\x90\xD
 constexpr const char kResetPosBindShiftJIS[]  = "\x8F\x89\x8A\xFA\x88\xCA\x92\x75\x83\x8A\x83\x5A\x83\x62\x83\x67";
 constexpr const char kMacroPlay1PBindShiftJIS[] = "\x31\x50\x83\x7D\x83\x4E\x83\x8D\x8E\xC0\x8D\x73";
 constexpr const char kMacroPlay2PBindShiftJIS[] = "\x32\x50\x83\x7D\x83\x4E\x83\x8D\x8E\xC0\x8D\x73";
-constexpr const char kMacroReleaseBindShiftJIS[] = "\x93\xFC\x97\xCD\x89\xF0\x8F\x9C";
 constexpr const char kSaveSceneBindShiftJIS[] = "\x83\x56\x81\x5B\x83\x93\x95\xDB\x91\xB6";
 constexpr const char kAutoRecoverHpShiftJIS[] = "\x48\x50\x82\xCC\x8E\xA9\x93\xAE\x89\xF1\x95\x9C";
 constexpr const char kHp1PShiftJIS[]          = "1PHP";
@@ -180,10 +179,9 @@ constexpr const char kNumInputHintShiftJIS[]  = "\x5A\x2F\x31\x3A\x93\xFC\x97\xC
 constexpr const char kConfirmBtnShiftJIS[] = "\x8C\x88\x92\xE8";
 constexpr const char kTrimBtnShiftJIS[] = "\x8D\xED\x8F\x9C";
 constexpr const char kFilenamePlaceholderShiftJIS[] = "\x83\x74\x83\x40\x83\x43\x83\x8B\x96\xBC\x93\xFC\x97\xCD";
-constexpr const char kMacroEditorHintShiftJIS[] = "\x5A\x2F\x31\x3A\x93\xFC\x97\xCD\x2F\x8C\x88\x92\xE8\x20\x20\x89\xF0\x8F\x9C\x3A\x93\xFC\x97\xCD\x89\xF0\x8F\x9C\x20\x20\x42\x53\x2F\x44\x65\x6C\x3A\x8F\xC1\x8B\x8E\x20\x20\x35\x2F\x36\x3A\x83\x79\x81\x5B\x83\x57\x20\x20\x58\x2F\x45\x53\x43\x3A\x96\xDF\x82\xE9";
+constexpr const char kMacroEditorHintShiftJIS[] = "\x5A\x2F\x31\x3A\x93\xFC\x97\xCD\x2F\x8C\x88\x92\xE8\x20\x20\x42\x53\x2F\x44\x65\x6C\x3A\x8F\xC1\x8B\x8E\x20\x20\x35\x2F\x36\x3A\x83\x79\x81\x5B\x83\x57\x20\x20\x58\x2F\x45\x53\x43\x3A\x96\xDF\x82\xE9";
 constexpr const char kMacroEditorTypingHintShiftJIS[] = "\x83\x4C\x81\x5B\x83\x7B\x81\x5B\x83\x68\x93\xFC\x97\xCD\x20\x20\x45\x6E\x74\x65\x72\x3A\x8A\x6D\x92\xE8\x20\x20\x42\x53\x3A\x8D\xED\x8F\x9C\x20\x20\x45\x73\x63\x3A\x8E\xE6\x8F\xC1";
 constexpr const char kMacroEditorCellPressHintShiftJIS[] = "\x93\xFC\x97\xCD\x8E\xF3\x95\x74\x92\x86\x3A\x20\x8F\x5C\x8E\x9A\x83\x4C\x81\x5B\x2F\x41\x42\x43\x44\x53\x50\x82\xF0\x93\xFC\x97\xCD\x28\x93\xAF\x8E\x9E\x89\x9F\x82\xB5\x89\xC2\x29\x20\x20\x45\x73\x63\x3A\x8E\xE6\x8F\xC1";
-constexpr const char kMacroEditorCellReleaseHintShiftJIS[] = "\x93\xFC\x97\xCD\x89\xF0\x8F\x9C\x8E\xF3\x95\x74\x92\x86\x3A\x20\x8F\x5C\x8E\x9A\x83\x4C\x81\x5B\x2F\x41\x42\x43\x44\x53\x50\x82\xF0\x93\xFC\x97\xCD\x28\x93\xAF\x8E\x9E\x89\x9F\x82\xB5\x89\xC2\x29\x20\x20\x45\x73\x63\x3A\x8E\xE6\x8F\xC1";
 // Playable character names (indexed by SokuLib::Character 0..21)
 constexpr std::array<const char *, 22> kCharacterNamesShiftJIS = {{
 	"\x94\x8E\x97\xED\x97\xEC\x96\xB2",                                                                     // 0: Reimu
@@ -794,7 +792,7 @@ constexpr MenuPageSpec kSettingsPageSpec = {
 };
 
 constexpr MenuPageSpec kKeyConfigPageSpec = {
-	11,
+	10,
 	{{
 		makeKeyBindItem(kPageLeftBindShiftJIS),
 		makeKeyBindItem(kPageRightBindShiftJIS),
@@ -805,7 +803,6 @@ constexpr MenuPageSpec kKeyConfigPageSpec = {
 		makeKeyBindItem(kResetPosBindShiftJIS),
 		makeKeyBindItem(kMacroPlay1PBindShiftJIS),
 		makeKeyBindItem(kMacroPlay2PBindShiftJIS),
-		makeKeyBindItem(kMacroReleaseBindShiftJIS),
 		makeKeyBindItem(kSaveSceneBindShiftJIS),
 	}}
 };
@@ -982,9 +979,8 @@ enum ConfigBindSlot : int {
 	kBindSlotResetPos = 6,
 	kBindSlotMacroPlay1P = 7,
 	kBindSlotMacroPlay2P = 8,
-	kBindSlotMacroRelease = 9,
-	kBindSlotSaveScene = 10,
-	kConfigBindCount = 11,
+	kBindSlotSaveScene = 9,
+	kConfigBindCount = 10,
 };
 constexpr int kGuardAutoRecoverHpIdx = 3;
 constexpr int kSettingsShowHitboxesIdx = 2;
@@ -1016,7 +1012,6 @@ constexpr std::array<ConfigBindIniSpec, kConfigBindCount> kConfigBindIniTable = 
 	{"ResetPosDevice",    "ResetPosPad",    "ResetPosCode",    {}},
 	{"MacroPlay1PDevice",  "MacroPlay1PPad",  "MacroPlay1PCode",  {}},
 	{"MacroPlayDevice",    "MacroPlayPad",    "MacroPlayCode",    {}},
-	{"MacroReleaseDevice", "MacroReleasePad", "MacroReleaseCode", {BindDevice::GameButton, 0, 3}},
 	{"SaveSceneDevice",    "SaveScenePad",    "SaveSceneCode",    {}},
 }};
 
@@ -1030,7 +1025,6 @@ std::array<KeyBind, kConfigBindCount> g_configBinds = {{
 	{},
 	{},
 	{},
-	{BindDevice::GameButton, 0, 3},
 	{},
 }};
 int g_bindingCaptureSlot = -1; // -1 = inactive, 0..kConfigBindCount-1 = capturing that slot
@@ -1189,7 +1183,6 @@ SokuLib::DrawUtils::Sprite g_numInputHintSprite;
 SokuLib::DrawUtils::Sprite g_macroEditorHintSprite;
 SokuLib::DrawUtils::Sprite g_macroEditorTypingHintSprite;
 SokuLib::DrawUtils::Sprite g_macroEditorCellPressHintSprite;
-SokuLib::DrawUtils::Sprite g_macroEditorCellReleaseHintSprite;
 SokuLib::DrawUtils::Sprite g_leftArrowSprite;
 SokuLib::DrawUtils::Sprite g_rightArrowSprite;
 std::array<CachedTextSprite, kMacroEditorPageCount> g_macroEditorPageTitleSprites;
@@ -1207,14 +1200,12 @@ int g_numInputHintBaseX = kPanelX + 40;
 int g_macroEditorHintBaseX = 120;
 int g_macroEditorTypingHintBaseX = 140;
 int g_macroEditorCellPressHintBaseX = 100;
-int g_macroEditorCellReleaseHintBaseX = 100;
 bool g_assetsLoaded = false;
 
 // Macro editor subpage state (vertical downward slide from Macro page, 6 horizontal pages)
 enum class MacroCellCaptureMode : int {
 	None = 0,
 	Press = 1,
-	Release = 2,
 };
 struct MacroEditorEvent {
 	bool pressed = true; // true = '+' (press), false = '-' (release)
@@ -2301,12 +2292,6 @@ void loadAssets()
 		g_macroEditorCellPressHintBaseX = (static_cast<int>(kScreenWidth) - measuredW) / 2;
 	}
 
-	SokuLib::Vector2<int> macroCellReleaseHintReal{0, 0};
-	if (createTextSprite(g_macroEditorCellReleaseHintSprite, kMacroEditorCellReleaseHintShiftJIS, g_hintFont, 560, kHintTexH, &macroCellReleaseHintReal)) {
-		const int measuredW = (macroCellReleaseHintReal.x > 0 && macroCellReleaseHintReal.x < 560) ? macroCellReleaseHintReal.x : 380;
-		g_macroEditorCellReleaseHintBaseX = (static_cast<int>(kScreenWidth) - measuredW) / 2;
-	}
-
 	SokuLib::Vector2<int> confirmBtnReal{0, 0};
 	if (createTextSprite(g_macroEditorConfirmBtnSprite.sprite, kConfirmBtnShiftJIS, g_compactMenuFont, 64, 24, &confirmBtnReal)) {
 		g_macroEditorConfirmBtnSprite.width = (confirmBtnReal.x > 0 && confirmBtnReal.x < 64) ? confirmBtnReal.x : 26;
@@ -2373,7 +2358,6 @@ void unloadAssets()
 	g_macroEditorHintSprite.texture.destroy();
 	g_macroEditorTypingHintSprite.texture.destroy();
 	g_macroEditorCellPressHintSprite.texture.destroy();
-	g_macroEditorCellReleaseHintSprite.texture.destroy();
 	for (int p = 0; p < kMacroEditorPageCount; ++p) {
 		g_macroEditorPageTitleSprites[p].sprite.texture.destroy();
 		g_macroEditorPageTitleSprites[p].width = 0;
@@ -2614,119 +2598,86 @@ void processMacroNameCapture()
 	}
 }
 
+std::vector<MacroInputState> parseMacroText(const std::string &raw);
+std::string buildMacroTransitionToken(const MacroInputState &prev, const MacroInputState &cur);
+
+MacroEditorCell macroInputStateToEditorCell(const MacroInputState &st)
+{
+	MacroEditorCell cell;
+	if (st.dir >= 1 && st.dir <= 9 && st.dir != 5)
+		cell.events.push_back({true, st.dir, -1});
+	if (st.a) cell.events.push_back({true, 0, 0});
+	if (st.b) cell.events.push_back({true, 0, 1});
+	if (st.c) cell.events.push_back({true, 0, 2});
+	if (st.d) cell.events.push_back({true, 0, 3});
+	if (st.s) cell.events.push_back({true, 0, 4});
+	if (st.p) cell.events.push_back({true, 0, 5});
+	return cell;
+}
+
+MacroInputState editorCellToMacroInputState(const MacroEditorCell &cell)
+{
+	MacroInputState st{};
+	for (const auto &ev : cell.events) {
+		if (!ev.pressed)
+			continue;
+		if (ev.dir >= 1 && ev.dir <= 9 && ev.dir != 5) {
+			st.dir = ev.dir;
+		} else {
+			switch (ev.btn) {
+			case 0: st.a = true; break;
+			case 1: st.b = true; break;
+			case 2: st.c = true; break;
+			case 3: st.d = true; break;
+			case 4: st.s = true; break;
+			case 5: st.p = true; break;
+			default: break;
+			}
+		}
+	}
+	return st;
+}
+
 std::vector<MacroEditorCell> parseMacroTextForEditor(const std::string &raw)
 {
+	const std::vector<MacroInputState> states = parseMacroText(raw);
 	std::vector<MacroEditorCell> cells;
-	constexpr size_t kMaxEditorFrames = 36000;
-
-	size_t pos = 0;
-	if (raw.size() >= 3 &&
-		static_cast<unsigned char>(raw[0]) == 0xEF &&
-		static_cast<unsigned char>(raw[1]) == 0xBB &&
-		static_cast<unsigned char>(raw[2]) == 0xBF) {
-		pos = 3;
-	}
-
-	while (pos < raw.size() && cells.size() < kMaxEditorFrames) {
-		while (pos < raw.size() &&
-			(raw[pos] == ' ' || raw[pos] == '\t' || raw[pos] == '\r' || raw[pos] == '\n')) {
-			++pos;
-		}
-		if (pos >= raw.size())
-			break;
-
-		const size_t start = pos;
-		while (pos < raw.size() &&
-			raw[pos] != ' ' && raw[pos] != '\t' && raw[pos] != '\r' && raw[pos] != '\n') {
-			++pos;
-		}
-		const std::string tok = raw.substr(start, pos - start);
-		if (tok.empty())
-			continue;
-
-		// Wait frames: {N} -> N empty (no-input) cells
-		if (tok.size() >= 3 && tok.front() == '{' && tok.back() == '}') {
-			int count = 0;
-			bool valid = true;
-			for (size_t i = 1; i + 1 < tok.size(); ++i) {
-				if (tok[i] < '0' || tok[i] > '9') {
-					valid = false;
-					break;
-				}
-				if (count < static_cast<int>(kMaxEditorFrames))
-					count = count * 10 + (tok[i] - '0');
-			}
-			if (valid && count > 0) {
-				for (int n = 0; n < count && cells.size() < kMaxEditorFrames; ++n)
-					cells.emplace_back();
-			}
-			continue;
-		}
-
-		// Transition event token: sequence of +X / -X (e.g., +6+A, -4+1, -A)
-		MacroEditorCell cell;
-		for (size_t i = 0; i + 1 < tok.size(); ) {
-			const char op = tok[i];
-			if (op != '+' && op != '-') {
-				++i;
-				continue;
-			}
-			const bool pressed = (op == '+');
-			const char sym = tok[i + 1];
-			i += 2;
-			if (sym >= '1' && sym <= '9') {
-				cell.events.push_back({pressed, sym - '0', -1});
-			} else if (sym == 'A' || sym == 'a') {
-				cell.events.push_back({pressed, 0, 0});
-			} else if (sym == 'B' || sym == 'b') {
-				cell.events.push_back({pressed, 0, 1});
-			} else if (sym == 'C' || sym == 'c') {
-				cell.events.push_back({pressed, 0, 2});
-			} else if (sym == 'D' || sym == 'd') {
-				cell.events.push_back({pressed, 0, 3});
-			} else if (sym == 'S' || sym == 's') {
-				cell.events.push_back({pressed, 0, 4});
-			} else if (sym == 'P' || sym == 'p') {
-				cell.events.push_back({pressed, 0, 5});
-			}
-		}
-		if (!cell.empty() && cells.size() < kMaxEditorFrames) {
-			cells.push_back(std::move(cell));
-		}
+	cells.reserve(states.size());
+	for (const auto &st : states) {
+		cells.push_back(macroInputStateToEditorCell(st));
 	}
 	return cells;
 }
 
 std::string serializeMacroEditorCells(const std::vector<MacroEditorCell> &cells)
 {
-	static constexpr const char kBtnChars[kKeyLogButtonCount] = {'A', 'B', 'C', 'D', 'S', 'P'};
 	std::vector<std::string> tokens;
-	int waitCount = 0;
+	MacroInputState prev{};
+	int idleFrames = 0;
 
 	for (const auto &cell : cells) {
-		if (cell.empty()) {
-			++waitCount;
+		const MacroInputState cur = editorCellToMacroInputState(cell);
+		const std::string tok = buildMacroTransitionToken(prev, cur);
+		if (tok.empty()) {
+			++idleFrames;
 			continue;
 		}
-		if (waitCount > 0) {
-			tokens.push_back("{" + std::to_string(waitCount) + "}");
-			waitCount = 0;
+		if (idleFrames > 0) {
+			tokens.push_back("{" + std::to_string(idleFrames) + "}");
+			idleFrames = 0;
 		}
-		std::string tok;
-		for (const auto &ev : cell.events) {
-			if (ev.dir >= 1 && ev.dir <= 9) {
-				tok.push_back(ev.pressed ? '+' : '-');
-				tok.push_back(static_cast<char>('0' + ev.dir));
-			} else if (ev.btn >= 0 && ev.btn < kKeyLogButtonCount) {
-				tok.push_back(ev.pressed ? '+' : '-');
-				tok.push_back(kBtnChars[ev.btn]);
-			}
-		}
-		if (!tok.empty())
-			tokens.push_back(std::move(tok));
+		tokens.push_back(tok);
+		prev = cur;
 	}
-	if (waitCount > 0) {
-		tokens.push_back("{" + std::to_string(waitCount) + "}");
+
+	if (idleFrames > 0) {
+		tokens.push_back("{" + std::to_string(idleFrames) + "}");
+		idleFrames = 0;
+	}
+	const MacroInputState neutral{};
+	const std::string releaseTok = buildMacroTransitionToken(prev, neutral);
+	if (!releaseTok.empty()) {
+		tokens.push_back(releaseTok);
 	}
 
 	std::string out;
@@ -2881,7 +2832,7 @@ void exitMacroEditor()
 
 const SokuLib::KeyInput &getActiveMenuInput();
 
-void applyEventsToMacroEditorCell(size_t frameIdx, bool pressed, int dir, unsigned char btnMask)
+void applyEventsToMacroEditorCell(size_t frameIdx, int dir, unsigned char btnMask)
 {
 	if (frameIdx >= static_cast<size_t>(kMacroEditorPageCount * kMacroEditorCols * kMacroEditorRows))
 		return;
@@ -2891,11 +2842,11 @@ void applyEventsToMacroEditorCell(size_t frameIdx, bool pressed, int dir, unsign
 	auto &evs = g_macroEditorCells[frameIdx].events;
 	if (dir >= 1 && dir <= 9 && dir != 5) {
 		evs.erase(
-			std::remove_if(evs.begin(), evs.end(), [&](const MacroEditorEvent &e) {
-				return (e.dir >= 1 && e.dir <= 9) && (e.dir == dir || e.pressed == pressed);
+			std::remove_if(evs.begin(), evs.end(), [](const MacroEditorEvent &e) {
+				return e.dir >= 1 && e.dir <= 9;
 			}),
 			evs.end());
-		evs.push_back({pressed, dir, -1});
+		evs.push_back({true, dir, -1});
 	}
 	for (int b = 0; b < kKeyLogButtonCount; ++b) {
 		if ((btnMask & (1u << b)) == 0)
@@ -2905,12 +2856,12 @@ void applyEventsToMacroEditorCell(size_t frameIdx, bool pressed, int dir, unsign
 				return e.btn == b;
 			}),
 			evs.end());
-		evs.push_back({pressed, 0, b});
+		evs.push_back({true, 0, b});
 	}
 
 	auto eventSortKey = [](const MacroEditorEvent &e) -> int {
 		if (e.dir >= 1 && e.dir <= 9)
-			return e.pressed ? 1 : 0;
+			return 0;
 		return 10 + e.btn;
 	};
 	std::sort(evs.begin(), evs.end(), [&](const MacroEditorEvent &a, const MacroEditorEvent &b) {
@@ -3018,7 +2969,6 @@ void processMacroCellInputCapture()
 		g_macroCellHasAnyCaptured = false;
 		g_configBindPrevDown[kBindSlotPageLeft] = isKeyBindDown(g_configBinds[kBindSlotPageLeft]);
 		g_configBindPrevDown[kBindSlotPageRight] = isKeyBindDown(g_configBinds[kBindSlotPageRight]);
-		g_configBindPrevDown[kBindSlotMacroRelease] = isKeyBindDown(g_configBinds[kBindSlotMacroRelease]);
 		SokuLib::playSEWaveBuffer(0x29);
 		return;
 	}
@@ -3063,16 +3013,14 @@ void processMacroCellInputCapture()
 			g_macroEditorPage * (kMacroEditorCols * kMacroEditorRows) +
 			g_macroEditorRow * kMacroEditorCols +
 			g_macroEditorCol);
-		const bool isPress = (g_macroEditorCellCaptureMode == MacroCellCaptureMode::Press);
 		const int dir = (g_macroCellCapturedH != 0 || g_macroCellCapturedV != 0)
 			? (5 + g_macroCellCapturedH - 3 * g_macroCellCapturedV)
 			: 0;
-		applyEventsToMacroEditorCell(frameIdx, isPress, dir, g_macroCellCapturedBtns);
+		applyEventsToMacroEditorCell(frameIdx, dir, g_macroCellCapturedBtns);
 		g_macroEditorCellCaptureMode = MacroCellCaptureMode::None;
 		g_macroCellHasAnyCaptured = false;
 		g_configBindPrevDown[kBindSlotPageLeft] = isKeyBindDown(g_configBinds[kBindSlotPageLeft]);
 		g_configBindPrevDown[kBindSlotPageRight] = isKeyBindDown(g_configBinds[kBindSlotPageRight]);
-		g_configBindPrevDown[kBindSlotMacroRelease] = isKeyBindDown(g_configBinds[kBindSlotMacroRelease]);
 		SokuLib::playSEWaveBuffer(0x28);
 	}
 }
@@ -3132,7 +3080,6 @@ void ensurePracticeMenuCursorRestored(PracticeMenu *This)
 	refreshActiveMacroFileListForPlayer(1);
 	g_configBindPrevDown[kBindSlotPageLeft] = isKeyBindDown(g_configBinds[kBindSlotPageLeft]);
 	g_configBindPrevDown[kBindSlotPageRight] = isKeyBindDown(g_configBinds[kBindSlotPageRight]);
-	g_configBindPrevDown[kBindSlotMacroRelease] = isKeyBindDown(g_configBinds[kBindSlotMacroRelease]);
 	if (g_lastPracticeMenuRow > 0 && g_lastPracticeMenuRow <= 7) {
 		*reinterpret_cast<int *>(reinterpret_cast<char *>(This) + 0x268) = g_lastPracticeMenuRow;
 		reinterpret_cast<void(__thiscall *)(PracticeMenu *, int)>(kAddrFnPracticeSyncRow)(This, g_lastPracticeMenuRow);
@@ -3635,13 +3582,8 @@ void renderMacroEditorPage(int pageIdx, float offsetX, float offsetY)
 			cell.setPosition({x, y});
 			cell.setSize({static_cast<unsigned int>(cellSize), static_cast<unsigned int>(cellSize)});
 			if (capturingCell) {
-				if (g_macroEditorCellCaptureMode == MacroCellCaptureMode::Release) {
-					cell.setFillColor(SokuLib::DrawUtils::DxSokuColor{104, 34, 82, 242});
-					cell.setBorderColor(SokuLib::DrawUtils::DxSokuColor{255, 148, 210, 255});
-				} else {
-					cell.setFillColor(SokuLib::DrawUtils::DxSokuColor{32, 126, 168, 242});
-					cell.setBorderColor(SokuLib::DrawUtils::DxSokuColor{140, 250, 255, 255});
-				}
+				cell.setFillColor(SokuLib::DrawUtils::DxSokuColor{32, 126, 168, 242});
+				cell.setBorderColor(SokuLib::DrawUtils::DxSokuColor{140, 250, 255, 255});
 			} else if (isSelected) {
 				cell.setFillColor(SokuLib::DrawUtils::DxSokuColor{64, 104, 178, 235});
 				cell.setBorderColor(SokuLib::DrawUtils::DxSokuColor{255, 238, 128, 255});
@@ -3808,16 +3750,12 @@ void renderMacroEditorPage(int pageIdx, float offsetX, float offsetY)
 
 	// Hint line
 	const bool capturingPressHere = (isActivePage && g_macroEditorCellCaptureMode == MacroCellCaptureMode::Press);
-	const bool capturingReleaseHere = (isActivePage && g_macroEditorCellCaptureMode == MacroCellCaptureMode::Release);
 	if (typingHere && g_macroEditorTypingHintSprite.texture.hasTexture()) {
 		g_macroEditorTypingHintSprite.setPosition({g_macroEditorTypingHintBaseX + dx, 422 + dy});
 		g_macroEditorTypingHintSprite.draw();
 	} else if (capturingPressHere && g_macroEditorCellPressHintSprite.texture.hasTexture()) {
 		g_macroEditorCellPressHintSprite.setPosition({g_macroEditorCellPressHintBaseX + dx, 422 + dy});
 		g_macroEditorCellPressHintSprite.draw();
-	} else if (capturingReleaseHere && g_macroEditorCellReleaseHintSprite.texture.hasTexture()) {
-		g_macroEditorCellReleaseHintSprite.setPosition({g_macroEditorCellReleaseHintBaseX + dx, 422 + dy});
-		g_macroEditorCellReleaseHintSprite.draw();
 	} else if (g_macroEditorHintSprite.texture.hasTexture()) {
 		g_macroEditorHintSprite.setPosition({g_macroEditorHintBaseX + dx, 422 + dy});
 		g_macroEditorHintSprite.draw();
@@ -3829,15 +3767,14 @@ void renderMacroEditorPage(int pageIdx, float offsetX, float offsetY)
 		std::vector<MacroEditorEvent> detailEvs;
 		bool showDetail = false;
 		if (g_macroEditorCellCaptureMode != MacroCellCaptureMode::None && g_macroCellHasAnyCaptured) {
-			const bool isPress = (g_macroEditorCellCaptureMode == MacroCellCaptureMode::Press);
 			if (g_macroCellCapturedH != 0 || g_macroCellCapturedV != 0) {
 				const int dir = 5 + g_macroCellCapturedH - 3 * g_macroCellCapturedV;
 				if (dir >= 1 && dir <= 9 && dir != 5)
-					detailEvs.push_back({isPress, dir, -1});
+					detailEvs.push_back({true, dir, -1});
 			}
 			for (int b = 0; b < kKeyLogButtonCount; ++b) {
 				if ((g_macroCellCapturedBtns & (1u << b)) != 0)
-					detailEvs.push_back({isPress, 0, b});
+					detailEvs.push_back({true, 0, b});
 			}
 			showDetail = !detailEvs.empty();
 		} else if (selFrameIdx < g_macroEditorCells.size() && g_macroEditorCells[selFrameIdx].events.size() >= 2) {
@@ -3859,11 +3796,9 @@ void renderMacroEditorPage(int pageIdx, float offsetX, float offsetY)
 			pill.setPosition({pillX, detailY});
 			pill.setSize({static_cast<unsigned int>(pillW), static_cast<unsigned int>(detailH)});
 			pill.setFillColor(SokuLib::DrawUtils::DxSokuColor{14, 20, 36, 235});
-			pill.setBorderColor(capturingReleaseHere
-				? SokuLib::DrawUtils::DxSokuColor{255, 148, 210, 235}
-				: (capturingPressHere
-					? SokuLib::DrawUtils::DxSokuColor{140, 250, 255, 235}
-					: SokuLib::DrawUtils::DxSokuColor{225, 208, 128, 235}));
+			pill.setBorderColor(capturingPressHere
+				? SokuLib::DrawUtils::DxSokuColor{140, 250, 255, 235}
+				: SokuLib::DrawUtils::DxSokuColor{225, 208, 128, 235});
 			pill.draw();
 
 			int curX = pillX + 12;
@@ -3928,13 +3863,10 @@ int __fastcall PracticeMenu_OnProcess(PracticeMenu *This)
 
 	const bool pageLeftRawDown = isKeyBindDown(g_configBinds[kBindSlotPageLeft]);
 	const bool pageRightRawDown = isKeyBindDown(g_configBinds[kBindSlotPageRight]);
-	const bool macroReleaseRawDown = isKeyBindDown(g_configBinds[kBindSlotMacroRelease]);
 	const bool pageLeftRawRising = pageLeftRawDown && !g_configBindPrevDown[kBindSlotPageLeft];
 	const bool pageRightRawRising = pageRightRawDown && !g_configBindPrevDown[kBindSlotPageRight];
-	const bool macroReleaseRawRising = macroReleaseRawDown && !g_configBindPrevDown[kBindSlotMacroRelease];
 	g_configBindPrevDown[kBindSlotPageLeft] = pageLeftRawDown;
 	g_configBindPrevDown[kBindSlotPageRight] = pageRightRawDown;
-	g_configBindPrevDown[kBindSlotMacroRelease] = macroReleaseRawDown;
 
 	if (g_isAnimating) {
 		++g_slideFrame;
@@ -3998,17 +3930,6 @@ int __fastcall PracticeMenu_OnProcess(PracticeMenu *This)
 	auto isConfigBindTriggered = [&](int slot, bool rawRising) -> bool {
 		const auto &bind = g_configBinds[slot];
 		if (bind.device == BindDevice::GameButton) {
-			if (slot == kBindSlotMacroRelease) {
-				switch (bind.code) {
-				case 1: return profileInput.a == 1;
-				case 2: return profileInput.b == 1;
-				case 3: return profileInput.c == 1;
-				case 4: return profileInput.d == 1;
-				case 5: return profileInput.changeCard == 1;
-				case 6: return profileInput.spellcard == 1;
-				default: return false;
-				}
-			}
 			switch (bind.code) {
 			case 1: return input.a == 1 || profileInput.a == 1;
 			case 2: return input.b == 1 || profileInput.b == 1;
@@ -4061,10 +3982,6 @@ int __fastcall PracticeMenu_OnProcess(PracticeMenu *This)
 		if (g_macroEditorRow >= 0 && g_macroEditorRow < kMacroEditorRows) {
 			if (input.a == 1 || SokuLib::checkKeyOneshot(0x2C, false, false, false)) {
 				beginMacroCellInputCapture(MacroCellCaptureMode::Press);
-				return 1;
-			}
-			if (isConfigBindTriggered(kBindSlotMacroRelease, macroReleaseRawRising)) {
-				beginMacroCellInputCapture(MacroCellCaptureMode::Release);
 				return 1;
 			}
 			if (bsOrDelRising) {
@@ -7508,7 +7425,6 @@ void pollPracticeHotkeys()
 		g_configBindPrevDown[kBindSlotResetPos]    = isKeyBindDown(g_configBinds[kBindSlotResetPos]);
 		g_configBindPrevDown[kBindSlotMacroPlay1P] = isKeyBindDown(g_configBinds[kBindSlotMacroPlay1P]);
 		g_configBindPrevDown[kBindSlotMacroPlay2P] = isKeyBindDown(g_configBinds[kBindSlotMacroPlay2P]);
-		g_configBindPrevDown[kBindSlotMacroRelease] = isKeyBindDown(g_configBinds[kBindSlotMacroRelease]);
 		g_configBindPrevDown[kBindSlotSaveScene]   = isKeyBindDown(g_configBinds[kBindSlotSaveScene]);
 		return;
 	}
@@ -9267,9 +9183,6 @@ void createDefaultIniFileIfMissing()
 		"MacroPlayDevice=0\r\n"
 		"MacroPlayPad=0\r\n"
 		"MacroPlayCode=0\r\n"
-		"MacroReleaseDevice=3\r\n"
-		"MacroReleasePad=0\r\n"
-		"MacroReleaseCode=3\r\n"
 		"SaveSceneDevice=0\r\n"
 		"SaveScenePad=0\r\n"
 		"SaveSceneCode=0\r\n";
