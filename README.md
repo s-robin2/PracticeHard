@@ -45,7 +45,8 @@ miyaki
 キクイ
 しー
 
-このツールの前身のPracticeEXの作者様（Ichirinさん）
+・このツールの前身のPracticeEXの作者様（Ichirin）  
+・SokuModsを公開してくれた海外勢の皆様
 
 ## ライセンス
 
