@@ -9,13 +9,11 @@ CMakeUserPresets.json
 *.ilk
 *.exp
 *.lib
+*.dll
+*.zip
 *.idb
 *.log
 *.tlog
 
 # Runtime-generated config
 PracticeHard.ini
-
-# Keep release DLL and source archive at repo root
-!PracticeHard.dll
-!PracticeHard_src.zip
