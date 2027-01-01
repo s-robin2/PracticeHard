@@ -167,6 +167,7 @@ constexpr const char kFrameAdvCountMoveShiftJIS[] = "\x83\x5F\x83\x62\x83\x56\x8
 constexpr const char kFrameAdvSpellShiftJIS[] = "\x83\x58\x83\x79\x83\x4A\x82\xDC\x82\xC5\x82\xCC\x97\x4C\x97\x98\x8D\xB7\x82\xCC\x95\x5C\x8E\xA6";
 constexpr const char kShowKeyLogShiftJIS[]    = "\x83\x4C\x81\x5B\x83\x8D\x83\x4F\x82\xCC\x95\x5C\x8E\xA6";
 constexpr const char kSkipMacroWaitShiftJIS[] = "\x93\xFC\x97\xCD\x82\xCC\x82\xA0\x82\xE9\x82\xC6\x82\xB1\x82\xEB\x82\xA9\x82\xE7\x98\x5E\x89\xE6\x82\xF0\x8D\xC4\x90\xB6";
+constexpr const char kMacroPlayDelayShiftJIS[] = "\x83\x7D\x83\x4E\x83\x8D\x8D\xC4\x90\xB6\x83\x66\x83\x42\x83\x8C\x83\x43";
 constexpr const char kHitLabelShiftJIS[]      = "\x83\x71\x83\x62\x83\x67";
 constexpr const char kGuardLabelShiftJIS[]    = "\x83\x4B\x81\x5B\x83\x68";
 constexpr const char kGuardGapLabelShiftJIS[] = "\x8C\x84\x8A\xD4";
@@ -761,8 +762,9 @@ enum MacroFolderSlot : int {
 };
 
 constexpr MenuPageSpec kMacroPageSpec = {
-	7,
+	8,
 	{{
+		makeNumericItem(kMacroPlayDelayShiftJIS, -20, 0, 20),
 		makeMacroFolderItem(kRandomMacroRefFolder1PShiftJIS, kMacroFolderSlot1PRandom),
 		makeMacroFolderItem(kMacroRefFolder1PShiftJIS, kMacroFolderSlot1P),
 		makeMacroFileItem(kActiveMacro1PShiftJIS, 0),
@@ -926,6 +928,8 @@ int g_postHitDelayRemaining = 0;
 bool g_postHitPreMacroCounting = false;
 int g_postHitPreMacroDelayRemaining = 0;
 bool g_postHitPreFired = false;
+bool g_postHitLastComboTracked = false;
+unsigned short g_postHitLastComboHits = 0;
 void resetPostGuardReversalState();
 void resetPostAirGuardReversalState();
 void resetPostBeReversalState();
@@ -993,7 +997,8 @@ constexpr int kSettingsFrameAdvWakeupStartIdx = 8;
 constexpr int kSettingsCountMoveInFrameAdvIdx = 9;
 constexpr int kSettingsSpellFrameAdvIdx = 10;
 constexpr int kSettingsShowKeyLogIdx = 11;
-constexpr int kMacroSkipWaitIdx = 6;
+constexpr int kMacroPlayDelayIdx = 0;
+constexpr int kMacroSkipWaitIdx = 7;
 
 struct ConfigBindIniSpec {
 	const char *devKey;
@@ -1094,8 +1099,6 @@ void reset1PMacroRecording()
 }
 
 // 2P macro playback state (driven in P2_ReadInputs)
-constexpr int kPreRecoveryMacroLeadFrames = 5;
-
 enum class MacroPlayOrigin : int {
 	Normal = 0,
 	GuardMid = 1,
@@ -1118,6 +1121,7 @@ SokuLib::KeyInput g_macroPlayInputState{};
 MacroPlayOrigin g_macroPlayOrigin = MacroPlayOrigin::Normal;
 PreRecoverySource g_macroPreRecoverySource = PreRecoverySource::None;
 unsigned short g_macroPreStartComboHits = 0;
+int g_macroPreLastRem = -1;
 
 void stopMacroPlayback()
 {
@@ -1128,6 +1132,7 @@ void stopMacroPlayback()
 	g_macroPlayOrigin = MacroPlayOrigin::Normal;
 	g_macroPreRecoverySource = PreRecoverySource::None;
 	g_macroPreStartComboHits = 0;
+	g_macroPreLastRem = -1;
 }
 
 // 1P macro playback state (driven in P1_ReadInputs)
@@ -1893,6 +1898,17 @@ bool isSpellFrameAdvEnabled()
 bool isShowKeyLogEnabled()
 {
 	return g_settingsPageState.values[kSettingsShowKeyLogIdx] != 0;
+}
+
+// Macro page, Menu 0: Macro Play Delay (-20..0, default 0).
+// Returns lead frames before recovery end (0..20; e.g. -10 -> start 10 frames before recovery ends).
+int getConfiguredMacroPlayLeadFrames()
+{
+	const int val = kMacroPageSpec.items[kMacroPlayDelayIdx].minVal + g_macroPageState.values[kMacroPlayDelayIdx];
+	if (val >= 0)
+		return 0;
+	const int lead = -val;
+	return (lead > 20) ? 20 : lead;
 }
 
 bool isSkipMacroLeadingWaitEnabled()
@@ -3604,13 +3620,16 @@ void renderMacroEditorPage(int pageIdx, float offsetX, float offsetY)
 	constexpr int gridStartX = (static_cast<int>(kScreenWidth) - gridW) / 2;
 	constexpr int gridStartY = 42;
 	const size_t pageBaseFrame = static_cast<size_t>(safePage * kMacroEditorCols * kMacroEditorRows);
+	const size_t macroLeadFrames = static_cast<size_t>(getConfiguredMacroPlayLeadFrames());
 
 	for (int r = 0; r < kMacroEditorRows; ++r) {
 		const int y = gridStartY + r * cellStep + dy;
 		for (int c = 0; c < kMacroEditorCols; ++c) {
 			const int x = gridStartX + c * cellStep + dx;
+			const size_t frameIdx = pageBaseFrame + static_cast<size_t>(r * kMacroEditorCols + c);
 			const bool isSelected = (isActivePage && r == g_macroEditorRow && c == g_macroEditorCol);
 			const bool capturingCell = (isSelected && g_macroEditorCellCaptureMode != MacroCellCaptureMode::None);
+			const bool isLeadDelayCell = (frameIdx < macroLeadFrames);
 
 			SokuLib::DrawUtils::RectangleShape cell;
 			cell.setPosition({x, y});
@@ -3626,13 +3645,15 @@ void renderMacroEditorPage(int pageIdx, float offsetX, float offsetY)
 			} else if (isSelected) {
 				cell.setFillColor(SokuLib::DrawUtils::DxSokuColor{64, 104, 178, 235});
 				cell.setBorderColor(SokuLib::DrawUtils::DxSokuColor{255, 238, 128, 255});
+			} else if (isLeadDelayCell) {
+				cell.setFillColor(SokuLib::DrawUtils::DxSokuColor{28, 28, 30, 245});
+				cell.setBorderColor(SokuLib::DrawUtils::DxSokuColor{92, 92, 98, 235});
 			} else {
 				cell.setFillColor(SokuLib::DrawUtils::DxSokuColor{18, 24, 42, 200});
 				cell.setBorderColor(SokuLib::DrawUtils::DxSokuColor{130, 148, 185, 215});
 			}
 			cell.draw();
 
-			const size_t frameIdx = pageBaseFrame + static_cast<size_t>(r * kMacroEditorCols + c);
 			if (frameIdx < g_macroEditorCells.size() && !g_macroEditorCells[frameIdx].empty()) {
 				drawMacroEditorCellIcons(x, y, g_macroEditorCells[frameIdx]);
 			}
@@ -5903,6 +5924,8 @@ void resetPostHitReversalState()
 	g_postHitPreMacroCounting = false;
 	g_postHitPreMacroDelayRemaining = 0;
 	g_postHitPreFired = false;
+	g_postHitLastComboTracked = false;
+	g_postHitLastComboHits = 0;
 }
 
 void clearDummyNeutralKeyMap(SokuLib::CharacterManager &p2)
@@ -7367,6 +7390,7 @@ bool startMacroPlaybackFromFrames(SokuLib::CharacterManager &p2, std::vector<Mac
 	g_macroPlayOrigin = MacroPlayOrigin::Normal;
 	g_macroPreRecoverySource = PreRecoverySource::None;
 	g_macroPreStartComboHits = 0;
+	g_macroPreLastRem = -1;
 	return true;
 }
 
@@ -7931,7 +7955,7 @@ void __fastcall P2_ReadInputs(SokuLib::CharacterManager *This)
 	}
 }
 
-bool startPreRecoveryMacro(SokuLib::CharacterManager &p2, bool isRandom, PreRecoverySource source)
+bool startPreRecoveryMacro(SokuLib::CharacterManager &p2, bool isRandom, PreRecoverySource source, int initialRem)
 {
 	const bool started = isRandom ? startRandomMacroPlayback(p2) : startMacroPlayback(p2);
 	if (!started)
@@ -7939,6 +7963,7 @@ bool startPreRecoveryMacro(SokuLib::CharacterManager &p2, bool isRandom, PreReco
 	g_macroPlayOrigin = MacroPlayOrigin::PreRecovery;
 	g_macroPreRecoverySource = source;
 	g_macroPreStartComboHits = p2.combo.nbHits;
+	g_macroPreLastRem = initialRem;
 	stepMacroPlayback(p2);
 	refillInfiniteSpirit(p2);
 	applyCharacterSkillSettings(p2, 1);
@@ -7953,6 +7978,8 @@ void __fastcall HookedCharPostUpdate(SokuLib::CharacterManager *This)
 		SokuLib::practiceSettings != nullptr &&
 		SokuLib::practiceSettings->state != SokuLib::DUMMY_STATE_2P_CONTROL &&
 		This == &SokuLib::getBattleMgr().rightCharacterManager;
+
+	const int macroLeadFrames = getConfiguredMacroPlayLeadFrames();
 
 	if (isDummyP2Post && g_macroPlaying && g_macroPlayOrigin == MacroPlayOrigin::PreRecovery) {
 		const auto act = This->objectBase.action;
@@ -7977,29 +8004,48 @@ void __fastcall HookedCharPostUpdate(SokuLib::CharacterManager *This)
 		bool cancelPre = false;
 		switch (g_macroPreRecoverySource) {
 		case PreRecoverySource::AfterGuard:
-			if (This->objectBase.hitstop > 0 || isCharHitAction(act))
+			if (This->objectBase.hitstop > 0 || isCharHitAction(act)) {
 				cancelPre = true;
-			else if (inGroundBlk && getRemainingActionFrames(*This) > kPreRecoveryMacroLeadFrames)
-				cancelPre = true;
-			else
-				stillInStun = inGroundBlk;
+			} else if (inGroundBlk) {
+				const int curRem = getRemainingActionFrames(*This);
+				if ((macroLeadFrames > 0 && curRem > macroLeadFrames) ||
+					(g_macroPreLastRem >= 0 && curRem > g_macroPreLastRem)) {
+					cancelPre = true;
+				} else {
+					g_macroPreLastRem = curRem;
+					stillInStun = true;
+				}
+			}
 			break;
 		case PreRecoverySource::AfterAirGuard:
-			if (This->objectBase.hitstop > 0 || isCharHitAction(act))
+			if (This->objectBase.hitstop > 0 || isCharHitAction(act)) {
 				cancelPre = true;
-			else if (inAirBlk && getRemainingActionFrames(*This) > kPreRecoveryMacroLeadFrames)
-				cancelPre = true;
-			else
-				stillInStun = inAirBlk;
+			} else if (inAirBlk) {
+				const int curRem = getRemainingActionFrames(*This);
+				if ((macroLeadFrames > 0 && curRem > macroLeadFrames) ||
+					(g_macroPreLastRem >= 0 && curRem > g_macroPreLastRem)) {
+					cancelPre = true;
+				} else {
+					g_macroPreLastRem = curRem;
+					stillInStun = true;
+				}
+			}
 			break;
 		case PreRecoverySource::AfterHit:
 			if (This->objectBase.hitstop > 0 ||
 				This->combo.nbHits != g_macroPreStartComboHits ||
-				(!inGrdHit && isCharHitAction(act)) ||
-				(inGrdHit && getRemainingActionFrames(*This) > kPreRecoveryMacroLeadFrames))
+				(!inGrdHit && isCharHitAction(act))) {
 				cancelPre = true;
-			else
-				stillInStun = inGrdHit;
+			} else if (inGrdHit) {
+				const int curRem = getRemainingActionFrames(*This);
+				if ((macroLeadFrames > 0 && curRem > macroLeadFrames) ||
+					(g_macroPreLastRem >= 0 && curRem > g_macroPreLastRem)) {
+					cancelPre = true;
+				} else {
+					g_macroPreLastRem = curRem;
+					stillInStun = true;
+				}
+			}
 			break;
 		case PreRecoverySource::Wakeup:
 			stillInStun = inWake;
@@ -8019,6 +8065,7 @@ void __fastcall HookedCharPostUpdate(SokuLib::CharacterManager *This)
 			g_macroPlayOrigin = MacroPlayOrigin::Normal;
 			g_macroPreRecoverySource = PreRecoverySource::None;
 			g_macroPreStartComboHits = 0;
+			g_macroPreLastRem = -1;
 		}
 	}
 
@@ -8066,13 +8113,13 @@ void __fastcall HookedCharPostUpdate(SokuLib::CharacterManager *This)
 		bool startedPreRecoveryThisFrame = false;
 
 		// Menu 7..9: After-Guard reversal
-		// - Macro / Random Macro starts 5 frames before ground blockstun ends (+ Delay).
+		// - Macro / Random Macro starts macroLeadFrames (0..20) before ground blockstun ends (+ Delay).
 		// - Other actions dispatch right before vtable[0x50] on the exact frame blockstun ends.
 		if (!hasConfiguredAfterGuardReversal()) {
 			resetPostGuardReversalState();
 		} else if (inGroundBlockstun) {
 			const int rem = getRemainingActionFrames(*This);
-			if (rem > kPreRecoveryMacroLeadFrames) {
+			if (This->objectBase.hitstop > 0 || (macroLeadFrames > 0 && rem > macroLeadFrames)) {
 				g_postGuardPreCheckDone = false;
 				g_postGuardPreRolled = false;
 				g_postGuardPreRolledMode = AFTER_GUARD_NONE;
@@ -8093,11 +8140,11 @@ void __fastcall HookedCharPostUpdate(SokuLib::CharacterManager *This)
 						resetPostGuardReversalState();
 						g_postGuardPreFired = true;
 						g_postGuardPreCheckDone = true;
-						startedPreRecoveryThisFrame = startPreRecoveryMacro(*This, isRandom, PreRecoverySource::AfterGuard);
+						startedPreRecoveryThisFrame = startPreRecoveryMacro(*This, isRandom, PreRecoverySource::AfterGuard, rem);
 					}
 				}
-			} else if (!g_postGuardPreCheckDone && !g_postGuardPreFired && canActThisFrame &&
-				rem >= 0 && rem <= kPreRecoveryMacroLeadFrames) {
+			} else if (macroLeadFrames > 0 && !g_postGuardPreCheckDone && !g_postGuardPreFired && canActThisFrame &&
+				rem >= 0 && rem <= macroLeadFrames) {
 				g_postGuardPreCheckDone = true;
 				const int rolled = rollConfiguredAfterGuardMode();
 				if (rolled == AFTER_GUARD_MACRO || rolled == AFTER_GUARD_RANDOM_MACRO) {
@@ -8111,7 +8158,7 @@ void __fastcall HookedCharPostUpdate(SokuLib::CharacterManager *This)
 						g_postGuardPreFired = true;
 						g_postGuardPreCheckDone = true;
 						startedPreRecoveryThisFrame = startPreRecoveryMacro(
-							*This, rolled == AFTER_GUARD_RANDOM_MACRO, PreRecoverySource::AfterGuard);
+							*This, rolled == AFTER_GUARD_RANDOM_MACRO, PreRecoverySource::AfterGuard, rem);
 					}
 				} else {
 					g_postGuardPreRolled = true;
@@ -8178,13 +8225,13 @@ void __fastcall HookedCharPostUpdate(SokuLib::CharacterManager *This)
 		}
 
 		// Menu 10..12: Wakeup reversal
-		// - Macro / Random Macro starts 5 frames before wakeup recovery ends (+ Delay).
+		// - Macro / Random Macro starts macroLeadFrames (0..20) before wakeup recovery ends (+ Delay).
 		// - Other actions dispatch right before vtable[0x50] on the exact frame wakeup ends.
 		if (!hasConfiguredWakeupReversal()) {
 			resetWakeupReversalState();
 		} else if (inGroundWakeup) {
 			const int rem = getRemainingActionFrames(*This);
-			if (rem > kPreRecoveryMacroLeadFrames) {
+			if (macroLeadFrames > 0 && rem > macroLeadFrames) {
 				g_wakeupPreCheckDone = false;
 				g_wakeupPreRolled = false;
 				g_wakeupPreRolledMode = AFTER_GUARD_NONE;
@@ -8205,11 +8252,11 @@ void __fastcall HookedCharPostUpdate(SokuLib::CharacterManager *This)
 						resetWakeupReversalState();
 						g_wakeupPreFired = true;
 						g_wakeupPreCheckDone = true;
-						startedPreRecoveryThisFrame = startPreRecoveryMacro(*This, isRandom, PreRecoverySource::Wakeup);
+						startedPreRecoveryThisFrame = startPreRecoveryMacro(*This, isRandom, PreRecoverySource::Wakeup, rem);
 					}
 				}
-			} else if (!g_wakeupPreCheckDone && !g_wakeupPreFired && canActThisFrame &&
-				rem >= 0 && rem <= kPreRecoveryMacroLeadFrames) {
+			} else if (macroLeadFrames > 0 && !g_wakeupPreCheckDone && !g_wakeupPreFired && canActThisFrame &&
+				rem >= 0 && rem <= macroLeadFrames) {
 				g_wakeupPreCheckDone = true;
 				const int rolled = rollConfiguredWakeupReversalMode();
 				if (rolled == AFTER_GUARD_MACRO || rolled == AFTER_GUARD_RANDOM_MACRO) {
@@ -8223,7 +8270,7 @@ void __fastcall HookedCharPostUpdate(SokuLib::CharacterManager *This)
 						g_wakeupPreFired = true;
 						g_wakeupPreCheckDone = true;
 						startedPreRecoveryThisFrame = startPreRecoveryMacro(
-							*This, rolled == AFTER_GUARD_RANDOM_MACRO, PreRecoverySource::Wakeup);
+							*This, rolled == AFTER_GUARD_RANDOM_MACRO, PreRecoverySource::Wakeup, rem);
 					}
 				} else {
 					g_wakeupPreRolled = true;
@@ -8290,7 +8337,7 @@ void __fastcall HookedCharPostUpdate(SokuLib::CharacterManager *This)
 		}
 
 		// Menu 13: After-Hit reversal
-		// - Macro / Random Macro starts 5 frames before ground hitstun ends (+ Delay).
+		// - Macro / Random Macro starts macroLeadFrames (0..20) before ground hitstun ends (+ Delay).
 		// - Other actions dispatch right before vtable[0x50] on the exact frame hitstun ends.
 		const int afterHitMode = getConfiguredAfterHitMode();
 		const bool isAfterHitMacro = (afterHitMode == AFTER_GUARD_MACRO || afterHitMode == AFTER_GUARD_RANDOM_MACRO);
@@ -8299,7 +8346,13 @@ void __fastcall HookedCharPostUpdate(SokuLib::CharacterManager *This)
 			resetPostHitReversalState();
 		} else if (inGroundHitstun) {
 			const int rem = getRemainingActionFrames(*This);
-			if (rem > kPreRecoveryMacroLeadFrames) {
+			const bool newHitDetected =
+				(This->objectBase.hitstop > 0) ||
+				(g_postHitLastComboTracked && This->combo.nbHits != g_postHitLastComboHits) ||
+				(macroLeadFrames > 0 && rem > macroLeadFrames);
+			g_postHitLastComboTracked = true;
+			g_postHitLastComboHits = This->combo.nbHits;
+			if (newHitDetected) {
 				g_postHitPreMacroCounting = false;
 				g_postHitPreMacroDelayRemaining = 0;
 				g_postHitPreFired = false;
@@ -8315,12 +8368,14 @@ void __fastcall HookedCharPostUpdate(SokuLib::CharacterManager *This)
 						} else {
 							resetPostHitReversalState();
 							g_postHitPreFired = true;
+							g_postHitLastComboTracked = true;
+							g_postHitLastComboHits = This->combo.nbHits;
 							startedPreRecoveryThisFrame = startPreRecoveryMacro(
-								*This, afterHitMode == AFTER_GUARD_RANDOM_MACRO, PreRecoverySource::AfterHit);
+								*This, afterHitMode == AFTER_GUARD_RANDOM_MACRO, PreRecoverySource::AfterHit, rem);
 						}
 					}
-				} else if (!g_postHitPreFired && canActThisFrame &&
-					rem >= 0 && rem <= kPreRecoveryMacroLeadFrames) {
+				} else if (macroLeadFrames > 0 && !g_postHitPreFired && canActThisFrame &&
+					rem >= 0 && rem <= macroLeadFrames) {
 					const int delay = getConfiguredOtherReversalDelay();
 					if (delay > 0) {
 						g_postHitPreMacroCounting = true;
@@ -8328,8 +8383,10 @@ void __fastcall HookedCharPostUpdate(SokuLib::CharacterManager *This)
 					} else {
 						resetPostHitReversalState();
 						g_postHitPreFired = true;
+						g_postHitLastComboTracked = true;
+						g_postHitLastComboHits = This->combo.nbHits;
 						startedPreRecoveryThisFrame = startPreRecoveryMacro(
-							*This, afterHitMode == AFTER_GUARD_RANDOM_MACRO, PreRecoverySource::AfterHit);
+							*This, afterHitMode == AFTER_GUARD_RANDOM_MACRO, PreRecoverySource::AfterHit, rem);
 					}
 				}
 			}
@@ -8337,10 +8394,14 @@ void __fastcall HookedCharPostUpdate(SokuLib::CharacterManager *This)
 			g_postHitPreMacroCounting = false;
 			g_postHitPreMacroDelayRemaining = 0;
 			g_postHitPreFired = false;
+			g_postHitLastComboTracked = false;
+			g_postHitLastComboHits = 0;
 			g_postHitArmed = true;
 			g_postHitCounting = false;
 		} else {
 			g_postHitPreFired = false;
+			g_postHitLastComboTracked = false;
+			g_postHitLastComboHits = 0;
 			if (g_postHitPreMacroCounting) {
 				if (isGroundedRecoverable) {
 					if (canActThisFrame) {
@@ -8381,7 +8442,7 @@ void __fastcall HookedCharPostUpdate(SokuLib::CharacterManager *This)
 		}
 
 		// Menu 15: After-Air-Guard reversal
-		// - Macro / Random Macro starts 5 frames before air guard ends (+ After-Guard Delay).
+		// - Macro / Random Macro starts macroLeadFrames (0..20) before air guard ends (+ After-Guard Delay).
 		// - Other actions dispatch right before vtable[0x50] on the exact frame air guard ends.
 		const int afterAirGuardMode = getConfiguredAfterAirGuardMode();
 		const bool isAfterAirGuardMacro = (afterAirGuardMode == 7 || afterAirGuardMode == 8);
@@ -8389,7 +8450,7 @@ void __fastcall HookedCharPostUpdate(SokuLib::CharacterManager *This)
 			resetPostAirGuardReversalState();
 		} else if (inAirGuard) {
 			const int rem = getRemainingActionFrames(*This);
-			if (rem > kPreRecoveryMacroLeadFrames) {
+			if (This->objectBase.hitstop > 0 || (macroLeadFrames > 0 && rem > macroLeadFrames)) {
 				g_postAirGuardPreMacroCounting = false;
 				g_postAirGuardPreMacroDelayRemaining = 0;
 				g_postAirGuardPreFired = false;
@@ -8406,11 +8467,11 @@ void __fastcall HookedCharPostUpdate(SokuLib::CharacterManager *This)
 							resetPostAirGuardReversalState();
 							g_postAirGuardPreFired = true;
 							startedPreRecoveryThisFrame = startPreRecoveryMacro(
-								*This, afterAirGuardMode == 8, PreRecoverySource::AfterAirGuard);
+								*This, afterAirGuardMode == 8, PreRecoverySource::AfterAirGuard, rem);
 						}
 					}
-				} else if (!g_postAirGuardPreFired && canActThisFrame &&
-					rem >= 0 && rem <= kPreRecoveryMacroLeadFrames) {
+				} else if (macroLeadFrames > 0 && !g_postAirGuardPreFired && canActThisFrame &&
+					rem >= 0 && rem <= macroLeadFrames) {
 					const int delay = getConfiguredAfterGuardDelay();
 					if (delay > 0) {
 						g_postAirGuardPreMacroCounting = true;
@@ -8419,7 +8480,7 @@ void __fastcall HookedCharPostUpdate(SokuLib::CharacterManager *This)
 						resetPostAirGuardReversalState();
 						g_postAirGuardPreFired = true;
 						startedPreRecoveryThisFrame = startPreRecoveryMacro(
-							*This, afterAirGuardMode == 8, PreRecoverySource::AfterAirGuard);
+							*This, afterAirGuardMode == 8, PreRecoverySource::AfterAirGuard, rem);
 					}
 				}
 			}
@@ -8465,7 +8526,7 @@ void __fastcall HookedCharPostUpdate(SokuLib::CharacterManager *This)
 		}
 
 		// After-Border-Escape action (ground BE vs air BE)
-		// - Macro / Random Macro starts 5 frames before BE recovery ends (+ After-Guard Delay).
+		// - Macro / Random Macro starts macroLeadFrames (0..20) before BE recovery ends (+ After-Guard Delay).
 		// - Other actions dispatch right before vtable[0x50] on first actionable frame.
 		const int afterGroundBeMode = getConfiguredAfterGroundBeMode();
 		const int afterAirBeMode = getConfiguredAfterAirBeMode();
@@ -8536,8 +8597,9 @@ void __fastcall HookedCharPostUpdate(SokuLib::CharacterManager *This)
 									g_postBePreMacroDelayRemaining = 0;
 									g_postBeFiredForCurrentBe = inBorderEscape;
 									if (inBorderEscape && !beActionable) {
+										const int curBeRem = getRemainingBorderEscapeFrames(*This);
 										startedPreRecoveryThisFrame = startPreRecoveryMacro(
-											*This, activeBeMode == AFTER_BE_RANDOM_MACRO, PreRecoverySource::AfterBe);
+											*This, activeBeMode == AFTER_BE_RANDOM_MACRO, PreRecoverySource::AfterBe, curBeRem);
 									} else {
 										triggeredAfterBeMode = activeBeMode;
 									}
@@ -8548,9 +8610,9 @@ void __fastcall HookedCharPostUpdate(SokuLib::CharacterManager *This)
 						} else {
 							resetPostBeReversalState();
 						}
-					} else if (isBeMacro && inBorderEscape) {
+					} else if (isBeMacro && inBorderEscape && macroLeadFrames > 0) {
 						const int rem = getRemainingBorderEscapeFrames(*This);
-						if (canActThisFrame && rem >= 0 && rem <= kPreRecoveryMacroLeadFrames) {
+						if (canActThisFrame && rem >= 0 && rem <= macroLeadFrames) {
 							const int delay = getConfiguredAfterGuardDelay();
 							if (delay > 0) {
 								g_postBePreMacroCounting = true;
@@ -8566,7 +8628,7 @@ void __fastcall HookedCharPostUpdate(SokuLib::CharacterManager *This)
 								g_postBeFiredForCurrentBe = true;
 								if (!beActionable) {
 									startedPreRecoveryThisFrame = startPreRecoveryMacro(
-										*This, activeBeMode == AFTER_BE_RANDOM_MACRO, PreRecoverySource::AfterBe);
+										*This, activeBeMode == AFTER_BE_RANDOM_MACRO, PreRecoverySource::AfterBe, rem);
 								} else {
 									triggeredAfterBeMode = activeBeMode;
 								}
@@ -9101,9 +9163,21 @@ int runCheckGuardWithDirection(
 				++g_continuousGuardCount;
 			}
 
-			// Cancel any 5F pre-recovery macro if a new guarded hit landed before recovery actually ended.
+			// Cancel any pre-recovery macro and re-arm pre-recovery tracking on a newly guarded hit.
 			if (g_macroPlaying && g_macroPlayOrigin == MacroPlayOrigin::PreRecovery)
 				stopMacroPlayback();
+			if (ret == 5) {
+				g_postAirGuardPreMacroCounting = false;
+				g_postAirGuardPreMacroDelayRemaining = 0;
+				g_postAirGuardPreFired = false;
+			} else {
+				g_postGuardPreCheckDone = false;
+				g_postGuardPreRolled = false;
+				g_postGuardPreRolledMode = AFTER_GUARD_NONE;
+				g_postGuardPreMacroCounting = false;
+				g_postGuardPreMacroDelayRemaining = 0;
+				g_postGuardPreFired = false;
+			}
 
 			// When Action Overwrite is ON, re-arm guard reversal on follow-up guarded hits while still in blockstun.
 			// When OFF (or after Zeni-Once has already triggered in this blockstring), keep the fired state.
