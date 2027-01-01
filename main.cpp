@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstdio>
@@ -26,7 +27,10 @@ constexpr DWORD kAddrP2KeymapMgrPtr = 0x0089918C;
 // CBattleManager::onProcess P1/P2 CharacterManager::readInputs call sites (0x00482245 / 0x0048224D -> 0x0046D5D0)
 constexpr DWORD kAddrCallP1ReadInputs = 0x00482245;
 constexpr DWORD kAddrCallP2ReadInputs = 0x0048224D;
-// CharacterManager::checkGuard call sites (all call 0x00469F70: projectiles + melee)
+// CharacterManager::checkGuard (0x00469F70) call sites:
+// - 0x0047C5A9: primary guard decision inside BattleManager::handleGuard (0x0047C590) for BOTH melee and projectiles
+// - 0x0047C0C7 / 0x0047C167: secondary air-guard (ret == 5) re-checks inside applyGuardSpiritDamage (0x0047BF90)
+//   called after 0x0047C5A9 whenever frameData->spiritDamage != 0 (0x0047C0C7 = projectile, 0x0047C167 = melee)
 constexpr DWORD kAddrCallCheckGuardProj1 = 0x0047C0C7;
 constexpr DWORD kAddrCallCheckGuardProj2 = 0x0047C167;
 constexpr DWORD kAddrCallCheckGuardMelee = 0x0047C5A9;
@@ -67,16 +71,22 @@ constexpr size_t kVtblIdxDrawPrimitiveUP = 83;
 // Shift-JIS (CP932) encoded strings for th123's internal GDI text renderer
 // Page 1 title: Guard / Wakeup / Gauge
 constexpr const char kPage1TitleShiftJIS[] = "\x83\x4B\x81\x5B\x83\x68\x81\x45\x8B\x4E\x82\xAB\x8F\xE3\x82\xAA\x82\xE8\x81\x45\x83\x51\x81\x5B\x83\x57";
-// Page 4 title: Reversal / Page 5 title: Config
-constexpr const char kReversalTitleShiftJIS[] = "\x83\x8A\x83\x6F\x81\x5B\x83\x54\x83\x8B";
-constexpr const char kConfigTitleShiftJIS[]   = "\x83\x52\x83\x93\x83\x74\x83\x42\x83\x4F";
+// Page 4 title: BE/SysCard | Page 5 title: Reversal | Page 6 title: Settings | Page 7 title: Key Config
+constexpr const char kBeSysCardTitleShiftJIS[] = "\x89\xF1\x94\xF0\x8C\x8B\x8A\x45\x81\x45\x83\x56\x83\x58\x83\x65\x83\x80\x83\x4A\x81\x5B\x83\x68";
+constexpr const char kReversalTitleShiftJIS[]  = "\x83\x8A\x83\x6F\x81\x5B\x83\x54\x83\x8B";
+constexpr const char kSettingsTitleShiftJIS[]  = "\x90\xDD\x92\xE8";
+constexpr const char kKeyConfigTitleShiftJIS[] = "\x83\x4C\x81\x5B\x83\x52\x83\x93\x83\x74\x83\x42\x83\x4F";
 // Reversal menu labels & options
 constexpr const char kGuardReversalDelayShiftJIS[] = "\x83\x4B\x81\x5B\x83\x68\x92\x86\x83\x66\x83\x42\x83\x8C\x83\x43";
-constexpr const char kOtherReversalDelayShiftJIS[] = "\x82\xBB\x82\xCC\x91\xBC\x83\x66\x83\x42\x83\x8C\x83\x43";
+constexpr const char kAfterGuardDelayShiftJIS[]    = "\x83\x4B\x81\x5B\x83\x68\x8C\xE3\x83\x66\x83\x42\x83\x8C\x83\x43";
+constexpr const char kDelayShiftJIS[]              = "\x83\x66\x83\x42\x83\x8C\x83\x43";
 constexpr const char kTriggerGuardCountShiftJIS[]  = "\x94\xAD\x93\xAE\x83\x4B\x81\x5B\x83\x68\x89\xF1\x90\x94";
 constexpr const char kTriggerGuardProbShiftJIS[]   = "\x94\xAD\x93\xAE\x8A\x6D\x97\xA6";
 constexpr const char kActionOverwriteShiftJIS[]   = "\x8D\x73\x93\xAE\x8F\xE3\x8F\x91\x82\xAB";
 constexpr const char kMacroOptionShiftJIS[]       = "\x83\x7D\x83\x4E\x83\x8D";
+constexpr const char kRandomMacroOptionShiftJIS[] = "\x83\x89\x83\x93\x83\x5F\x83\x80\x83\x7D\x83\x4E\x83\x8D";
+constexpr const char kMacroRefFolderShiftJIS[]    = "\x83\x7D\x83\x4E\x83\x8D\x8E\x51\x8F\xC6\x83\x74\x83\x48\x83\x8B\x83\x5F";
+constexpr const char kMacroFolder2PCharShiftJIS[] = "\x32\x50\x83\x4C\x83\x83\x83\x89";
 constexpr const char kWhileGuardingShiftJIS[]     = "\x83\x4B\x81\x5B\x83\x68\x92\x86";
 constexpr const char kWhileAirGuardingShiftJIS[]  = "\x8B\xF3\x92\x86\x83\x4B\x81\x5B\x83\x68\x92\x86";
 constexpr const char kYoigoshiZeniShiftJIS[]      = "\x8F\xAA\x89\x7A\x82\xB5\x82\xCC\x91\x4B";
@@ -96,14 +106,24 @@ constexpr const char kAfterGuard1ShiftJIS[]       = "\x83\x4B\x81\x5B\x83\x68\x8
 constexpr const char kAfterGuard2ShiftJIS[]       = "\x83\x4B\x81\x5B\x83\x68\x8C\xE3\x32";
 constexpr const char kAfterGuard3ShiftJIS[]       = "\x83\x4B\x81\x5B\x83\x68\x8C\xE3\x33";
 constexpr const char kAfterAirGuardShiftJIS[]     = "\x8B\xF3\x92\x86\x83\x4B\x81\x5B\x83\x68\x8C\xE3";
+constexpr const char kAfterGroundBeShiftJIS[]     = "\x92\x6E\x8F\xE3\x8C\x8B\x8A\x45\x8C\xE3";
+constexpr const char kAfterAirBeShiftJIS[]        = "\x8B\xF3\x92\x86\x8C\x8B\x8A\x45\x8C\xE3";
+constexpr const char kFly1ShiftJIS[]              = "\x31\x94\xF2\xE3\xC4";
+constexpr const char kFly2ShiftJIS[]              = "\x32\x94\xF2\xE3\xC4";
+constexpr const char kFly3ShiftJIS[]              = "\x33\x94\xF2\xE3\xC4";
+constexpr const char kFly4ShiftJIS[]              = "\x34\x94\xF2\xE3\xC4";
+constexpr const char kFly6ShiftJIS[]              = "\x36\x94\xF2\xE3\xC4";
+constexpr const char kFly7ShiftJIS[]              = "\x37\x94\xF2\xE3\xC4";
+constexpr const char kFly8ShiftJIS[]              = "\x38\x94\xF2\xE3\xC4";
+constexpr const char kFly9ShiftJIS[]              = "\x39\x94\xF2\xE3\xC4";
 constexpr const char kWakeupReversalShiftJIS[]    = "\x8B\x4E\x82\xAB\x8F\xE3\x82\xAA\x82\xE8";
 constexpr const char kWakeupReversal1ShiftJIS[]   = "\x8B\x4E\x82\xAB\x8F\xE3\x82\xAA\x82\xE8\x31";
 constexpr const char kWakeupReversal2ShiftJIS[]   = "\x8B\x4E\x82\xAB\x8F\xE3\x82\xAA\x82\xE8\x32";
 constexpr const char kWakeupReversal3ShiftJIS[]   = "\x8B\x4E\x82\xAB\x8F\xE3\x82\xAA\x82\xE8\x33";
 constexpr const char kWakeupStartLabelShiftJIS[]  = "\x8B\x4E\x82\xAB\x8F\xE3\x82\xAA\x82\xE8\x8A\x4A\x8E\x6E";
 constexpr const char kAfterHitShiftJIS[]          = "\x83\x71\x83\x62\x83\x67\x8C\xE3";
-constexpr const char kGuard3sShiftJIS[]           = "\x83\x4B\x81\x5B\x83\x68\x81\x69\x33\x95\x62\x81\x6A";
-constexpr const char kGuard5sShiftJIS[]           = "\x83\x4B\x81\x5B\x83\x68\x81\x69\x35\x95\x62\x81\x6A";
+constexpr const char kGuardOptionShiftJIS[]       = "\x83\x4B\x81\x5B\x83\x68";
+constexpr const char kGuardTimeShiftJIS[]         = "\x83\x4B\x81\x5B\x83\x68\x8E\x9E\x8A\xD4";
 constexpr const char kTalismanShiftJIS[]          = "\x97\xEC\x8C\x82";
 constexpr const char kUseCardShiftJIS[]           = "\x83\x4A\x81\x5B\x83\x68\x8E\x67\x97\x70";
 constexpr const char kJumpShiftJIS[]              = "\x83\x57\x83\x83\x83\x93\x83\x76";
@@ -136,8 +156,10 @@ constexpr const char kOnceOptionShiftJIS[]    = "\x31\x89\xF1";
 constexpr const char kFrameAdvCountMoveShiftJIS[] = "\x83\x5F\x83\x62\x83\x56\x83\x85\x81\x41\x48\x4A\x81\x41\x94\xF2\xE3\xC4\x82\xF0\x97\x4C\x97\x98\x8D\xB7\x82\xC9\x83\x4A\x83\x45\x83\x93\x83\x67\x82\xB7\x82\xE9";
 constexpr const char kFrameAdvSpellShiftJIS[] = "\x83\x58\x83\x79\x83\x4A\x82\xDC\x82\xC5\x82\xCC\x97\x4C\x97\x98\x8D\xB7\x82\xCC\x95\x5C\x8E\xA6";
 constexpr const char kShowKeyLogShiftJIS[]    = "\x83\x4C\x81\x5B\x83\x8D\x83\x4F\x82\xCC\x95\x5C\x8E\xA6";
+constexpr const char kSkipMacroWaitShiftJIS[] = "\x93\xFC\x97\xCD\x82\xCC\x82\xA0\x82\xE9\x82\xC6\x82\xB1\x82\xEB\x82\xA9\x82\xE7\x98\x5E\x89\xE6\x82\xF0\x8D\xC4\x90\xB6";
 constexpr const char kHitLabelShiftJIS[]      = "\x83\x71\x83\x62\x83\x67";
 constexpr const char kGuardLabelShiftJIS[]    = "\x83\x4B\x81\x5B\x83\x68";
+constexpr const char kGuardGapLabelShiftJIS[] = "\x8C\x84\x8A\xD4";
 constexpr const char kWaitingInputShiftJIS[]  = "\x93\xFC\x97\xCD\x91\xD2\x82\xBF\x2E\x2E\x2E";
 constexpr const char kHud2PActiveShiftJIS[]   = "\x32\x50\x91\x80\x8D\xEC\x92\x86";
 constexpr const char kHud2PRecordShiftJIS[]   = "\x32\x50\x98\x5E\x89\xE6\x92\x86";
@@ -323,6 +345,7 @@ enum GuardReversalMode : int {
 	GUARD_REV_ZENI_BE_FWD = 10,
 	GUARD_REV_ZENI_BE_BACK = 11,
 	GUARD_REV_MACRO = 12,
+	GUARD_REV_RANDOM_MACRO = 13,
 };
 
 constexpr const char *kGuardReversalOptionsShiftJIS[] = {
@@ -339,6 +362,7 @@ constexpr const char *kGuardReversalOptionsShiftJIS[] = {
 	kZeniBEFwdShiftJIS,
 	kZeniBEBackShiftJIS,
 	kMacroOptionShiftJIS,
+	kRandomMacroOptionShiftJIS,
 };
 
 constexpr const char *kAirGuardReversalOptionsShiftJIS[] = {
@@ -346,6 +370,7 @@ constexpr const char *kAirGuardReversalOptionsShiftJIS[] = {
 	kBorderEscapeFwdShiftJIS,
 	kBorderEscapeBackShiftJIS,
 	kMacroOptionShiftJIS,
+	kRandomMacroOptionShiftJIS,
 };
 
 constexpr const char *kAfterAirGuardOptionsShiftJIS[] = {
@@ -357,6 +382,49 @@ constexpr const char *kAfterAirGuardOptionsShiftJIS[] = {
 	kFwdDashShiftJIS,
 	kBackDashShiftJIS,
 	kMacroOptionShiftJIS,
+	kRandomMacroOptionShiftJIS,
+};
+
+enum AfterBeMode : int {
+	AFTER_BE_NONE = 0,
+	AFTER_BE_JA = 1,
+	AFTER_BE_J6A = 2,
+	AFTER_BE_J2A = 3,
+	AFTER_BE_J8A = 4,
+	AFTER_BE_FLY_1 = 5,
+	AFTER_BE_FLY_2 = 6,
+	AFTER_BE_FLY_3 = 7,
+	AFTER_BE_FLY_4 = 8,
+	AFTER_BE_FLY_6 = 9,
+	AFTER_BE_FLY_7 = 10,
+	AFTER_BE_FLY_8 = 11,
+	AFTER_BE_FLY_9 = 12,
+	AFTER_BE_FWD_AIRDASH = 13,
+	AFTER_BE_BACK_AIRDASH = 14,
+	AFTER_BE_GUARD = 15,
+	AFTER_BE_MACRO = 16,
+	AFTER_BE_RANDOM_MACRO = 17,
+};
+
+constexpr const char *kAfterBeOptionsShiftJIS[] = {
+	kAirTechNoneShiftJIS,
+	"JA",
+	"J6A",
+	"J2A",
+	"J8A",
+	kFly1ShiftJIS,
+	kFly2ShiftJIS,
+	kFly3ShiftJIS,
+	kFly4ShiftJIS,
+	kFly6ShiftJIS,
+	kFly7ShiftJIS,
+	kFly8ShiftJIS,
+	kFly9ShiftJIS,
+	kFwdDashShiftJIS,
+	kBackDashShiftJIS,
+	kGuardOptionShiftJIS,
+	kMacroOptionShiftJIS,
+	kRandomMacroOptionShiftJIS,
 };
 
 enum AfterGuardMode : int {
@@ -381,9 +449,9 @@ enum AfterGuardMode : int {
 	AFTER_GUARD_FWD_HIGH_JUMP = 18,
 	AFTER_GUARD_DASH = 19,
 	AFTER_GUARD_BACKSTEP = 20,
-	AFTER_GUARD_GUARD_3S = 21,
-	AFTER_GUARD_GUARD_5S = 22,
-	AFTER_GUARD_MACRO = 23,
+	AFTER_GUARD_GUARD = 21,
+	AFTER_GUARD_MACRO = 22,
+	AFTER_GUARD_RANDOM_MACRO = 23,
 };
 
 constexpr const char *kAfterGuardOptionsShiftJIS[] = {
@@ -408,9 +476,9 @@ constexpr const char *kAfterGuardOptionsShiftJIS[] = {
 	kFwdHighJumpShiftJIS,
 	kDashShiftJIS,
 	kBackstepShiftJIS,
-	kGuard3sShiftJIS,
-	kGuard5sShiftJIS,
+	kGuardOptionShiftJIS,
 	kMacroOptionShiftJIS,
+	kRandomMacroOptionShiftJIS,
 };
 
 constexpr const char *kAfterGuardSlotOptionsShiftJIS[] = {
@@ -436,15 +504,19 @@ constexpr const char *kAfterGuardSlotOptionsShiftJIS[] = {
 	kFwdHighJumpShiftJIS,
 	kDashShiftJIS,
 	kBackstepShiftJIS,
-	kGuard3sShiftJIS,
-	kGuard5sShiftJIS,
+	kGuardOptionShiftJIS,
 	kMacroOptionShiftJIS,
+	kRandomMacroOptionShiftJIS,
 };
 
 constexpr float kScreenWidth = 640.0f;
 constexpr int kSlideDurationFrames = 14;
-constexpr int kTestPageCount = 5;
-constexpr int kPageCount = 1 + kTestPageCount; // 0: Practice, 1: Guard/Wakeup, 2: 1P Char, 3: 2P Char, 4: Reversal, 5: Config
+constexpr int kTestPageCount = 7;
+constexpr int kPageCount = 1 + kTestPageCount; // 0: Practice, 1: Guard/Wakeup, 2: 1P Char, 3: 2P Char, 4: BE/SysCard, 5: Reversal, 6: Settings, 7: Key Config
+constexpr int kTestPageIdxBeSysCard  = 3;
+constexpr int kTestPageIdxReversal   = 4;
+constexpr int kTestPageIdxSettings   = 5;
+constexpr int kTestPageIdxKeyConfig  = 6;
 constexpr int kMaxMenuCount = 20;
 
 // Layout on 640x480 logical screen
@@ -514,10 +586,11 @@ struct MenuItemSpec {
 	bool isKeyBind;        // true for interactive key/button registration item
 	int numInputSlot;      // -1 = none, >= 0 = interactive numeric keyboard input slot
 	bool isCheckOnly = false; // true for checkbox-only toggle items without right-hand value
+	bool isMacroFolderSelect = false; // true for dynamic PracticeHard subfolder selector
 
 	int count() const
 	{
-		if (isKeyBind || numInputSlot >= 0 || isCheckOnly)
+		if (isKeyBind || numInputSlot >= 0 || isCheckOnly || isMacroFolderSelect)
 			return 1;
 		return optionsSjis ? optionCount : (maxVal - minVal + 1);
 	}
@@ -575,7 +648,12 @@ constexpr MenuItemSpec makeNumInputItem(const char *labelSjis, int slot)
 
 constexpr MenuItemSpec makeCheckboxItem(const char *labelSjis, bool defaultChecked = true)
 {
-	return {labelSjis, nullptr, 0, 0, 0, 0, true, defaultChecked, -1, -1, false, CharBuffKind::None, false, -1, true};
+	return {labelSjis, nullptr, 0, 0, 0, 0, true, defaultChecked, -1, -1, false, CharBuffKind::None, false, -1, true, false};
+}
+
+constexpr MenuItemSpec makeMacroFolderItem(const char *labelSjis)
+{
+	return {labelSjis, nullptr, 0, 0, 0, 0, false, false, -1, -1, false, CharBuffKind::None, false, -1, false, true};
 }
 
 enum NumInputSlot : int {
@@ -583,7 +661,8 @@ enum NumInputSlot : int {
 	kNumInputInitPos2P = 1,
 	kNumInputHp1P = 2,
 	kNumInputHp2P = 3,
-	kNumInputSlotCount = 4,
+	kNumInputGuardTime = 4,
+	kNumInputSlotCount = 5,
 };
 
 struct MenuPageSpec {
@@ -611,15 +690,27 @@ constexpr MenuPageSpec kGuardWakeupPageSpec = {
 	}}
 };
 
-constexpr MenuPageSpec kReversalPageSpec = {
-	15,
+constexpr MenuPageSpec kBeSysCardPageSpec = {
+	11,
 	{{
 		makeNumericItem(kGuardReversalDelayShiftJIS, 0, 31, 0),
-		makeNumericItem(kOtherReversalDelayShiftJIS, 0, 31, 0),
+		makeNumericItem(kAfterGuardDelayShiftJIS, 0, 31, 0),
 		makeOptionsItem(kTriggerGuardCountShiftJIS, kTriggerGuardCountOptionsShiftJIS, static_cast<int>(sizeof(kTriggerGuardCountOptionsShiftJIS) / sizeof(kTriggerGuardCountOptionsShiftJIS[0])), 0),
 		makeOptionsItem(kTriggerGuardProbShiftJIS, kTriggerGuardProbOptionsShiftJIS, static_cast<int>(sizeof(kTriggerGuardProbOptionsShiftJIS) / sizeof(kTriggerGuardProbOptionsShiftJIS[0])), 9),
 		makeOptionsItem(kActionOverwriteShiftJIS, kOnOffOptionsShiftJIS, 2, 1),
 		makeOptionsItem(kWhileGuardingShiftJIS, kGuardReversalOptionsShiftJIS, static_cast<int>(sizeof(kGuardReversalOptionsShiftJIS) / sizeof(kGuardReversalOptionsShiftJIS[0])), 0),
+		makeOptionsItem(kAfterGroundBeShiftJIS, kAfterBeOptionsShiftJIS, static_cast<int>(sizeof(kAfterBeOptionsShiftJIS) / sizeof(kAfterBeOptionsShiftJIS[0])), 0),
+		makeOptionsItem(kWhileAirGuardingShiftJIS, kAirGuardReversalOptionsShiftJIS, static_cast<int>(sizeof(kAirGuardReversalOptionsShiftJIS) / sizeof(kAirGuardReversalOptionsShiftJIS[0])), 0),
+		makeOptionsItem(kAfterAirBeShiftJIS, kAfterBeOptionsShiftJIS, static_cast<int>(sizeof(kAfterBeOptionsShiftJIS) / sizeof(kAfterBeOptionsShiftJIS[0])), 0),
+		makeOptionsItem(kAfterAirGuardShiftJIS, kAfterAirGuardOptionsShiftJIS, static_cast<int>(sizeof(kAfterAirGuardOptionsShiftJIS) / sizeof(kAfterAirGuardOptionsShiftJIS[0])), 0),
+		makeNumInputItem(kGuardTimeShiftJIS, kNumInputGuardTime),
+	}}
+};
+
+constexpr MenuPageSpec kReversalPageSpec = {
+	9,
+	{{
+		makeNumericItem(kDelayShiftJIS, 0, 31, 0),
 		makeOptionsItem(kAfterGuard1ShiftJIS, kAfterGuardOptionsShiftJIS, static_cast<int>(sizeof(kAfterGuardOptionsShiftJIS) / sizeof(kAfterGuardOptionsShiftJIS[0])), 0),
 		makeOptionsItem(kAfterGuard2ShiftJIS, kAfterGuardSlotOptionsShiftJIS, static_cast<int>(sizeof(kAfterGuardSlotOptionsShiftJIS) / sizeof(kAfterGuardSlotOptionsShiftJIS[0])), 0),
 		makeOptionsItem(kAfterGuard3ShiftJIS, kAfterGuardSlotOptionsShiftJIS, static_cast<int>(sizeof(kAfterGuardSlotOptionsShiftJIS) / sizeof(kAfterGuardSlotOptionsShiftJIS[0])), 0),
@@ -627,13 +718,32 @@ constexpr MenuPageSpec kReversalPageSpec = {
 		makeOptionsItem(kWakeupReversal2ShiftJIS, kAfterGuardSlotOptionsShiftJIS, static_cast<int>(sizeof(kAfterGuardSlotOptionsShiftJIS) / sizeof(kAfterGuardSlotOptionsShiftJIS[0])), 0),
 		makeOptionsItem(kWakeupReversal3ShiftJIS, kAfterGuardSlotOptionsShiftJIS, static_cast<int>(sizeof(kAfterGuardSlotOptionsShiftJIS) / sizeof(kAfterGuardSlotOptionsShiftJIS[0])), 0),
 		makeOptionsItem(kAfterHitShiftJIS, kAfterGuardOptionsShiftJIS, static_cast<int>(sizeof(kAfterGuardOptionsShiftJIS) / sizeof(kAfterGuardOptionsShiftJIS[0])), 0),
-		makeOptionsItem(kWhileAirGuardingShiftJIS, kAirGuardReversalOptionsShiftJIS, 4, 0),
-		makeOptionsItem(kAfterAirGuardShiftJIS, kAfterAirGuardOptionsShiftJIS, 8, 0),
+		makeNumInputItem(kGuardTimeShiftJIS, kNumInputGuardTime),
 	}}
 };
 
-constexpr MenuPageSpec kConfigPageSpec = {
-	19,
+constexpr MenuPageSpec kSettingsPageSpec = {
+	14,
+	{{
+		makeNumInputItem(kInitPos1PShiftJIS, kNumInputInitPos1P),
+		makeNumInputItem(kInitPos2PShiftJIS, kNumInputInitPos2P),
+		makeOptionsItem(kShowHitboxesShiftJIS, kOnOffOptionsShiftJIS, 2, 0),
+		makeOptionsItem(kShowFrameAdvShiftJIS, kShowFrameAdvOptionsShiftJIS, 3, 0),
+		makeCheckboxItem(kHitLabelShiftJIS, true),
+		makeCheckboxItem(kGuardLabelShiftJIS, true),
+		makeCheckboxItem(kGuardGapLabelShiftJIS, true),
+		makeCheckboxItem(kWakeupReversalShiftJIS, true),
+		makeCheckboxItem(kWakeupStartLabelShiftJIS, true),
+		makeOptionsItem(kFrameAdvCountMoveShiftJIS, kOnOffOptionsShiftJIS, 2, 1),
+		makeOptionsItem(kFrameAdvSpellShiftJIS, kOnOffOptionsShiftJIS, 2, 0),
+		makeOptionsItem(kShowKeyLogShiftJIS, kOnOffOptionsShiftJIS, 2, 0),
+		makeMacroFolderItem(kMacroRefFolderShiftJIS),
+		makeOptionsItem(kSkipMacroWaitShiftJIS, kOnOffOptionsShiftJIS, 2, 0),
+	}}
+};
+
+constexpr MenuPageSpec kKeyConfigPageSpec = {
+	8,
 	{{
 		makeKeyBindItem(kPageLeftBindShiftJIS),
 		makeKeyBindItem(kPageRightBindShiftJIS),
@@ -643,17 +753,6 @@ constexpr MenuPageSpec kConfigPageSpec = {
 		makeKeyBindItem(kResetPosBindShiftJIS),
 		makeKeyBindItem(kMacroPlayBindShiftJIS),
 		makeKeyBindItem(kSaveSceneBindShiftJIS),
-		makeNumInputItem(kInitPos1PShiftJIS, kNumInputInitPos1P),
-		makeNumInputItem(kInitPos2PShiftJIS, kNumInputInitPos2P),
-		makeOptionsItem(kShowHitboxesShiftJIS, kOnOffOptionsShiftJIS, 2, 0),
-		makeOptionsItem(kShowFrameAdvShiftJIS, kShowFrameAdvOptionsShiftJIS, 3, 0),
-		makeCheckboxItem(kHitLabelShiftJIS, true),
-		makeCheckboxItem(kGuardLabelShiftJIS, true),
-		makeCheckboxItem(kWakeupReversalShiftJIS, true),
-		makeCheckboxItem(kWakeupStartLabelShiftJIS, true),
-		makeOptionsItem(kFrameAdvCountMoveShiftJIS, kOnOffOptionsShiftJIS, 2, 1),
-		makeOptionsItem(kFrameAdvSpellShiftJIS, kOnOffOptionsShiftJIS, 2, 0),
-		makeOptionsItem(kShowKeyLogShiftJIS, kOnOffOptionsShiftJIS, 2, 0),
 	}}
 };
 
@@ -743,10 +842,20 @@ int g_postGuardRolledMode = AFTER_GUARD_NONE;
 bool g_postAirGuardArmed = false;
 bool g_postAirGuardCounting = false;
 int g_postAirGuardDelayRemaining = 0;
+bool g_postBeArmed = false;
+bool g_postBeCounting = false;
+int g_postBeDelayRemaining = 0;
+bool g_postBeFiredForCurrentBe = false;
+bool g_postBeIsAir = false;
 bool g_wakeupArmed = false;
 bool g_wakeupCounting = false;
 int g_wakeupDelayRemaining = 0;
 int g_wakeupRolledMode = AFTER_GUARD_NONE;
+bool g_wakeupPreCheckDone = false;
+bool g_wakeupPreRolled = false;
+int g_wakeupPreRolledMode = AFTER_GUARD_NONE;
+bool g_wakeupPreMacroCounting = false;
+int g_wakeupPreMacroDelayRemaining = 0;
 bool g_postHitArmed = false;
 bool g_postHitCounting = false;
 int g_postHitDelayRemaining = 0;
@@ -799,15 +908,18 @@ enum ConfigBindSlot : int {
 	kConfigBindCount = 8,
 };
 constexpr int kGuardAutoRecoverHpIdx = 3;
-constexpr int kConfigShowHitboxesIdx = 10;
-constexpr int kConfigShowFrameAdvIdx = 11;
-constexpr int kConfigFrameAdvHitIdx = 12;
-constexpr int kConfigFrameAdvGuardIdx = 13;
-constexpr int kConfigFrameAdvWakeupIdx = 14;
-constexpr int kConfigFrameAdvWakeupStartIdx = 15;
-constexpr int kConfigCountMoveInFrameAdvIdx = 16;
-constexpr int kConfigSpellFrameAdvIdx = 17;
-constexpr int kConfigShowKeyLogIdx = 18;
+constexpr int kSettingsShowHitboxesIdx = 2;
+constexpr int kSettingsShowFrameAdvIdx = 3;
+constexpr int kSettingsFrameAdvHitIdx = 4;
+constexpr int kSettingsFrameAdvGuardIdx = 5;
+constexpr int kSettingsFrameAdvGapIdx = 6;
+constexpr int kSettingsFrameAdvWakeupIdx = 7;
+constexpr int kSettingsFrameAdvWakeupStartIdx = 8;
+constexpr int kSettingsCountMoveInFrameAdvIdx = 9;
+constexpr int kSettingsSpellFrameAdvIdx = 10;
+constexpr int kSettingsShowKeyLogIdx = 11;
+constexpr int kSettingsMacroFolderIdx = 12;
+constexpr int kSettingsSkipMacroWaitIdx = 13;
 
 struct ConfigBindIniSpec {
 	const char *devKey;
@@ -849,6 +961,11 @@ constexpr int kHpMaxVal = 10000;
 constexpr std::array<int, 2> kDefaultHpValues = {10000, 10000};
 std::array<int, 2> g_hpValues = kDefaultHpValues;
 std::array<bool, 2> g_hpNeedsApply = {false, false};
+// Page 5 Reversal Guard Time setting (frames; valid range 1..999; step by 1; default 180 = 3s)
+constexpr int kGuardTimeMinVal = 1;
+constexpr int kGuardTimeMaxVal = 999;
+constexpr int kDefaultGuardTimeFrames = 180;
+int g_guardTimeFrames = kDefaultGuardTimeFrames;
 int g_numInputCaptureSlot = -1; // -1 = inactive, 0..kNumInputSlotCount-1 = typing digits
 std::string g_numInputBuffer;
 bool g_menuBsPrevDown = false;
@@ -912,8 +1029,10 @@ struct TestPageState {
 	std::array<bool, kMaxMenuCount> checked{};
 };
 TestPageState g_guardPageState;
+TestPageState g_beSysCardPageState;
 TestPageState g_reversalPageState;
-TestPageState g_configPageState;
+TestPageState g_settingsPageState;
+TestPageState g_keyConfigPageState;
 std::array<std::array<TestPageState, kCharacterNamesShiftJIS.size()>, 2> g_charPageStates;
 std::array<TestPageState, 2> g_charPageFallbackStates;
 
@@ -924,7 +1043,7 @@ SokuLib::SWRFont g_compactMenuFont;
 SokuLib::SWRFont g_hintFont;
 
 std::array<CachedTextSprite, kTestPageCount> g_titleSprites;
-std::array<int, kTestPageCount> g_titleBaseX = {kPanelX + 140, kPanelX + 140, kPanelX + 140, kPanelX + 140, kPanelX + 140};
+std::array<int, kTestPageCount> g_titleBaseX = {kPanelX + 140, kPanelX + 140, kPanelX + 140, kPanelX + 140, kPanelX + 140, kPanelX + 140, kPanelX + 140};
 std::unordered_map<std::string, CachedTextSprite> g_labelCache;
 std::unordered_map<std::string, CachedTextSprite> g_valueCache;
 SokuLib::DrawUtils::Sprite g_hintSprite;
@@ -980,6 +1099,7 @@ enum class FrameAdvKind : int {
 	Guard = 2,
 	Wakeup = 3,
 	WakeupStart = 4,
+	GuardGap = 5,
 };
 
 enum class CharStunState : int {
@@ -1017,7 +1137,12 @@ struct FrameAdvTracker {
 	bool spellLocked[2] = {false, false};
 	unsigned spellEndFrame[2] = {0, 0};
 	bool trackingFromSpell = false;
-	std::array<bool, 5> recordedOnce{};
+	std::array<bool, 6> recordedOnce{};
+
+	// Guard gap tracking per player (0 = 1P defending, 1 = 2P defending)
+	bool guardGapPrevBlocking[2] = {false, false};
+	bool guardGapCounting[2] = {false, false};
+	int guardGapFrames[2] = {0, 0};
 
 	std::deque<FrameAdvEntry> history; // Front = most recent, up to kMaxFrameAdvHistory entries
 };
@@ -1053,12 +1178,24 @@ void resetFrameAdvTracker(bool clearResult)
 		g_frameAdv.spellLocked[0] = g_frameAdv.spellLocked[1] = false;
 		g_frameAdv.spellEndFrame[0] = g_frameAdv.spellEndFrame[1] = 0;
 		g_frameAdv.recordedOnce.fill(false);
+		g_frameAdv.guardGapPrevBlocking[0] = g_frameAdv.guardGapPrevBlocking[1] = false;
+		g_frameAdv.guardGapCounting[0] = g_frameAdv.guardGapCounting[1] = false;
+		g_frameAdv.guardGapFrames[0] = g_frameAdv.guardGapFrames[1] = 0;
 		g_frameAdv.history.clear();
 	}
 }
 
 char g_iniPath[1024 + MAX_PATH] = "";
 std::wstring g_moduleDirW;
+struct RandomMacroFolderEntry {
+	std::wstring folderNameW; // empty = current 2P character folder ("2Pキャラ")
+	std::string labelSjis;
+};
+std::vector<RandomMacroFolderEntry> g_randomMacroFolders;
+int g_randomMacroFolderIdx = 0;
+std::wstring g_selectedRandomMacroFolderW;
+void refreshRandomMacroFolderList();
+std::string getSelectedRandomMacroFolderSjis();
 char g_configuredFontName[0x100] = "";
 int g_menuFontSize = 15;
 bool g_switchOnAnyRow = false;
@@ -1399,16 +1536,6 @@ void saveConfigBind(int slot)
 	WritePrivateProfileStringA("Control", iniSpec.codeKey, buf, g_iniPath);
 }
 
-void saveInitPosValue(int slot)
-{
-	if (g_iniPath[0] == '\0' || slot < 0 || slot >= kInitPosSlotCount)
-		return;
-	const char *key = (slot == 0) ? "InitPos1P" : "InitPos2P";
-	char buf[16];
-	std::snprintf(buf, sizeof(buf), "%d", g_initPosValues[slot]);
-	WritePrivateProfileStringA("Control", key, buf, g_iniPath);
-}
-
 bool isAutoRecoverHpEnabled()
 {
 	return g_guardPageState.values[kGuardAutoRecoverHpIdx] != 0;
@@ -1417,6 +1544,16 @@ bool isAutoRecoverHpEnabled()
 bool isHpNumInputSlot(int slot)
 {
 	return slot == kNumInputHp1P || slot == kNumInputHp2P;
+}
+
+bool isGuardTimeNumInputSlot(int slot)
+{
+	return slot == kNumInputGuardTime;
+}
+
+bool isArrowSteppableNumInputSlot(int slot)
+{
+	return isHpNumInputSlot(slot) || isGuardTimeNumInputSlot(slot);
 }
 
 int getNumInputValue(int slot)
@@ -1429,6 +1566,8 @@ int getNumInputValue(int slot)
 		return g_hpValues[0];
 	if (slot == kNumInputHp2P)
 		return g_hpValues[1];
+	if (slot == kNumInputGuardTime)
+		return g_guardTimeFrames;
 	return 0;
 }
 
@@ -1436,16 +1575,16 @@ void setNumInputValue(int slot, int val)
 {
 	if (slot == kNumInputInitPos1P) {
 		g_initPosValues[0] = val;
-		saveInitPosValue(0);
 	} else if (slot == kNumInputInitPos2P) {
 		g_initPosValues[1] = val;
-		saveInitPosValue(1);
 	} else if (slot == kNumInputHp1P) {
 		g_hpValues[0] = val;
 		g_hpNeedsApply[0] = true;
 	} else if (slot == kNumInputHp2P) {
 		g_hpValues[1] = val;
 		g_hpNeedsApply[1] = true;
+	} else if (slot == kNumInputGuardTime) {
+		g_guardTimeFrames = val;
 	}
 }
 
@@ -1459,7 +1598,26 @@ void resetNumInputValueToDefault(int slot)
 		setNumInputValue(slot, kDefaultHpValues[0]);
 	} else if (slot == kNumInputHp2P) {
 		setNumInputValue(slot, kDefaultHpValues[1]);
+	} else if (slot == kNumInputGuardTime) {
+		setNumInputValue(slot, kDefaultGuardTimeFrames);
 	}
+}
+
+bool stepGuardTimeAxis(int axisValue, int &val)
+{
+	int dir = 0;
+	if (axisValue == 1 || (axisValue > 24 && (axisValue % 3) == 0))
+		dir = 1;
+	else if (axisValue == -1 || (axisValue < -24 && (axisValue % 3) == 0))
+		dir = -1;
+	else
+		return false;
+
+	if (dir > 0)
+		val = (val >= kGuardTimeMaxVal) ? kGuardTimeMinVal : (val + 1);
+	else
+		val = (val <= kGuardTimeMinVal) ? kGuardTimeMaxVal : (val - 1);
+	return true;
 }
 
 bool stepHpAxis(int axisValue, int &hpVal)
@@ -1492,19 +1650,12 @@ bool stepHpAxis(int axisValue, int &hpVal)
 
 bool isShowHitboxesEnabled()
 {
-	return g_configPageState.values[kConfigShowHitboxesIdx] != 0;
-}
-
-void saveShowHitboxes()
-{
-	if (g_iniPath[0] == '\0')
-		return;
-	WritePrivateProfileStringA("Display", "ShowHitboxes", isShowHitboxesEnabled() ? "1" : "0", g_iniPath);
+	return g_settingsPageState.values[kSettingsShowHitboxesIdx] != 0;
 }
 
 int getShowFrameAdvantageMode()
 {
-	const int v = g_configPageState.values[kConfigShowFrameAdvIdx];
+	const int v = g_settingsPageState.values[kSettingsShowFrameAdvIdx];
 	return (v >= 0 && v <= 2) ? v : 0; // 0=OFF, 1=ON, 2=Once (first occurrence per kind until ResetPos)
 }
 
@@ -1518,69 +1669,36 @@ bool isShowFrameAdvantageOnceMode()
 	return getShowFrameAdvantageMode() == 2;
 }
 
-void saveShowFrameAdvantage()
-{
-	if (g_iniPath[0] == '\0')
-		return;
-	const std::string val = std::to_string(getShowFrameAdvantageMode());
-	WritePrivateProfileStringA("Display", "ShowFrameAdvantage", val.c_str(), g_iniPath);
-}
-
 bool isCountMoveInFrameAdvEnabled()
 {
-	return g_configPageState.values[kConfigCountMoveInFrameAdvIdx] != 0;
-}
-
-void saveCountMoveInFrameAdv()
-{
-	if (g_iniPath[0] == '\0')
-		return;
-	WritePrivateProfileStringA("Display", "FrameAdvCountMovement", isCountMoveInFrameAdvEnabled() ? "1" : "0", g_iniPath);
+	return g_settingsPageState.values[kSettingsCountMoveInFrameAdvIdx] != 0;
 }
 
 bool isSpellFrameAdvEnabled()
 {
-	return g_configPageState.values[kConfigSpellFrameAdvIdx] != 0;
-}
-
-void saveSpellFrameAdv()
-{
-	if (g_iniPath[0] == '\0')
-		return;
-	WritePrivateProfileStringA("Display", "FrameAdvUntilSpellGuard", isSpellFrameAdvEnabled() ? "1" : "0", g_iniPath);
+	return g_settingsPageState.values[kSettingsSpellFrameAdvIdx] != 0;
 }
 
 bool isShowKeyLogEnabled()
 {
-	return g_configPageState.values[kConfigShowKeyLogIdx] != 0;
+	return g_settingsPageState.values[kSettingsShowKeyLogIdx] != 0;
 }
 
-void saveShowKeyLog()
+bool isSkipMacroLeadingWaitEnabled()
 {
-	if (g_iniPath[0] == '\0')
-		return;
-	WritePrivateProfileStringA("Display", "ShowKeyLog", isShowKeyLogEnabled() ? "1" : "0", g_iniPath);
+	return g_settingsPageState.values[kSettingsSkipMacroWaitIdx] != 0;
 }
 
 bool isFrameAdvKindEnabled(FrameAdvKind kind)
 {
 	switch (kind) {
-	case FrameAdvKind::Hit:         return g_configPageState.checked[kConfigFrameAdvHitIdx];
-	case FrameAdvKind::Guard:       return g_configPageState.checked[kConfigFrameAdvGuardIdx];
-	case FrameAdvKind::Wakeup:      return g_configPageState.checked[kConfigFrameAdvWakeupIdx];
-	case FrameAdvKind::WakeupStart: return g_configPageState.checked[kConfigFrameAdvWakeupStartIdx];
+	case FrameAdvKind::Hit:         return g_settingsPageState.checked[kSettingsFrameAdvHitIdx];
+	case FrameAdvKind::Guard:       return g_settingsPageState.checked[kSettingsFrameAdvGuardIdx];
+	case FrameAdvKind::GuardGap:    return g_settingsPageState.checked[kSettingsFrameAdvGapIdx];
+	case FrameAdvKind::Wakeup:      return g_settingsPageState.checked[kSettingsFrameAdvWakeupIdx];
+	case FrameAdvKind::WakeupStart: return g_settingsPageState.checked[kSettingsFrameAdvWakeupStartIdx];
 	default:                        return false;
 	}
-}
-
-void saveFrameAdvFilters()
-{
-	if (g_iniPath[0] == '\0')
-		return;
-	WritePrivateProfileStringA("Display", "FrameAdvShowHit",         g_configPageState.checked[kConfigFrameAdvHitIdx]         ? "1" : "0", g_iniPath);
-	WritePrivateProfileStringA("Display", "FrameAdvShowGuard",       g_configPageState.checked[kConfigFrameAdvGuardIdx]       ? "1" : "0", g_iniPath);
-	WritePrivateProfileStringA("Display", "FrameAdvShowWakeup",      g_configPageState.checked[kConfigFrameAdvWakeupIdx]      ? "1" : "0", g_iniPath);
-	WritePrivateProfileStringA("Display", "FrameAdvShowWakeupStart", g_configPageState.checked[kConfigFrameAdvWakeupStartIdx] ? "1" : "0", g_iniPath);
 }
 
 void pruneDisabledFrameAdvHistory()
@@ -1670,6 +1788,13 @@ void processNumInputCapture()
 		int parsed = 0;
 		if (isHpNumInputSlot(slot)) {
 			if (tryParseValidNumInRange(g_numInputBuffer, kHpMinVal, kHpMaxVal, parsed)) {
+				setNumInputValue(slot, parsed);
+				SokuLib::playSEWaveBuffer(0x28);
+			} else {
+				SokuLib::playSEWaveBuffer(0x29);
+			}
+		} else if (isGuardTimeNumInputSlot(slot)) {
+			if (tryParseValidNumInRange(g_numInputBuffer, kGuardTimeMinVal, kGuardTimeMaxVal, parsed)) {
 				setNumInputValue(slot, parsed);
 				SokuLib::playSEWaveBuffer(0x28);
 			} else {
@@ -1799,10 +1924,14 @@ const MenuPageSpec &getTestPageSpec(int testPageIdx)
 		return getCharPageSpec(getActivePlayerCharacter(false));
 	if (testPageIdx == 2)
 		return getCharPageSpec(getActivePlayerCharacter(true));
-	if (testPageIdx == 3)
+	if (testPageIdx == kTestPageIdxBeSysCard)
+		return kBeSysCardPageSpec;
+	if (testPageIdx == kTestPageIdxReversal)
 		return kReversalPageSpec;
-	if (testPageIdx == 4)
-		return kConfigPageSpec;
+	if (testPageIdx == kTestPageIdxSettings)
+		return kSettingsPageSpec;
+	if (testPageIdx == kTestPageIdxKeyConfig)
+		return kKeyConfigPageSpec;
 	return kGuardWakeupPageSpec;
 }
 
@@ -1821,10 +1950,14 @@ TestPageState &getTestPageState(int testPageIdx)
 		return getCharPageState(0, getActivePlayerCharacter(false));
 	if (testPageIdx == 2)
 		return getCharPageState(1, getActivePlayerCharacter(true));
-	if (testPageIdx == 3)
+	if (testPageIdx == kTestPageIdxBeSysCard)
+		return g_beSysCardPageState;
+	if (testPageIdx == kTestPageIdxReversal)
 		return g_reversalPageState;
-	if (testPageIdx == 4)
-		return g_configPageState;
+	if (testPageIdx == kTestPageIdxSettings)
+		return g_settingsPageState;
+	if (testPageIdx == kTestPageIdxKeyConfig)
+		return g_keyConfigPageState;
 	return g_guardPageState;
 }
 
@@ -1834,10 +1967,14 @@ std::string getPageTitleText(int testPageIdx)
 		return std::string("1P ") + getCharacterNameSjis(getActivePlayerCharacter(false));
 	if (testPageIdx == 2)
 		return std::string("2P ") + getCharacterNameSjis(getActivePlayerCharacter(true));
-	if (testPageIdx == 3)
+	if (testPageIdx == kTestPageIdxBeSysCard)
+		return kBeSysCardTitleShiftJIS;
+	if (testPageIdx == kTestPageIdxReversal)
 		return kReversalTitleShiftJIS;
-	if (testPageIdx == 4)
-		return kConfigTitleShiftJIS;
+	if (testPageIdx == kTestPageIdxSettings)
+		return kSettingsTitleShiftJIS;
+	if (testPageIdx == kTestPageIdxKeyConfig)
+		return kKeyConfigTitleShiftJIS;
 	return kPage1TitleShiftJIS;
 }
 
@@ -1853,8 +1990,10 @@ void initStateFromSpec(TestPageState &state, const MenuPageSpec &spec)
 void initDefaultPageValues()
 {
 	initStateFromSpec(g_guardPageState, kGuardWakeupPageSpec);
+	initStateFromSpec(g_beSysCardPageState, kBeSysCardPageSpec);
 	initStateFromSpec(g_reversalPageState, kReversalPageSpec);
-	initStateFromSpec(g_configPageState, kConfigPageSpec);
+	initStateFromSpec(g_settingsPageState, kSettingsPageSpec);
+	initStateFromSpec(g_keyConfigPageState, kKeyConfigPageSpec);
 	for (int p = 0; p < 2; ++p) {
 		initStateFromSpec(g_charPageFallbackStates[p], kDefaultCharPageSpec);
 		for (size_t c = 0; c < g_charPageStates[p].size(); ++c) {
@@ -1915,9 +2054,9 @@ void loadAssets()
 		for (int i = 0; i < specPage.itemCount; ++i) {
 			const auto &spec = specPage.items[i];
 			const std::string labelText = getItemLabelText(spec, i);
-			const bool useCompact = (labelText == kFrameAdvCountMoveShiftJIS);
+			const bool useCompact = (labelText == kFrameAdvCountMoveShiftJIS || labelText == kSkipMacroWaitShiftJIS);
 			getOrCreateCachedText(g_labelCache, labelText, useCompact ? g_compactMenuFont : g_menuFont, kLabelTexW, kLabelTexH);
-			if (spec.isKeyBind || spec.numInputSlot >= 0 || spec.isCheckOnly)
+			if (spec.isKeyBind || spec.numInputSlot >= 0 || spec.isCheckOnly || spec.isMacroFolderSelect)
 				continue;
 			const int optCount = spec.count();
 			for (int v = 0; v < optCount; ++v) {
@@ -2082,6 +2221,7 @@ void ensurePracticeMenuCursorRestored(PracticeMenu *This)
 	if (!This || This == g_lastPracticeMenuPtr)
 		return;
 	g_lastPracticeMenuPtr = This;
+	refreshRandomMacroFolderList();
 	g_configBindPrevDown[kBindSlotPageLeft] = isKeyBindDown(g_configBinds[kBindSlotPageLeft]);
 	g_configBindPrevDown[kBindSlotPageRight] = isKeyBindDown(g_configBinds[kBindSlotPageRight]);
 	if (g_lastPracticeMenuRow > 0 && g_lastPracticeMenuRow <= 7) {
@@ -2175,7 +2315,7 @@ void renderTestPage(int testPageIdx, float offsetX)
 		hintY = 368;
 	}
 
-	const bool isConfigPage = (testPageIdx == 4);
+	const bool isConfigPage = (testPageIdx == kTestPageIdxSettings || testPageIdx == kTestPageIdxKeyConfig);
 	const bool charCheckboxLayout = pageHasCheckbox && !isConfigPage;
 	const int labelX = charCheckboxLayout ? 166 : (isConfigPage ? 148 : kRowLabelX);
 	const int valueCenterX = charCheckboxLayout ? 456 : (isConfigPage ? 446 : kRowValueCenterX);
@@ -2228,7 +2368,8 @@ void renderTestPage(int testPageIdx, float offsetX)
 		const std::string labelKey = getItemLabelText(itemSpec, i);
 		auto labelIt = g_labelCache.find(labelKey);
 		if (labelIt != g_labelCache.end() && labelIt->second.sprite.texture.hasTexture()) {
-			const int labelYOffset = (labelKey == kFrameAdvCountMoveShiftJIS && g_menuFontSize > 12) ? 2 : 0;
+			const bool useCompactLabel = (labelKey == kFrameAdvCountMoveShiftJIS || labelKey == kSkipMacroWaitShiftJIS);
+			const int labelYOffset = (useCompactLabel && g_menuFontSize > 12) ? 2 : 0;
 			labelIt->second.sprite.tint = rowTint;
 			labelIt->second.sprite.setPosition({rowLabelX + dx, rowY + labelYOffset});
 			labelIt->second.sprite.draw();
@@ -2253,6 +2394,32 @@ void renderTestPage(int testPageIdx, float offsetX)
 				valEntry.sprite.setPosition({valX, rowY});
 				valEntry.sprite.draw();
 			}
+		} else if (itemSpec.isMacroFolderSelect) {
+			const std::string folderText = getSelectedRandomMacroFolderSjis();
+			const bool useCompact = (folderText.size() > 22);
+			auto &drawEntry = getOrCreateCachedText(
+				g_valueCache, folderText, useCompact ? g_compactMenuFont : g_menuFont, kValueTexW, kValueTexH);
+			if (drawEntry.sprite.texture.hasTexture()) {
+				valW = drawEntry.width;
+				const int valX = valueCenterX - valW / 2 + dx;
+				const int yOff = (useCompact && g_menuFontSize > 12) ? 2 : 0;
+				drawEntry.sprite.tint = rowTint;
+				drawEntry.sprite.setPosition({valX, rowY + yOff});
+				drawEntry.sprite.draw();
+			}
+			if (isSelected) {
+				const int halfSpan = (valW / 2 > 14) ? (valW / 2) : 14;
+				if (g_leftArrowSprite.texture.hasTexture()) {
+					g_leftArrowSprite.tint = activeColor;
+					g_leftArrowSprite.setPosition({valueCenterX - halfSpan - 16 + dx, rowY});
+					g_leftArrowSprite.draw();
+				}
+				if (g_rightArrowSprite.texture.hasTexture()) {
+					g_rightArrowSprite.tint = activeColor;
+					g_rightArrowSprite.setPosition({valueCenterX + halfSpan + 8 + dx, rowY});
+					g_rightArrowSprite.draw();
+				}
+			}
 		} else if (itemSpec.numInputSlot >= 0) {
 			const int numSlot = (itemSpec.numInputSlot < kNumInputSlotCount) ? itemSpec.numInputSlot : 0;
 			const bool editingThis = (g_numInputCaptureSlot == numSlot) && isSelected;
@@ -2269,7 +2436,7 @@ void renderTestPage(int testPageIdx, float offsetX)
 				valEntry.sprite.setPosition({valX, rowY});
 				valEntry.sprite.draw();
 			}
-			if (isSelected && !editingThis && isHpNumInputSlot(numSlot)) {
+			if (isSelected && !editingThis && isArrowSteppableNumInputSlot(numSlot)) {
 				const int halfSpan = (valW / 2 > 14) ? (valW / 2) : 14;
 				if (g_leftArrowSprite.texture.hasTexture()) {
 					g_leftArrowSprite.tint = activeColor;
@@ -2436,12 +2603,20 @@ int __fastcall PracticeMenu_OnProcess(PracticeMenu *This)
 				if (itemSpec.isCheckOnly) {
 					if (input.horizontalAxis == 1 || input.horizontalAxis == -1) {
 						page.checked[itemIdx] = !page.checked[itemIdx];
-						if (testPageIdx == 4 &&
-							itemIdx >= kConfigFrameAdvHitIdx && itemIdx <= kConfigFrameAdvWakeupStartIdx) {
-							saveFrameAdvFilters();
+						if (testPageIdx == kTestPageIdxSettings &&
+							itemIdx >= kSettingsFrameAdvHitIdx && itemIdx <= kSettingsFrameAdvWakeupStartIdx) {
 							pruneDisabledFrameAdvHistory();
 						}
 						SokuLib::playSEWaveBuffer(0x28);
+						return 1;
+					}
+				} else if (itemSpec.isMacroFolderSelect) {
+					if (g_randomMacroFolders.empty())
+						refreshRandomMacroFolderList();
+					const int folderCount = static_cast<int>(g_randomMacroFolders.size());
+					if (folderCount > 0 && stepMenuAxis(input.horizontalAxis, g_randomMacroFolderIdx, folderCount)) {
+						g_selectedRandomMacroFolderW = g_randomMacroFolders[static_cast<size_t>(g_randomMacroFolderIdx)].folderNameW;
+						SokuLib::playSEWaveBuffer(0x27);
 						return 1;
 					}
 				} else if (itemSpec.numInputSlot >= 0 && isHpNumInputSlot(itemSpec.numInputSlot)) {
@@ -2451,24 +2626,23 @@ int __fastcall PracticeMenu_OnProcess(PracticeMenu *This)
 						SokuLib::playSEWaveBuffer(0x27);
 						return 1;
 					}
+				} else if (itemSpec.numInputSlot >= 0 && isGuardTimeNumInputSlot(itemSpec.numInputSlot)) {
+					int guardFrames = getNumInputValue(itemSpec.numInputSlot);
+					if (stepGuardTimeAxis(input.horizontalAxis, guardFrames)) {
+						setNumInputValue(itemSpec.numInputSlot, guardFrames);
+						SokuLib::playSEWaveBuffer(0x27);
+						return 1;
+					}
 				} else if (!itemSpec.isKeyBind && itemSpec.numInputSlot < 0) {
 					const int optCount = itemSpec.count();
 					if (stepMenuAxis(input.horizontalAxis, page.values[itemIdx], optCount)) {
 						if (testPageIdx == 1 || testPageIdx == 2)
 							g_charBuffDirty[testPageIdx - 1] = true;
-						if (testPageIdx == 4 && itemIdx == kConfigShowHitboxesIdx) {
-							saveShowHitboxes();
-						}
-						if (testPageIdx == 4 && itemIdx == kConfigShowFrameAdvIdx) {
-							saveShowFrameAdvantage();
+						if (testPageIdx == kTestPageIdxSettings && itemIdx == kSettingsShowFrameAdvIdx) {
 							if (isShowFrameAdvantageOnceMode() || !isShowFrameAdvantageEnabled())
 								resetFrameAdvTracker(true);
 						}
-						if (testPageIdx == 4 && itemIdx == kConfigCountMoveInFrameAdvIdx) {
-							saveCountMoveInFrameAdv();
-						}
-						if (testPageIdx == 4 && itemIdx == kConfigSpellFrameAdvIdx) {
-							saveSpellFrameAdv();
+						if (testPageIdx == kTestPageIdxSettings && itemIdx == kSettingsSpellFrameAdvIdx) {
 							if (!isSpellFrameAdvEnabled()) {
 								g_frameAdv.spellInUse[0] = g_frameAdv.spellInUse[1] = false;
 								g_frameAdv.spellActionId[0] = g_frameAdv.spellActionId[1] = SokuLib::ACTION_IDLE;
@@ -2478,8 +2652,7 @@ int __fastcall PracticeMenu_OnProcess(PracticeMenu *This)
 									resetFrameAdvTracker(true);
 							}
 						}
-						if (testPageIdx == 4 && itemIdx == kConfigShowKeyLogIdx) {
-							saveShowKeyLog();
+						if (testPageIdx == kTestPageIdxSettings && itemIdx == kSettingsShowKeyLogIdx) {
 							if (!isShowKeyLogEnabled())
 								resetKeyLogTracker();
 						}
@@ -2510,6 +2683,13 @@ int __fastcall PracticeMenu_OnProcess(PracticeMenu *This)
 					SokuLib::playSEWaveBuffer(0x29);
 					return 1;
 				}
+			} else if (itemSpec.isMacroFolderSelect) {
+				if (bsOrDelRising) {
+					g_randomMacroFolderIdx = 0;
+					g_selectedRandomMacroFolderW.clear();
+					SokuLib::playSEWaveBuffer(0x29);
+					return 1;
+				}
 			} else if (itemSpec.numInputSlot >= 0) {
 				const int numSlot = (itemSpec.numInputSlot < kNumInputSlotCount) ? itemSpec.numInputSlot : 0;
 				if (input.a == 1 || SokuLib::checkKeyOneshot(0x2C, false, false, false)) {
@@ -2532,9 +2712,8 @@ int __fastcall PracticeMenu_OnProcess(PracticeMenu *This)
 				} else {
 					page.checked[itemIdx] = !page.checked[itemIdx];
 				}
-				if (testPageIdx == 4 &&
-					itemIdx >= kConfigFrameAdvHitIdx && itemIdx <= kConfigFrameAdvWakeupStartIdx) {
-					saveFrameAdvFilters();
+				if (testPageIdx == kTestPageIdxSettings &&
+					itemIdx >= kSettingsFrameAdvHitIdx && itemIdx <= kSettingsFrameAdvWakeupStartIdx) {
 					pruneDisabledFrameAdvHistory();
 				}
 				SokuLib::playSEWaveBuffer(0x28);
@@ -2619,6 +2798,11 @@ PracticeMenu *__fastcall PracticeMenu_OnDestruct(PracticeMenu *This, int, unsign
 	g_postAirGuardArmed = false;
 	g_postAirGuardCounting = false;
 	g_postAirGuardDelayRemaining = 0;
+	g_postBeArmed = false;
+	g_postBeCounting = false;
+	g_postBeDelayRemaining = 0;
+	g_postBeFiredForCurrentBe = false;
+	g_postBeIsAir = false;
 	g_wakeupArmed = false;
 	g_wakeupCounting = false;
 	g_wakeupDelayRemaining = 0;
@@ -2760,6 +2944,66 @@ void updateFrameAdvantageTracker(SokuLib::BattleManager *mgr)
 	const auto act2 = p2.objectBase.action;
 	const CharStunState stun1 = getCharStunState(act1);
 	const CharStunState stun2 = getCharStunState(act2);
+
+	// Track guard gap frames (frames spent out of blockstun between two guarded hits) for both players
+	{
+		auto isBlockingAction = [](SokuLib::Action a) -> bool {
+			return (a >= SokuLib::ACTION_RIGHTBLOCK_HIGH_SMALL_BLOCKSTUN &&
+			        a <= SokuLib::ACTION_WRONGBLOCK_LOW_HUGE_BLOCKSTUN);
+		};
+		const SokuLib::CharacterManager *chrs[2] = {&p1, &p2};
+		const SokuLib::Action acts[2] = {act1, act2};
+		for (int i = 0; i < 2; ++i) {
+			const bool blocking = isBlockingAction(acts[i]);
+			if (blocking) {
+				if (g_frameAdv.guardGapCounting[i] && g_frameAdv.guardGapFrames[i] > 0) {
+					if (isFrameAdvKindEnabled(FrameAdvKind::GuardGap)) {
+						bool allowEmit = true;
+						if (isShowFrameAdvantageOnceMode()) {
+							const size_t kIdx = static_cast<size_t>(FrameAdvKind::GuardGap);
+							if (kIdx < g_frameAdv.recordedOnce.size()) {
+								if (g_frameAdv.recordedOnce[kIdx])
+									allowEmit = false;
+								else
+									g_frameAdv.recordedOnce[kIdx] = true;
+							}
+						}
+						if (allowEmit)
+							pushFrameAdvHistory(FrameAdvKind::GuardGap, g_frameAdv.guardGapFrames[i]);
+					}
+				}
+				g_frameAdv.guardGapCounting[i] = false;
+				g_frameAdv.guardGapFrames[i] = 0;
+				g_frameAdv.guardGapPrevBlocking[i] = true;
+			} else {
+				const bool aborted =
+					isCharGuardCancelAction(acts[i]) ||
+					isCharHitAction(acts[i]) ||
+					isCharWakeupAction(acts[i]) ||
+					acts[i] == SokuLib::ACTION_GROUND_CRUSHED ||
+					acts[i] == SokuLib::ACTION_AIR_CRUSHED;
+				if (aborted) {
+					g_frameAdv.guardGapCounting[i] = false;
+					g_frameAdv.guardGapFrames[i] = 0;
+				} else {
+					const auto *opp = chrs[i]->objectBase.opponent;
+					const bool frozen = (chrs[i]->objectBase.hitstop > 0) || (opp != nullptr && opp->timeStop > 0);
+					if (g_frameAdv.guardGapPrevBlocking[i]) {
+						g_frameAdv.guardGapCounting[i] = true;
+						g_frameAdv.guardGapFrames[i] = frozen ? 0 : 1;
+					} else if (g_frameAdv.guardGapCounting[i]) {
+						if (!frozen)
+							++g_frameAdv.guardGapFrames[i];
+						if (g_frameAdv.guardGapFrames[i] > 60) {
+							g_frameAdv.guardGapCounting[i] = false;
+							g_frameAdv.guardGapFrames[i] = 0;
+						}
+					}
+				}
+				g_frameAdv.guardGapPrevBlocking[i] = false;
+			}
+		}
+	}
 
 	if (!spellMode) {
 		g_frameAdv.spellInUse[0] = g_frameAdv.spellInUse[1] = false;
@@ -3067,25 +3311,20 @@ std::string formatFrameAdvantageText(FrameAdvKind kind, int frames)
 	switch (kind) {
 	case FrameAdvKind::Hit:         label = kHitLabelShiftJIS; break;
 	case FrameAdvKind::Guard:       label = kGuardLabelShiftJIS; break;
+	case FrameAdvKind::GuardGap:    label = kGuardGapLabelShiftJIS; break;
 	case FrameAdvKind::Wakeup:      label = kWakeupReversalShiftJIS; break;
 	case FrameAdvKind::WakeupStart: label = kWakeupStartLabelShiftJIS; break;
 	default:                        return "";
 	}
 	char buf[64];
-	if (frames > 0)
+	if (kind == FrameAdvKind::GuardGap)
+		std::snprintf(buf, sizeof(buf), "%s %dF", label, frames);
+	else if (frames > 0)
 		std::snprintf(buf, sizeof(buf), "%s +%dF", label, frames);
 	else
 		std::snprintf(buf, sizeof(buf), "%s %dF", label, frames);
 	return buf;
 }
-
-struct HitboxVertex {
-	float x;
-	float y;
-	float z;
-	float rhw;
-	D3DCOLOR color;
-};
 
 void drawWorldQuad(
 	const float wx[4],
@@ -3100,18 +3339,18 @@ void drawWorldQuad(
 	const float ty = SokuLib::camera.translate.y;
 	const float sc = SokuLib::camera.scale;
 
-	HitboxVertex fillVerts[4];
-	HitboxVertex lineVerts[5];
+	SokuLib::DrawUtils::Vertex fillVerts[4];
+	SokuLib::DrawUtils::Vertex lineVerts[5];
 	for (int i = 0; i < 4; ++i) {
 		const float sx = (wx[i] + tx) * sc;
 		const float sy = (wy[i] + ty) * sc;
-		fillVerts[i] = {sx, sy, 0.0f, 1.0f, fillColor};
-		lineVerts[i] = {sx, sy, 0.0f, 1.0f, borderColor};
+		fillVerts[i] = {sx, sy, 0.0f, 1.0f, fillColor, 0.0f, 0.0f};
+		lineVerts[i] = {sx, sy, 0.0f, 1.0f, borderColor, 0.0f, 0.0f};
 	}
 	lineVerts[4] = lineVerts[0];
 
-	SokuLib::pd3dDev->DrawPrimitiveUP(D3DPT_TRIANGLEFAN, 2, fillVerts, sizeof(HitboxVertex));
-	SokuLib::pd3dDev->DrawPrimitiveUP(D3DPT_LINESTRIP, 4, lineVerts, sizeof(HitboxVertex));
+	SokuLib::pd3dDev->DrawPrimitiveUP(D3DPT_TRIANGLEFAN, 2, fillVerts, sizeof(SokuLib::DrawUtils::Vertex));
+	SokuLib::pd3dDev->DrawPrimitiveUP(D3DPT_LINESTRIP, 4, lineVerts, sizeof(SokuLib::DrawUtils::Vertex));
 }
 
 void drawBoxWithOptionalRotation(
@@ -3190,17 +3429,21 @@ void drawObjectHurtboxes(const SokuLib::ObjectManager &obj, D3DCOLOR fillColor, 
 		drawBoxWithOptionalRotation(obj.hurtBoxes[i], obj.hurtBoxesRotation[i], fillColor, borderColor);
 }
 
-void drawObjectHitboxes(const SokuLib::ObjectManager &obj, D3DCOLOR fillColor, D3DCOLOR borderColor)
+void drawObjectHitboxes(const SokuLib::ObjectManager &obj, D3DCOLOR fillColor, D3DCOLOR borderColor, bool isProjectile)
 {
 	if (!obj.frameData || obj.hitBoxCount == 0)
 		return;
 	const auto *objBytes = reinterpret_cast<const char *>(&obj);
-	const int collisionType = *reinterpret_cast<const int *>(objBytes + 0x190);
-	if (collisionType != 0 || obj.hitCount <= 0)
-		return;
 	const int extraAtkBox = *reinterpret_cast<const int *>(objBytes + 0x1B0);
 	if (!hasFrameBoxVectorEntries(obj.frameData, 0x68) && extraAtkBox == 0)
 		return;
+	if (isProjectile) {
+		const int isActive = *reinterpret_cast<const int *>(objBytes + 0x34C); // PF_IS_ACTIVE
+		const DWORD attackFlags = *reinterpret_cast<const DWORD *>(reinterpret_cast<const char *>(obj.frameData) + 0x50); // FF_AFLAGS
+		const bool projActive = (obj.hitCount > 0 && isActive != 0) || (attackFlags != 0);
+		if (!projActive)
+			return;
+	}
 	const int count = (obj.hitBoxCount <= 5) ? static_cast<int>(obj.hitBoxCount) : 5;
 	for (int i = 0; i < count; ++i)
 		drawBoxWithOptionalRotation(obj.hitBoxes[i], obj.hitBoxesRotation[i], fillColor, borderColor);
@@ -3214,17 +3457,30 @@ void renderPracticeHitboxes()
 	if (!battleMgr)
 		return;
 
-	constexpr D3DCOLOR kPushFill   = D3DCOLOR_ARGB(48, 255, 230, 32);
-	constexpr D3DCOLOR kPushBorder = D3DCOLOR_ARGB(235, 255, 235, 48);
-	constexpr D3DCOLOR kHurtFill   = D3DCOLOR_ARGB(55, 32, 255, 64);
-	constexpr D3DCOLOR kHurtBorder = D3DCOLOR_ARGB(235, 48, 255, 80);
-	constexpr D3DCOLOR kHitFill    = D3DCOLOR_ARGB(72, 255, 32, 32);
-	constexpr D3DCOLOR kHitBorder  = D3DCOLOR_ARGB(240, 255, 48, 48);
+	constexpr D3DCOLOR kPushFill          = D3DCOLOR_ARGB(48, 255, 230, 32);
+	constexpr D3DCOLOR kPushBorder        = D3DCOLOR_ARGB(235, 255, 235, 48);
+	constexpr D3DCOLOR kHurtFill          = D3DCOLOR_ARGB(55, 32, 255, 64);
+	constexpr D3DCOLOR kHurtBorder        = D3DCOLOR_ARGB(235, 48, 255, 80);
+	constexpr D3DCOLOR kCounterHurtFill   = D3DCOLOR_ARGB(64, 32, 235, 255);
+	constexpr D3DCOLOR kCounterHurtBorder = D3DCOLOR_ARGB(240, 64, 245, 255);
+	constexpr D3DCOLOR kHitFill           = D3DCOLOR_ARGB(72, 255, 32, 32);
+	constexpr D3DCOLOR kHitBorder         = D3DCOLOR_ARGB(240, 255, 48, 48);
 
 	DWORD prevCull = D3DCULL_CCW;
+	DWORD prevAlphaBlend = TRUE;
+	DWORD prevSrcBlend = D3DBLEND_SRCALPHA;
+	DWORD prevDestBlend = D3DBLEND_INVSRCALPHA;
+	DWORD prevFvf = D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1;
 	SokuLib::pd3dDev->GetRenderState(D3DRS_CULLMODE, &prevCull);
-	SokuLib::pd3dDev->SetTexture(0, nullptr);
-	SokuLib::pd3dDev->SetFVF(D3DFVF_XYZRHW | D3DFVF_DIFFUSE);
+	SokuLib::pd3dDev->GetRenderState(D3DRS_ALPHABLENDENABLE, &prevAlphaBlend);
+	SokuLib::pd3dDev->GetRenderState(D3DRS_SRCBLEND, &prevSrcBlend);
+	SokuLib::pd3dDev->GetRenderState(D3DRS_DESTBLEND, &prevDestBlend);
+	SokuLib::pd3dDev->GetFVF(&prevFvf);
+
+	// Use th123's texture manager & native vertex format so other mods (e.g. ReplayInputView+) stay in sync
+	SokuLib::textureMgr.setTexture(0, 0);
+	if (prevFvf != (D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1))
+		SokuLib::pd3dDev->SetFVF(D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1);
 	SokuLib::pd3dDev->SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);
 	SokuLib::pd3dDev->SetRenderState(D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
 	SokuLib::pd3dDev->SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
@@ -3252,24 +3508,33 @@ void renderPracticeHitboxes()
 	for (const auto *chr : chars)
 		drawCharPushbox(*chr, kPushFill, kPushBorder);
 
-	// Layer 2 (middle): Hurtboxes (Green) for characters and projectiles
+	// Layer 2 (middle): Character Hurtboxes (Green normal, Cyan during Counter-Hit frames)
+	// Projectiles are intentionally excluded so bullet clash boxes do not render as green hurtboxes.
 	for (const auto *chr : chars) {
-		drawObjectHurtboxes(chr->objectBase, kHurtFill, kHurtBorder);
-		forEachProjectile(*chr, [&](const SokuLib::ObjectManager &obj) {
-			drawObjectHurtboxes(obj, kHurtFill, kHurtBorder);
-		});
+		const DWORD frameFlags = chr->objectBase.frameData
+			? *reinterpret_cast<const DWORD *>(reinterpret_cast<const char *>(chr->objectBase.frameData) + 0x4C)
+			: 0u;
+		const bool isCounterHit = (frameFlags & 0x40u) != 0; // FF_CH_ON_HIT
+		drawObjectHurtboxes(
+			chr->objectBase,
+			isCounterHit ? kCounterHurtFill : kHurtFill,
+			isCounterHit ? kCounterHurtBorder : kHurtBorder);
 	}
 
-	// Layer 3 (top): Hitboxes (Red) for characters and projectiles
+	// Layer 3 (top): Hitboxes (Red) for characters and active projectiles
 	for (const auto *chr : chars) {
-		drawObjectHitboxes(chr->objectBase, kHitFill, kHitBorder);
+		drawObjectHitboxes(chr->objectBase, kHitFill, kHitBorder, false);
 		forEachProjectile(*chr, [&](const SokuLib::ObjectManager &obj) {
-			drawObjectHitboxes(obj, kHitFill, kHitBorder);
+			drawObjectHitboxes(obj, kHitFill, kHitBorder, true);
 		});
 	}
 
 	SokuLib::pd3dDev->SetRenderState(D3DRS_CULLMODE, prevCull);
-	SokuLib::pd3dDev->SetFVF(D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1);
+	SokuLib::pd3dDev->SetRenderState(D3DRS_ALPHABLENDENABLE, prevAlphaBlend);
+	SokuLib::pd3dDev->SetRenderState(D3DRS_SRCBLEND, prevSrcBlend);
+	SokuLib::pd3dDev->SetRenderState(D3DRS_DESTBLEND, prevDestBlend);
+	if (prevFvf != (D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1))
+		SokuLib::pd3dDev->SetFVF(prevFvf);
 }
 
 void drawKeyLogDirectionIcon(float cx, float cy, int dir, unsigned char alpha, bool isNewest)
@@ -3482,8 +3747,13 @@ int __fastcall Battle_OnRender(SokuLib::Battle *This)
 		return ret;
 
 	ensureHudAssetsLoaded();
+	DWORD prevAlphaBlend = TRUE;
+	DWORD prevSrcBlend = D3DBLEND_SRCALPHA;
+	DWORD prevDestBlend = D3DBLEND_INVSRCALPHA;
 	if (SokuLib::pd3dDev) {
-		SokuLib::pd3dDev->SetFVF(D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1);
+		SokuLib::pd3dDev->GetRenderState(D3DRS_ALPHABLENDENABLE, &prevAlphaBlend);
+		SokuLib::pd3dDev->GetRenderState(D3DRS_SRCBLEND, &prevSrcBlend);
+		SokuLib::pd3dDev->GetRenderState(D3DRS_DESTBLEND, &prevDestBlend);
 		SokuLib::pd3dDev->SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);
 		SokuLib::pd3dDev->SetRenderState(D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
 		SokuLib::pd3dDev->SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
@@ -3550,7 +3820,15 @@ int __fastcall Battle_OnRender(SokuLib::Battle *This)
 				SokuLib::DrawUtils::DxSokuColor fillColor{16, 20, 32, bgAlpha};
 				SokuLib::DrawUtils::DxSokuColor borderColor{215, 220, 235, borderAlpha};
 				SokuLib::DrawUtils::DxSokuColor textTint{255, 255, 255, textAlpha};
-				if (adv > 0) {
+				if (entry.kind == FrameAdvKind::GuardGap) {
+					fillColor = flash
+						? SokuLib::DrawUtils::DxSokuColor{72, 54, 18, bgAlpha}
+						: SokuLib::DrawUtils::DxSokuColor{46, 36, 14, bgAlpha};
+					borderColor = flash
+						? SokuLib::DrawUtils::DxSokuColor{255, 230, 130, borderAlpha}
+						: SokuLib::DrawUtils::DxSokuColor{245, 200, 90, borderAlpha};
+					textTint = SokuLib::DrawUtils::DxSokuColor{255, 232, 155, textAlpha};
+				} else if (adv > 0) {
 					fillColor = flash
 						? SokuLib::DrawUtils::DxSokuColor{24, 52, 78, bgAlpha}
 						: SokuLib::DrawUtils::DxSokuColor{14, 28, 44, bgAlpha};
@@ -3588,6 +3866,12 @@ int __fastcall Battle_OnRender(SokuLib::Battle *This)
 	if (showKeyLog) {
 		renderKeyLogHud();
 	}
+
+	if (SokuLib::pd3dDev) {
+		SokuLib::pd3dDev->SetRenderState(D3DRS_ALPHABLENDENABLE, prevAlphaBlend);
+		SokuLib::pd3dDev->SetRenderState(D3DRS_SRCBLEND, prevSrcBlend);
+		SokuLib::pd3dDev->SetRenderState(D3DRS_DESTBLEND, prevDestBlend);
+	}
 	return ret;
 }
 
@@ -3608,6 +3892,11 @@ SokuLib::Battle *__fastcall Battle_OnDestruct(SokuLib::Battle *This, int, char u
 	g_postAirGuardArmed = false;
 	g_postAirGuardCounting = false;
 	g_postAirGuardDelayRemaining = 0;
+	g_postBeArmed = false;
+	g_postBeCounting = false;
+	g_postBeDelayRemaining = 0;
+	g_postBeFiredForCurrentBe = false;
+	g_postBeIsAir = false;
 	g_wakeupArmed = false;
 	g_wakeupCounting = false;
 	g_wakeupDelayRemaining = 0;
@@ -3687,40 +3976,45 @@ bool isPracticeGuardAccepting()
 
 int getConfiguredGuardReversalDelay()
 {
-	return g_reversalPageState.values[0]; // Reversal, Menu 1: Guard/Air-Guard reversal delay (0..31 frames)
+	return g_beSysCardPageState.values[0]; // BE/SysCard, Menu 1: Guard/Air-Guard reversal delay (0..31 frames)
+}
+
+int getConfiguredAfterGuardDelay()
+{
+	return g_beSysCardPageState.values[1]; // BE/SysCard, Menu 2: Post-BE / After-Air-Guard delay (0..31 frames)
 }
 
 int getConfiguredOtherReversalDelay()
 {
-	return g_reversalPageState.values[1]; // Reversal, Menu 2: Other reversal delay (0..31 frames)
+	return g_reversalPageState.values[0]; // Reversal, Menu 1: Delay for Reversal page actions (0..31 frames)
 }
 
-// Reversal, Menu 3: Trigger Guard Count (1..30 consecutive guards)
+// BE/SysCard, Menu 3: Trigger Guard Count (1..30 consecutive guards)
 int getConfiguredTriggerGuardCount()
 {
-	const int idx = g_reversalPageState.values[2];
+	const int idx = g_beSysCardPageState.values[2];
 	return idx + 1;
 }
 
-// Reversal, Menu 4: Trigger Probability for guard-time reversals (10..100 in steps of 10; default 100)
+// BE/SysCard, Menu 4: Trigger Probability for guard-time reversals (10..100 in steps of 10; default 100)
 int getConfiguredTriggerGuardProb()
 {
-	const int idx = g_reversalPageState.values[3];
+	const int idx = g_beSysCardPageState.values[3];
 	if (idx < 0 || idx > 9)
 		return 100;
 	return (idx + 1) * 10;
 }
 
-// Reversal, Menu 5: Action Overwrite (0=OFF, 1=ON; default ON)
+// BE/SysCard, Menu 5: Action Overwrite (0=OFF, 1=ON; default ON)
 bool isGuardReversalOverwriteEnabled()
 {
-	return g_reversalPageState.values[4] != 0;
+	return g_beSysCardPageState.values[4] != 0;
 }
 
-// Reversal, Menu 6: GuardReversalMode (13 options)
+// BE/SysCard, Menu 6: GuardReversalMode (13 options)
 int getConfiguredGuardReversalMode()
 {
-	return g_reversalPageState.values[5];
+	return g_beSysCardPageState.values[5];
 }
 
 int collectConfiguredReversalCandidates(int firstSlotIndex, int outCandidates[3])
@@ -3758,44 +4052,62 @@ int rollConfiguredReversalSlots(int firstSlotIndex)
 	return candidates[dist(g_rng)];
 }
 
-// Reversal, Menu 7..9: After-Guard 1..3 (Slot 2 & 3 start with Skip)
+// Reversal, Menu 2..4: After-Guard 1..3 (Slot 2 & 3 start with Skip)
 bool hasConfiguredAfterGuardReversal()
 {
-	return hasConfiguredReversalSlots(6);
+	return hasConfiguredReversalSlots(1);
 }
 
 int rollConfiguredAfterGuardMode()
 {
-	return rollConfiguredReversalSlots(6);
+	return rollConfiguredReversalSlots(1);
 }
 
-// Reversal, Menu 10..12: Wakeup 1..3 (Slot 2 & 3 start with Skip, triggered after ground wakeup 197..199)
+// Reversal, Menu 5..7: Wakeup 1..3 (Slot 2 & 3 start with Skip, triggered after ground wakeup 197..199)
 bool hasConfiguredWakeupReversal()
 {
-	return hasConfiguredReversalSlots(9);
+	return hasConfiguredReversalSlots(4);
 }
 
 int rollConfiguredWakeupReversalMode()
 {
-	return rollConfiguredReversalSlots(9);
+	return rollConfiguredReversalSlots(4);
 }
 
-// Reversal, Menu 13: After-Hit reversal (AfterGuardMode, triggered immediately after hitstun ends)
+// Reversal, Menu 8: After-Hit reversal (AfterGuardMode, triggered immediately after hitstun ends)
 int getConfiguredAfterHitMode()
 {
-	return g_reversalPageState.values[12];
+	return g_reversalPageState.values[7];
 }
 
-// Reversal, Menu 14: Air Guard reversal (0=None, 1=FwdBE(jBE6), 2=BackBE(jBE4), 3=Macro)
+// Reversal, Menu 9: Timed Guard duration in frames (1..999, default 180)
+int getConfiguredGuardTimeFrames()
+{
+	return g_guardTimeFrames;
+}
+
+// BE/SysCard, Menu 7: After-Ground-Border-Escape action (0=None, 1..4=JA/J6A/J2A/J8A, 5..12=1..9Fly, 13..14=AirDash, 15=Guard, 16=Macro)
+int getConfiguredAfterGroundBeMode()
+{
+	return g_beSysCardPageState.values[6];
+}
+
+// BE/SysCard, Menu 8: Air Guard reversal (0=None, 1=FwdBE(jBE6), 2=BackBE(jBE4), 3=Macro)
 int getConfiguredAirGuardReversalMode()
 {
-	return g_reversalPageState.values[13];
+	return g_beSysCardPageState.values[7];
 }
 
-// Reversal, Menu 15: After-Air-Guard reversal (0=None, 1=JA, 2=J6A, 3=J2A, 4=J8A, 5=FwdAirDash, 6=BackAirDash, 7=Macro)
+// BE/SysCard, Menu 9: After-Air-Border-Escape action (0=None, 1..4=JA/J6A/J2A/J8A, 5..12=1..9Fly, 13..14=AirDash, 15=Guard, 16=Macro)
+int getConfiguredAfterAirBeMode()
+{
+	return g_beSysCardPageState.values[8];
+}
+
+// BE/SysCard, Menu 10: After-Air-Guard reversal (0=None, 1=JA, 2=J6A, 3=J2A, 4=J8A, 5=FwdAirDash, 6=BackAirDash, 7=Macro)
 int getConfiguredAfterAirGuardMode()
 {
-	return g_reversalPageState.values[14];
+	return g_beSysCardPageState.values[9];
 }
 
 void showSystemCardBanner(SokuLib::CharacterManager *chr, int cardId, int timer)
@@ -3842,12 +4154,90 @@ void resetPostAirGuardReversalState()
 	g_postAirGuardDelayRemaining = 0;
 }
 
+void resetPostBeReversalState()
+{
+	g_postBeArmed = false;
+	g_postBeCounting = false;
+	g_postBeDelayRemaining = 0;
+	g_postBeFiredForCurrentBe = false;
+	g_postBeIsAir = false;
+}
+
+bool isGroundBorderEscapeAction(SokuLib::Action action)
+{
+	return action == SokuLib::ACTION_BE2 ||
+		action == SokuLib::ACTION_BE1 ||
+		action == SokuLib::ACTION_BE6 ||
+		action == SokuLib::ACTION_BE4;
+}
+
+bool isAirBorderEscapeAction(SokuLib::Action action)
+{
+	return action == SokuLib::ACTION_jBE4 ||
+		action == SokuLib::ACTION_jBE6;
+}
+
+bool isBorderEscapeAction(SokuLib::Action action)
+{
+	return isGroundBorderEscapeAction(action) || isAirBorderEscapeAction(action);
+}
+
 void resetWakeupReversalState()
 {
 	g_wakeupArmed = false;
 	g_wakeupCounting = false;
 	g_wakeupDelayRemaining = 0;
 	g_wakeupRolledMode = AFTER_GUARD_NONE;
+	g_wakeupPreCheckDone = false;
+	g_wakeupPreRolled = false;
+	g_wakeupPreRolledMode = AFTER_GUARD_NONE;
+	g_wakeupPreMacroCounting = false;
+	g_wakeupPreMacroDelayRemaining = 0;
+}
+
+int getRemainingActionFrames(const SokuLib::CharacterManager &chr)
+{
+	static_assert(sizeof(SokuLib::FrameData) == 0xA8, "Unexpected FrameData size");
+	const auto *seqBytes = reinterpret_cast<const char *>(chr.objectBase.frameDataReader);
+	if (!seqBytes)
+		return -1;
+
+	const int poseDur = static_cast<int>(chr.objectBase.animationSubFrameMax);
+	const int poseElapsed = static_cast<int>(chr.objectBase.animationSubFrame);
+	int remaining = (poseDur > poseElapsed) ? (poseDur - poseElapsed) : 0;
+
+	const auto *curBegin = *reinterpret_cast<const char *const *>(seqBytes + 0x04);
+	const auto *curEnd = *reinterpret_cast<const char *const *>(seqBytes + 0x08);
+	if (curBegin != nullptr && curEnd != nullptr && curEnd >= curBegin) {
+		const size_t poseCount = static_cast<size_t>(curEnd - curBegin) / 0xA8u;
+		const size_t curPose = static_cast<size_t>(chr.objectBase.animationCounter);
+		for (size_t p = curPose + 1; p < poseCount; ++p) {
+			const short dur = *reinterpret_cast<const short *>(curBegin + p * 0xA8u + 0x08u);
+			if (dur > 0)
+				remaining += static_cast<int>(dur);
+		}
+	}
+
+	const auto *nextSeq = *reinterpret_cast<const char *const *>(seqBytes + 0x1C);
+	int guardSteps = 0;
+	while (nextSeq != nullptr && nextSeq != seqBytes && guardSteps < 32) {
+		const auto *prevPtr = *reinterpret_cast<const char *const *>(nextSeq + 0x18);
+		if (prevPtr == nullptr)
+			break;
+		const auto *nBegin = *reinterpret_cast<const char *const *>(nextSeq + 0x04);
+		const auto *nEnd = *reinterpret_cast<const char *const *>(nextSeq + 0x08);
+		if (nBegin != nullptr && nEnd != nullptr && nEnd >= nBegin) {
+			const size_t nCount = static_cast<size_t>(nEnd - nBegin) / 0xA8u;
+			for (size_t p = 0; p < nCount; ++p) {
+				const short dur = *reinterpret_cast<const short *>(nBegin + p * 0xA8u + 0x08u);
+				if (dur > 0)
+					remaining += static_cast<int>(dur);
+			}
+		}
+		nextSeq = *reinterpret_cast<const char *const *>(nextSeq + 0x1C);
+		++guardSteps;
+	}
+	return remaining;
 }
 
 void resetPostHitReversalState()
@@ -4083,6 +4473,90 @@ void buildAfterAirGuardInput(
 	}
 }
 
+void buildAfterBeInput(
+	SokuLib::CharacterManager &p2,
+	int mode,
+	SokuLib::KeyInput &outInput,
+	std::vector<unsigned short> &outPrefixMasks)
+{
+	outInput = SokuLib::KeyInput{};
+	outPrefixMasks.clear();
+
+	const int dir = (p2.objectBase.direction >= 0) ? 1 : -1;
+	const unsigned short fwdBit  = (dir > 0) ? 0x0002 : 0x0001;
+	const unsigned short backBit = (dir > 0) ? 0x0001 : 0x0002;
+
+	// Clear recent 20 frames of input history so stale inputs cannot trigger air dashes when flying
+	for (int i = 0; i < 20; ++i)
+		outPrefixMasks.push_back(0);
+
+	switch (mode) {
+	case AFTER_BE_JA:
+		outInput.a = 1;
+		break;
+	case AFTER_BE_J6A:
+		outInput.horizontalAxis = dir;
+		outInput.a = 1;
+		break;
+	case AFTER_BE_J2A:
+		outInput.verticalAxis = 1;
+		outInput.a = 1;
+		break;
+	case AFTER_BE_J8A:
+		outInput.verticalAxis = -1;
+		outInput.a = 1;
+		break;
+	case AFTER_BE_FLY_1:
+		outInput.horizontalAxis = -dir;
+		outInput.verticalAxis = 1;
+		outInput.d = 1;
+		break;
+	case AFTER_BE_FLY_2:
+		outInput.verticalAxis = 1;
+		outInput.d = 1;
+		break;
+	case AFTER_BE_FLY_3:
+		outInput.horizontalAxis = dir;
+		outInput.verticalAxis = 1;
+		outInput.d = 1;
+		break;
+	case AFTER_BE_FLY_4:
+		outInput.horizontalAxis = -dir;
+		outInput.d = 1;
+		break;
+	case AFTER_BE_FLY_6:
+		outInput.horizontalAxis = dir;
+		outInput.d = 1;
+		break;
+	case AFTER_BE_FLY_7:
+		outInput.horizontalAxis = -dir;
+		outInput.verticalAxis = -1;
+		outInput.d = 1;
+		break;
+	case AFTER_BE_FLY_8:
+		outInput.verticalAxis = -1;
+		outInput.d = 1;
+		break;
+	case AFTER_BE_FLY_9:
+		outInput.horizontalAxis = dir;
+		outInput.verticalAxis = -1;
+		outInput.d = 1;
+		break;
+	case AFTER_BE_FWD_AIRDASH:
+		outPrefixMasks.push_back(fwdBit);
+		outPrefixMasks.push_back(0);
+		outInput.horizontalAxis = dir;
+		break;
+	case AFTER_BE_BACK_AIRDASH:
+		outPrefixMasks.push_back(backBit);
+		outPrefixMasks.push_back(0);
+		outInput.horizontalAxis = -dir;
+		break;
+	default:
+		break;
+	}
+}
+
 bool triggerYoigoshiZeni(SokuLib::CharacterManager &p2)
 {
 	auto *p2Bytes = reinterpret_cast<char *>(&p2);
@@ -4221,6 +4695,7 @@ bool tryTriggerGuardReversal(SokuLib::CharacterManager &p2, int mode)
 
 void refillInfiniteSpirit(SokuLib::CharacterManager &chr);
 bool startMacroPlayback(SokuLib::CharacterManager &p2);
+bool startRandomMacroPlayback(SokuLib::CharacterManager &p2);
 void stepMacroPlayback(SokuLib::CharacterManager &p2);
 
 bool rollGuardReversalChance()
@@ -4341,15 +4816,19 @@ void updateGuardReversal(SokuLib::CharacterManager &p2)
 			triggered = triggerBorderEscape(p2, 2); // Forward Air BE (jBE6)
 		} else if (airMode == 2) {
 			triggered = triggerBorderEscape(p2, 3); // Backward Air BE (jBE4)
-		} else if (airMode == 3) {
-			if (startMacroPlayback(p2)) {
+		} else if (airMode == 3 || airMode == 4) {
+			const bool started = (airMode == 4) ? startRandomMacroPlayback(p2) : startMacroPlayback(p2);
+			if (started) {
 				stepMacroPlayback(p2);
 				triggered = true;
 			}
 		}
 	} else if (isGroundRightBlock) {
-		if (groundMode == GUARD_REV_MACRO) {
-			if (startMacroPlayback(p2)) {
+		if (groundMode == GUARD_REV_MACRO || groundMode == GUARD_REV_RANDOM_MACRO) {
+			const bool started = (groundMode == GUARD_REV_RANDOM_MACRO)
+				? startRandomMacroPlayback(p2)
+				: startMacroPlayback(p2);
+			if (started) {
 				stepMacroPlayback(p2);
 				triggered = true;
 			}
@@ -4756,6 +5235,7 @@ void resetPracticeToInitialPositions()
 	resetGuardReversalState();
 	resetPostGuardReversalState();
 	resetPostAirGuardReversalState();
+	resetPostBeReversalState();
 	resetWakeupReversalState();
 	resetPostHitReversalState();
 	g_timedGuardFrames = 0;
@@ -4907,26 +5387,9 @@ std::string finalizeMacroRecording()
 	return out;
 }
 
-bool loadRecordedMacroFile(std::string &outContent)
+bool loadMacroFileByPath(const std::wstring &filePath, std::string &outContent)
 {
 	outContent.clear();
-	if (g_moduleDirW.empty())
-		return false;
-	const auto chrId = getActivePlayerCharacter(true);
-	const auto chrIdx = static_cast<size_t>(chrId);
-	if (chrIdx >= 20 || chrIdx >= kCharacterNamesShiftJIS.size())
-		return false;
-
-	const std::wstring charName = sjisToWide(kCharacterNamesShiftJIS[chrIdx]);
-	if (charName.empty())
-		return false;
-
-	std::wstring filePath = g_moduleDirW;
-	if (!filePath.empty() && filePath.back() != L'\\' && filePath.back() != L'/')
-		filePath.push_back(L'\\');
-	filePath += charName;
-	filePath += L"\\macro.mcr";
-
 	HANDLE hFile = ::CreateFileW(
 		filePath.c_str(),
 		GENERIC_READ,
@@ -4959,6 +5422,85 @@ bool loadRecordedMacroFile(std::string &outContent)
 	}
 	outContent.resize(bytesRead);
 	return true;
+}
+
+bool loadRecordedMacroFile(std::string &outContent)
+{
+	outContent.clear();
+	if (g_moduleDirW.empty())
+		return false;
+	const auto chrId = getActivePlayerCharacter(true);
+	const auto chrIdx = static_cast<size_t>(chrId);
+	if (chrIdx >= 20 || chrIdx >= kCharacterNamesShiftJIS.size())
+		return false;
+
+	const std::wstring charName = sjisToWide(kCharacterNamesShiftJIS[chrIdx]);
+	if (charName.empty())
+		return false;
+
+	std::wstring filePath = g_moduleDirW;
+	if (!filePath.empty() && filePath.back() != L'\\' && filePath.back() != L'/')
+		filePath.push_back(L'\\');
+	filePath += charName;
+	filePath += L"\\macro.mcr";
+	return loadMacroFileByPath(filePath, outContent);
+}
+
+std::wstring resolveRandomMacroDirW()
+{
+	if (g_moduleDirW.empty())
+		return {};
+	std::wstring baseDir = g_moduleDirW;
+	if (!baseDir.empty() && baseDir.back() != L'\\' && baseDir.back() != L'/')
+		baseDir.push_back(L'\\');
+
+	if (g_selectedRandomMacroFolderW.empty()) {
+		const auto chrId = getActivePlayerCharacter(true);
+		const auto chrIdx = static_cast<size_t>(chrId);
+		if (chrIdx >= 20 || chrIdx >= kCharacterNamesShiftJIS.size())
+			return {};
+		const std::wstring charName = sjisToWide(kCharacterNamesShiftJIS[chrIdx]);
+		if (charName.empty())
+			return {};
+		return baseDir + charName;
+	}
+	return baseDir + g_selectedRandomMacroFolderW;
+}
+
+bool hasMcrExtension(const std::wstring &name)
+{
+	if (name.size() < 4)
+		return false;
+	const wchar_t *ext = name.c_str() + (name.size() - 4);
+	return _wcsicmp(ext, L".mcr") == 0;
+}
+
+std::vector<std::wstring> collectMcrFilesInDir(const std::wstring &dirPath)
+{
+	std::vector<std::wstring> out;
+	if (dirPath.empty())
+		return out;
+
+	std::wstring pattern = dirPath;
+	if (pattern.back() != L'\\' && pattern.back() != L'/')
+		pattern.push_back(L'\\');
+	const std::wstring dirPrefix = pattern;
+	pattern += L"*.mcr";
+
+	WIN32_FIND_DATAW fd{};
+	HANDLE hFind = ::FindFirstFileW(pattern.c_str(), &fd);
+	if (hFind == INVALID_HANDLE_VALUE)
+		return out;
+
+	do {
+		if ((fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0)
+			continue;
+		std::wstring fname(fd.cFileName);
+		if (hasMcrExtension(fname))
+			out.push_back(dirPrefix + fname);
+	} while (::FindNextFileW(hFind, &fd) != FALSE);
+	::FindClose(hFind);
+	return out;
 }
 
 std::vector<MacroInputState> parseMacroText(const std::string &raw)
@@ -5077,12 +5619,20 @@ SokuLib::KeyInput macroStateToSample(const SokuLib::CharacterManager &p2, const 
 
 void attachVirtual2PKeyManager(SokuLib::CharacterManager &p1, SokuLib::CharacterManager &p2);
 
-bool startMacroPlayback(SokuLib::CharacterManager &p2)
+bool isMacroStateNeutral(const MacroInputState &st)
 {
-	std::string raw;
-	if (!loadRecordedMacroFile(raw))
-		return false;
-	std::vector<MacroInputState> frames = parseMacroText(raw);
+	return st.dir == 5 && !st.a && !st.b && !st.c && !st.d && !st.s && !st.p;
+}
+
+bool startMacroPlaybackFromFrames(SokuLib::CharacterManager &p2, std::vector<MacroInputState> &&frames)
+{
+	if (isSkipMacroLeadingWaitEnabled()) {
+		size_t firstInput = 0;
+		while (firstInput < frames.size() && isMacroStateNeutral(frames[firstInput]))
+			++firstInput;
+		if (firstInput > 0)
+			frames.erase(frames.begin(), frames.begin() + static_cast<ptrdiff_t>(firstInput));
+	}
 	if (frames.empty())
 		return false;
 
@@ -5095,6 +5645,33 @@ bool startMacroPlayback(SokuLib::CharacterManager &p2)
 	g_macroPlayInputState = SokuLib::KeyInput{};
 	g_macroPlaying = true;
 	return true;
+}
+
+bool startMacroPlayback(SokuLib::CharacterManager &p2)
+{
+	std::string raw;
+	if (!loadRecordedMacroFile(raw))
+		return false;
+	return startMacroPlaybackFromFrames(p2, parseMacroText(raw));
+}
+
+bool startRandomMacroPlayback(SokuLib::CharacterManager &p2)
+{
+	const std::wstring dirPath = resolveRandomMacroDirW();
+	std::vector<std::wstring> mcrFiles = collectMcrFilesInDir(dirPath);
+	if (mcrFiles.empty())
+		return false;
+
+	std::shuffle(mcrFiles.begin(), mcrFiles.end(), g_rng);
+	for (const auto &filePath : mcrFiles) {
+		std::string raw;
+		if (!loadMacroFileByPath(filePath, raw))
+			continue;
+		std::vector<MacroInputState> frames = parseMacroText(raw);
+		if (startMacroPlaybackFromFrames(p2, std::move(frames)))
+			return true;
+	}
+	return false;
 }
 
 void stepMacroPlayback(SokuLib::CharacterManager &p2)
@@ -5225,8 +5802,6 @@ void pollPracticeHotkeys()
 				};
 				g_initPosValues[0] = clampInitPos(battleMgr->leftCharacterManager.objectBase.position.x);
 				g_initPosValues[1] = clampInitPos(battleMgr->rightCharacterManager.objectBase.position.x);
-				saveInitPosValue(0);
-				saveInitPosValue(1);
 				SokuLib::playSEWaveBuffer(0x28);
 			}
 		}
@@ -5350,7 +5925,7 @@ void __fastcall P2_ReadInputs(SokuLib::CharacterManager *This)
 
 		if (!hasConfiguredWakeupReversal()) {
 			resetWakeupReversalState();
-		} else if (inGroundWakeup) {
+		} else if (inGroundWakeup && !g_wakeupPreMacroCounting) {
 			g_wakeupArmed = true;
 			g_wakeupCounting = false;
 			g_wakeupRolledMode = AFTER_GUARD_NONE;
@@ -5374,6 +5949,7 @@ void __fastcall P2_ReadInputs(SokuLib::CharacterManager *This)
 	} else {
 		resetPostGuardReversalState();
 		resetPostAirGuardReversalState();
+		resetPostBeReversalState();
 		resetWakeupReversalState();
 		resetPostHitReversalState();
 		g_timedGuardFrames = 0;
@@ -5428,7 +6004,7 @@ void __fastcall P2_ReadInputs(SokuLib::CharacterManager *This)
 		(This->objectBase.position.y <= 0.0f) &&
 		(action <= SokuLib::ACTION_WALK_BACKWARD || action == SokuLib::ACTION_LANDING);
 	const bool reversalPending =
-		(g_postGuardArmed || g_wakeupArmed || g_postHitArmed || g_postAirGuardArmed);
+		(g_postGuardArmed || g_wakeupArmed || g_postHitArmed || g_postAirGuardArmed || g_postBeArmed);
 	const bool timedGuardActive = (g_timedGuardFrames > 0);
 
 	if (timedGuardActive && This->keyMap.verticalAxis < 0)
@@ -5519,6 +6095,7 @@ void __fastcall HookedCharPostUpdate(SokuLib::CharacterManager *This)
 
 		int triggeredReversalMode = AFTER_GUARD_NONE;
 		int triggeredAirGuardMode = 0;
+		int triggeredAfterBeMode = AFTER_BE_NONE;
 		bool suppressDummyAutoAction = false;
 
 		// Menu 7..9: After-Guard reversal (dispatched right before vtable[0x50] on the exact frame blockstun ends)
@@ -5558,19 +6135,95 @@ void __fastcall HookedCharPostUpdate(SokuLib::CharacterManager *This)
 			}
 		}
 
-		// Menu 10..12: Wakeup reversal (dispatched right before vtable[0x50] on the exact frame wakeup ends,
-		// preventing vanilla Practice dummy jump/sit/guard from taking priority on frame 1)
+		// Menu 10..12: Wakeup reversal
+		// - Macro action starts 5 frames before wakeup starts (during ACTION_KNOCKED_DOWN_STATIC with remaining <= 5).
+		// - Other actions dispatch right before vtable[0x50] on the exact frame wakeup ends.
+		const bool inKnockdownStatic = (postAction == SokuLib::ACTION_KNOCKED_DOWN_STATIC);
 		if (!hasConfiguredWakeupReversal()) {
 			resetWakeupReversalState();
+		} else if (inKnockdownStatic) {
+			if (g_wakeupPreMacroCounting) {
+				if (canActThisFrame) {
+					if (g_wakeupPreMacroDelayRemaining > 0) {
+						--g_wakeupPreMacroDelayRemaining;
+					} else {
+						const bool isRandom = (g_wakeupPreRolledMode == AFTER_GUARD_RANDOM_MACRO);
+						resetWakeupReversalState();
+						if (isRandom)
+							startRandomMacroPlayback(*This);
+						else
+							startMacroPlayback(*This);
+					}
+				}
+			} else if (!g_wakeupPreCheckDone) {
+				const int rem = getRemainingActionFrames(*This);
+				if (rem >= 0 && rem <= 5) {
+					g_wakeupPreCheckDone = true;
+					const int rolled = rollConfiguredWakeupReversalMode();
+					if (rolled == AFTER_GUARD_MACRO || rolled == AFTER_GUARD_RANDOM_MACRO) {
+						const int delay = getConfiguredOtherReversalDelay();
+						if (delay > 0) {
+							g_wakeupPreMacroCounting = true;
+							g_wakeupPreMacroDelayRemaining = delay;
+							g_wakeupPreRolledMode = rolled;
+						} else {
+							resetWakeupReversalState();
+							if (rolled == AFTER_GUARD_RANDOM_MACRO)
+								startRandomMacroPlayback(*This);
+							else
+								startMacroPlayback(*This);
+						}
+					} else {
+						g_wakeupPreRolled = true;
+						g_wakeupPreRolledMode = rolled;
+					}
+				}
+			}
 		} else if (inGroundWakeup) {
-			g_wakeupArmed = true;
-			g_wakeupCounting = false;
-			g_wakeupRolledMode = AFTER_GUARD_NONE;
+			if (g_wakeupPreMacroCounting) {
+				if (canActThisFrame) {
+					if (g_wakeupPreMacroDelayRemaining > 0) {
+						--g_wakeupPreMacroDelayRemaining;
+					} else {
+						const bool isRandom = (g_wakeupPreRolledMode == AFTER_GUARD_RANDOM_MACRO);
+						resetWakeupReversalState();
+						if (isRandom)
+							startRandomMacroPlayback(*This);
+						else
+							startMacroPlayback(*This);
+					}
+				}
+			} else {
+				g_wakeupArmed = true;
+				g_wakeupCounting = false;
+				g_wakeupRolledMode = AFTER_GUARD_NONE;
+			}
+		} else if (g_wakeupPreMacroCounting) {
+			if (isGroundedRecoverable) {
+				if (canActThisFrame) {
+					if (g_wakeupPreMacroDelayRemaining > 0) {
+						--g_wakeupPreMacroDelayRemaining;
+						suppressDummyAutoAction = true;
+					} else {
+						const int macroMode = (g_wakeupPreRolledMode == AFTER_GUARD_RANDOM_MACRO)
+							? AFTER_GUARD_RANDOM_MACRO
+							: AFTER_GUARD_MACRO;
+						resetWakeupReversalState();
+						triggeredReversalMode = macroMode;
+					}
+				} else {
+					suppressDummyAutoAction = true;
+				}
+			} else {
+				resetWakeupReversalState();
+			}
 		} else if (g_wakeupArmed) {
 			if (isGroundedRecoverable) {
 				if (canActThisFrame) {
 					if (!g_wakeupCounting) {
-						g_wakeupRolledMode = rollConfiguredWakeupReversalMode();
+						g_wakeupRolledMode = g_wakeupPreRolled ? g_wakeupPreRolledMode : rollConfiguredWakeupReversalMode();
+						g_wakeupPreRolled = false;
+						g_wakeupPreRolledMode = AFTER_GUARD_NONE;
 						if (g_wakeupRolledMode == AFTER_GUARD_NONE) {
 							resetWakeupReversalState();
 						} else {
@@ -5594,6 +6247,8 @@ void __fastcall HookedCharPostUpdate(SokuLib::CharacterManager *This)
 			} else {
 				resetWakeupReversalState();
 			}
+		} else if (g_wakeupPreCheckDone || g_wakeupPreRolled) {
+			resetWakeupReversalState();
 		}
 
 		// Menu 13: After-Hit reversal (dispatched right before vtable[0x50] on the exact frame hitstun ends)
@@ -5637,7 +6292,7 @@ void __fastcall HookedCharPostUpdate(SokuLib::CharacterManager *This)
 				if (canActThisFrame) {
 					if (!g_postAirGuardCounting) {
 						g_postAirGuardCounting = true;
-						g_postAirGuardDelayRemaining = getConfiguredOtherReversalDelay();
+						g_postAirGuardDelayRemaining = getConfiguredAfterGuardDelay();
 					}
 					if (g_postAirGuardDelayRemaining > 0) {
 						--g_postAirGuardDelayRemaining;
@@ -5654,9 +6309,91 @@ void __fastcall HookedCharPostUpdate(SokuLib::CharacterManager *This)
 			}
 		}
 
-		if (triggeredReversalMode != AFTER_GUARD_NONE || triggeredAirGuardMode != 0) {
-			if (triggeredReversalMode == AFTER_GUARD_MACRO || triggeredAirGuardMode == 7) {
-				if (startMacroPlayback(*This)) {
+		// After-Border-Escape action (ground BE vs air BE; dispatched right before vtable[0x50] on first actionable frame)
+		const int afterGroundBeMode = getConfiguredAfterGroundBeMode();
+		const int afterAirBeMode = getConfiguredAfterAirBeMode();
+		if (afterGroundBeMode == AFTER_BE_NONE && afterAirBeMode == AFTER_BE_NONE) {
+			resetPostBeReversalState();
+		} else {
+			const bool inGroundBe = isGroundBorderEscapeAction(postAction);
+			const bool inAirBe = isAirBorderEscapeAction(postAction);
+			const bool inBorderEscape = inGroundBe || inAirBe;
+			if (!inBorderEscape)
+				g_postBeFiredForCurrentBe = false;
+			if (inBorderEscape && !g_postBeArmed && !g_postBeFiredForCurrentBe) {
+				const int modeForThisBe = inAirBe ? afterAirBeMode : afterGroundBeMode;
+				if (modeForThisBe != AFTER_BE_NONE) {
+					g_postBeArmed = true;
+					g_postBeCounting = false;
+					g_postBeIsAir = inAirBe;
+				}
+			}
+			if (g_postBeArmed) {
+				const int activeBeMode = g_postBeIsAir ? afterAirBeMode : afterGroundBeMode;
+				if (activeBeMode == AFTER_BE_NONE) {
+					resetPostBeReversalState();
+				} else {
+					const auto *beFrameData = This->objectBase.frameData;
+					const DWORD beFrameFlags = beFrameData
+						? *reinterpret_cast<const DWORD *>(reinterpret_cast<const char *>(beFrameData) + 0x4C)
+						: 0u;
+					const bool isAirMove =
+						(activeBeMode >= AFTER_BE_FLY_1 && activeBeMode <= AFTER_BE_BACK_AIRDASH);
+					const bool isGuardOrMacro =
+						(activeBeMode == AFTER_BE_GUARD || activeBeMode == AFTER_BE_MACRO || activeBeMode == AFTER_BE_RANDOM_MACRO);
+					const bool airHeightOk =
+						!isAirMove || !(This->objectBase.speed.y > 0.0f && This->objectBase.position.y <= 100.0f);
+
+					bool beActionable = false;
+					if (inBorderEscape) {
+						if (This->objectBase.actionBlockId >= 1) {
+							if (isAirMove)
+								beActionable = ((beFrameFlags & (0x20u | 0x200000u)) != 0) && airHeightOk;
+							else if (activeBeMode == AFTER_BE_GUARD)
+								beActionable = ((beFrameFlags & (0x10u | 0x20u)) != 0);
+							else
+								beActionable = ((beFrameFlags & 0x20u) != 0);
+						}
+					} else if (isAirRecoverable) {
+						beActionable = airHeightOk;
+					} else if (isGuardOrMacro && isGroundedRecoverable) {
+						beActionable = true;
+					}
+
+					if (beActionable) {
+						if (canActThisFrame) {
+							if (!g_postBeCounting) {
+								g_postBeCounting = true;
+								g_postBeDelayRemaining = getConfiguredAfterGuardDelay();
+							}
+							if (g_postBeDelayRemaining > 0) {
+								--g_postBeDelayRemaining;
+								suppressDummyAutoAction = true;
+							} else {
+								g_postBeArmed = false;
+								g_postBeCounting = false;
+								g_postBeDelayRemaining = 0;
+								g_postBeFiredForCurrentBe = inBorderEscape;
+								triggeredAfterBeMode = activeBeMode;
+							}
+						} else if (g_postBeCounting) {
+							suppressDummyAutoAction = true;
+						}
+					} else if (!inBorderEscape && !isAirRecoverable) {
+						resetPostBeReversalState();
+					}
+				}
+			}
+		}
+
+		if (triggeredReversalMode != AFTER_GUARD_NONE || triggeredAirGuardMode != 0 || triggeredAfterBeMode != AFTER_BE_NONE) {
+			const bool isRandomMacroTrigger =
+				(triggeredReversalMode == AFTER_GUARD_RANDOM_MACRO || triggeredAirGuardMode == 8 || triggeredAfterBeMode == AFTER_BE_RANDOM_MACRO);
+			const bool isNormalMacroTrigger =
+				(triggeredReversalMode == AFTER_GUARD_MACRO || triggeredAirGuardMode == 7 || triggeredAfterBeMode == AFTER_BE_MACRO);
+			if (isNormalMacroTrigger || isRandomMacroTrigger) {
+				const bool started = isRandomMacroTrigger ? startRandomMacroPlayback(*This) : startMacroPlayback(*This);
+				if (started) {
 					stepMacroPlayback(*This);
 					refillInfiniteSpirit(*This);
 					applyCharacterSkillSettings(*This, 1);
@@ -5666,8 +6403,8 @@ void __fastcall HookedCharPostUpdate(SokuLib::CharacterManager *This)
 				triggerTalismanReversal(*This);
 				refillInfiniteSpirit(*This);
 				applyCharacterSkillSettings(*This, 1);
-			} else if (triggeredReversalMode == AFTER_GUARD_GUARD_3S || triggeredReversalMode == AFTER_GUARD_GUARD_5S) {
-				g_timedGuardFrames = (triggeredReversalMode == AFTER_GUARD_GUARD_3S) ? 180 : 300;
+			} else if (triggeredReversalMode == AFTER_GUARD_GUARD || triggeredAfterBeMode == AFTER_BE_GUARD) {
+				g_timedGuardFrames = getConfiguredGuardTimeFrames();
 				clearDummyNeutralKeyMap(*This);
 				if (getConfiguredGuardBackWalkMode() == 1 &&
 					This->objectBase.position.y <= 0.0f &&
@@ -5684,8 +6421,10 @@ void __fastcall HookedCharPostUpdate(SokuLib::CharacterManager *This)
 				std::vector<unsigned short> prefixMasks;
 				if (triggeredReversalMode != 0)
 					buildAfterGuardInput(*This, triggeredReversalMode, injected, prefixMasks);
-				else
+				else if (triggeredAirGuardMode != 0)
 					buildAfterAirGuardInput(*This, triggeredAirGuardMode, injected, prefixMasks);
+				else
+					buildAfterBeInput(*This, triggeredAfterBeMode, injected, prefixMasks);
 				for (unsigned short m : prefixMasks)
 					pushInputHistoryMask(*This, m);
 
@@ -6074,7 +6813,8 @@ void *installInlineDetour(DWORD targetAddr, void *detourFn, size_t copyLen)
 int runCheckGuardWithDirection(
 	SokuLib::CharacterManager *This,
 	int attackFlags,
-	int (SokuLib::CharacterManager::*origFn)(int))
+	int (SokuLib::CharacterManager::*origFn)(int),
+	bool isPrimaryGuardCheck)
 {
 	const bool activePractice = isActivePracticeBattle();
 	const bool isDummyP2 =
@@ -6090,7 +6830,7 @@ int runCheckGuardWithDirection(
 	const bool effectiveGuardEnabled =
 		isDummyP2 && (timedGuardActive || SokuLib::practiceSettings->guard != SokuLib::GUARD_OFF);
 	const bool overrideGuardDir =
-		effectiveGuardEnabled && (randomGuardDir || defaultCrouchGuard);
+		isPrimaryGuardCheck && effectiveGuardEnabled && (randomGuardDir || defaultCrouchGuard);
 
 	const auto preGuardAction = This->objectBase.action;
 	const bool wasInGuard =
@@ -6130,8 +6870,11 @@ int runCheckGuardWithDirection(
 
 	if (activePractice) {
 		refillInfiniteSpirit(*This);
+		// Only count guarded hits on the primary checkGuard call (0x0047C5A9).
+		// The secondary calls inside 0x0047BF90 (0x0047C0C7 / 0x0047C167) re-query checkGuard for
+		// air-guard spirit damage when spiritDamage != 0 and would double-count hit 2+ of a blockstring.
 		// ret == 1 (stand right-block), 2 (stand wrong-block), 3 (crouch right-block), 4 (crouch wrong-block), 5 (air guard)
-		if (isDummyP2 && ret >= 1 && ret <= 5) {
+		if (isPrimaryGuardCheck && isDummyP2 && ret >= 1 && ret <= 5) {
 			if (!wasInGuard) {
 				resetGuardReversalState();
 				g_continuousGuardCount = 1;
@@ -6152,8 +6895,10 @@ int runCheckGuardWithDirection(
 				g_guardReversalFired = false;
 				g_guardReversalDelayRemaining = getConfiguredGuardReversalDelay();
 				*reinterpret_cast<unsigned char *>(reinterpret_cast<char *>(This) + 0x83C) = 0;
-				const bool macroGuardSelected =
-					(ret == 5) ? (getConfiguredAirGuardReversalMode() == 3) : (guardRevMode == GUARD_REV_MACRO);
+				const int airRevMode = getConfiguredAirGuardReversalMode();
+				const bool macroGuardSelected = (ret == 5)
+					? (airRevMode == 3 || airRevMode == 4)
+					: (guardRevMode == GUARD_REV_MACRO || guardRevMode == GUARD_REV_RANDOM_MACRO);
 				if (g_macroPlaying && macroGuardSelected)
 					stopMacroPlayback();
 			}
@@ -6164,17 +6909,17 @@ int runCheckGuardWithDirection(
 
 int __fastcall CheckGuard_Proj1(SokuLib::CharacterManager *This, int, int attackFlags)
 {
-	return runCheckGuardWithDirection(This, attackFlags, ogCheckGuardProj1);
+	return runCheckGuardWithDirection(This, attackFlags, ogCheckGuardProj1, false);
 }
 
 int __fastcall CheckGuard_Proj2(SokuLib::CharacterManager *This, int, int attackFlags)
 {
-	return runCheckGuardWithDirection(This, attackFlags, ogCheckGuardProj2);
+	return runCheckGuardWithDirection(This, attackFlags, ogCheckGuardProj2, false);
 }
 
 int __fastcall CheckGuard_Melee(SokuLib::CharacterManager *This, int, int attackFlags)
 {
-	return runCheckGuardWithDirection(This, attackFlags, ogCheckGuardMelee);
+	return runCheckGuardWithDirection(This, attackFlags, ogCheckGuardMelee, true);
 }
 
 void createDefaultIniFileIfMissing()
@@ -6190,15 +6935,6 @@ void createDefaultIniFileIfMissing()
 		"; Examples: HGPMinchoE, HGPMinchoB, MS PMincho, Yu Mincho Demibold\r\n"
 		"FontName=HGPMinchoE\r\n"
 		"FontSize=15\r\n"
-		"ShowHitboxes=0\r\n"
-		"ShowFrameAdvantage=0\r\n"
-		"FrameAdvShowHit=1\r\n"
-		"FrameAdvShowGuard=1\r\n"
-		"FrameAdvShowWakeup=1\r\n"
-		"FrameAdvShowWakeupStart=1\r\n"
-		"FrameAdvCountMovement=1\r\n"
-		"FrameAdvUntilSpellGuard=0\r\n"
-		"ShowKeyLog=0\r\n"
 		"\r\n"
 		"[Control]\r\n"
 		"; 0: Switch pages with Left/Right on rows without options (Resume / Char Select / Title)\r\n"
@@ -6227,9 +6963,7 @@ void createDefaultIniFileIfMissing()
 		"MacroPlayCode=0\r\n"
 		"SaveSceneDevice=0\r\n"
 		"SaveScenePad=0\r\n"
-		"SaveSceneCode=0\r\n"
-		"InitPos1P=480\r\n"
-		"InitPos2P=800\r\n";
+		"SaveSceneCode=0\r\n";
 
 	HANDLE hFile = ::CreateFileA(
 		g_iniPath,
@@ -6284,32 +7018,6 @@ void loadSettings(HMODULE hMyModule)
 			g_configBinds[slot] = KeyBind{};
 		}
 	}
-
-	auto loadInitPosSlot = [&](int slot, const char *key) {
-		char buf[32] = {};
-		GetPrivateProfileStringA("Control", key, "", buf, static_cast<DWORD>(sizeof(buf)), g_iniPath);
-		int parsed = 0;
-		if (tryParseValidInitPos(buf, parsed))
-			g_initPosValues[slot] = parsed;
-		else
-			g_initPosValues[slot] = kDefaultInitPos[slot];
-	};
-	loadInitPosSlot(0, "InitPos1P");
-	loadInitPosSlot(1, "InitPos2P");
-	g_configPageState.values[kConfigShowHitboxesIdx] = (GetPrivateProfileIntA("Display", "ShowHitboxes", 0, g_iniPath) != 0) ? 1 : 0;
-	{
-		int showAdv = static_cast<int>(GetPrivateProfileIntA("Display", "ShowFrameAdvantage", 0, g_iniPath));
-		if (showAdv < 0 || showAdv > 2)
-			showAdv = 0;
-		g_configPageState.values[kConfigShowFrameAdvIdx] = showAdv;
-	}
-	g_configPageState.checked[kConfigFrameAdvHitIdx] = (GetPrivateProfileIntA("Display", "FrameAdvShowHit", 1, g_iniPath) != 0);
-	g_configPageState.checked[kConfigFrameAdvGuardIdx] = (GetPrivateProfileIntA("Display", "FrameAdvShowGuard", 1, g_iniPath) != 0);
-	g_configPageState.checked[kConfigFrameAdvWakeupIdx] = (GetPrivateProfileIntA("Display", "FrameAdvShowWakeup", 1, g_iniPath) != 0);
-	g_configPageState.checked[kConfigFrameAdvWakeupStartIdx] = (GetPrivateProfileIntA("Display", "FrameAdvShowWakeupStart", 1, g_iniPath) != 0);
-	g_configPageState.values[kConfigCountMoveInFrameAdvIdx] = (GetPrivateProfileIntA("Display", "FrameAdvCountMovement", 1, g_iniPath) != 0) ? 1 : 0;
-	g_configPageState.values[kConfigSpellFrameAdvIdx] = (GetPrivateProfileIntA("Display", "FrameAdvUntilSpellGuard", 0, g_iniPath) != 0) ? 1 : 0;
-	g_configPageState.values[kConfigShowKeyLogIdx] = (GetPrivateProfileIntA("Display", "ShowKeyLog", 0, g_iniPath) != 0) ? 1 : 0;
 }
 
 std::wstring sjisToWide(const char *sjis)
@@ -6322,6 +7030,108 @@ std::wstring sjisToWide(const char *sjis)
 	std::wstring out(static_cast<size_t>(len - 1), L'\0');
 	::MultiByteToWideChar(932, 0, sjis, -1, &out[0], len);
 	return out;
+}
+
+std::string wideToSjis(const std::wstring &wide)
+{
+	if (wide.empty())
+		return {};
+	const int len = ::WideCharToMultiByte(932, 0, wide.c_str(), -1, nullptr, 0, nullptr, nullptr);
+	if (len <= 1)
+		return {};
+	std::string out(static_cast<size_t>(len - 1), '\0');
+	::WideCharToMultiByte(932, 0, wide.c_str(), -1, &out[0], len, nullptr, nullptr);
+	return out;
+}
+
+void refreshRandomMacroFolderList()
+{
+	std::vector<RandomMacroFolderEntry> entries;
+	entries.push_back({L"", kMacroFolder2PCharShiftJIS});
+
+	if (!g_moduleDirW.empty()) {
+		const std::wstring sharedNameW = L"\u5168\u30AD\u30E3\u30E9\u7528\u30DE\u30AF\u30ED";
+		std::vector<std::wstring> charNamesW;
+		charNamesW.reserve(20);
+		for (size_t i = 0; i < 20 && i < kCharacterNamesShiftJIS.size(); ++i)
+			charNamesW.push_back(sjisToWide(kCharacterNamesShiftJIS[i]));
+
+		std::wstring pattern = g_moduleDirW;
+		if (pattern.back() != L'\\' && pattern.back() != L'/')
+			pattern.push_back(L'\\');
+		pattern += L"*";
+
+		bool hasSharedDir = false;
+		std::vector<std::wstring> customDirs;
+		std::array<bool, 20> hasCharDir{};
+
+		WIN32_FIND_DATAW fd{};
+		HANDLE hFind = ::FindFirstFileW(pattern.c_str(), &fd);
+		if (hFind != INVALID_HANDLE_VALUE) {
+			do {
+				if ((fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == 0)
+					continue;
+				const std::wstring name(fd.cFileName);
+				if (name == L"." || name == L"..")
+					continue;
+				if (_wcsicmp(name.c_str(), sharedNameW.c_str()) == 0) {
+					hasSharedDir = true;
+					continue;
+				}
+				bool matchedChar = false;
+				for (size_t i = 0; i < charNamesW.size(); ++i) {
+					if (!charNamesW[i].empty() && _wcsicmp(name.c_str(), charNamesW[i].c_str()) == 0) {
+						hasCharDir[i] = true;
+						matchedChar = true;
+						break;
+					}
+				}
+				if (!matchedChar)
+					customDirs.push_back(name);
+			} while (::FindNextFileW(hFind, &fd) != FALSE);
+			::FindClose(hFind);
+		}
+
+		if (hasSharedDir)
+			entries.push_back({sharedNameW, wideToSjis(sharedNameW)});
+
+		std::sort(customDirs.begin(), customDirs.end());
+		for (const auto &d : customDirs) {
+			std::string sjis = wideToSjis(d);
+			if (!sjis.empty())
+				entries.push_back({d, std::move(sjis)});
+		}
+
+		for (size_t i = 0; i < charNamesW.size(); ++i) {
+			if (hasCharDir[i])
+				entries.push_back({charNamesW[i], kCharacterNamesShiftJIS[i]});
+		}
+	}
+
+	g_randomMacroFolders = std::move(entries);
+	g_randomMacroFolderIdx = 0;
+	if (!g_selectedRandomMacroFolderW.empty()) {
+		bool found = false;
+		for (size_t i = 1; i < g_randomMacroFolders.size(); ++i) {
+			if (_wcsicmp(g_randomMacroFolders[i].folderNameW.c_str(), g_selectedRandomMacroFolderW.c_str()) == 0) {
+				g_randomMacroFolderIdx = static_cast<int>(i);
+				g_selectedRandomMacroFolderW = g_randomMacroFolders[i].folderNameW;
+				found = true;
+				break;
+			}
+		}
+		if (!found)
+			g_selectedRandomMacroFolderW.clear();
+	}
+}
+
+std::string getSelectedRandomMacroFolderSjis()
+{
+	if (g_randomMacroFolders.empty())
+		refreshRandomMacroFolderList();
+	if (g_randomMacroFolderIdx >= 0 && static_cast<size_t>(g_randomMacroFolderIdx) < g_randomMacroFolders.size())
+		return g_randomMacroFolders[static_cast<size_t>(g_randomMacroFolderIdx)].labelSjis;
+	return kMacroFolder2PCharShiftJIS;
 }
 
 void ensureCharacterMacroFolders(HMODULE hMyModule)
@@ -6347,6 +7157,17 @@ void ensureCharacterMacroFolders(HMODULE hMyModule)
 			::CreateDirectoryW(dirPath.c_str(), nullptr);
 		}
 	}
+
+	// Shared macro folder for all characters ("全キャラ用マクロ")
+	std::wstring sharedDir = g_moduleDirW;
+	if (!sharedDir.empty() && sharedDir.back() != L'\\' && sharedDir.back() != L'/')
+		sharedDir.push_back(L'\\');
+	sharedDir += L"\u5168\u30AD\u30E3\u30E9\u7528\u30DE\u30AF\u30ED";
+	if (::GetFileAttributesW(sharedDir.c_str()) == INVALID_FILE_ATTRIBUTES) {
+		::CreateDirectoryW(sharedDir.c_str(), nullptr);
+	}
+
+	refreshRandomMacroFolderList();
 }
 
 } // namespace
