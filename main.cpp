@@ -152,6 +152,7 @@ constexpr const char kControl2PBindShiftJIS[] = "\x32\x50\x91\x80\x8D\xEC\x90\xD
 constexpr const char kResetPosBindShiftJIS[]  = "\x8F\x89\x8A\xFA\x88\xCA\x92\x75\x83\x8A\x83\x5A\x83\x62\x83\x67";
 constexpr const char kMacroPlay1PBindShiftJIS[] = "\x31\x50\x83\x7D\x83\x4E\x83\x8D\x8E\xC0\x8D\x73";
 constexpr const char kMacroPlay2PBindShiftJIS[] = "\x32\x50\x83\x7D\x83\x4E\x83\x8D\x8E\xC0\x8D\x73";
+constexpr const char kMacroReleaseBindShiftJIS[] = "\x93\xFC\x97\xCD\x89\xF0\x8F\x9C";
 constexpr const char kSaveSceneBindShiftJIS[] = "\x83\x56\x81\x5B\x83\x93\x95\xDB\x91\xB6";
 constexpr const char kAutoRecoverHpShiftJIS[] = "\x48\x50\x82\xCC\x8E\xA9\x93\xAE\x89\xF1\x95\x9C";
 constexpr const char kHp1PShiftJIS[]          = "1PHP";
@@ -175,6 +176,13 @@ constexpr const char kHud2PActiveShiftJIS[]   = "\x32\x50\x91\x80\x8D\xEC\x92\x8
 constexpr const char kHud2PRecordShiftJIS[]   = "\x32\x50\x98\x5E\x89\xE6\x92\x86";
 constexpr const char kKeyBindHintShiftJIS[]   = "\x5A\x2F\x31\x3A\x93\x6F\x98\x5E\x20\x20\x42\x53\x3A\x89\xF0\x8F\x9C\x20\x20\x45\x73\x63\x3A\x8E\xE6\x8F\xC1";
 constexpr const char kNumInputHintShiftJIS[]  = "\x5A\x2F\x31\x3A\x93\xFC\x97\xCD\x20\x20\x42\x53\x2F\x44\x65\x6C\x3A\x8F\x89\x8A\xFA\x92\x6C\x20\x20\x45\x6E\x74\x65\x72\x3A\x8C\x88\x92\xE8\x20\x20\x45\x73\x63\x3A\x8E\xE6\x8F\xC1";
+constexpr const char kConfirmBtnShiftJIS[] = "\x8C\x88\x92\xE8";
+constexpr const char kTrimBtnShiftJIS[] = "\x8D\xED\x8F\x9C";
+constexpr const char kFilenamePlaceholderShiftJIS[] = "\x83\x74\x83\x40\x83\x43\x83\x8B\x96\xBC\x93\xFC\x97\xCD";
+constexpr const char kMacroEditorHintShiftJIS[] = "\x5A\x2F\x31\x3A\x93\xFC\x97\xCD\x2F\x8C\x88\x92\xE8\x20\x20\x89\xF0\x8F\x9C\x3A\x93\xFC\x97\xCD\x89\xF0\x8F\x9C\x20\x20\x42\x53\x2F\x44\x65\x6C\x3A\x8F\xC1\x8B\x8E\x20\x20\x35\x2F\x36\x3A\x83\x79\x81\x5B\x83\x57\x20\x20\x58\x2F\x45\x53\x43\x3A\x96\xDF\x82\xE9";
+constexpr const char kMacroEditorTypingHintShiftJIS[] = "\x83\x4C\x81\x5B\x83\x7B\x81\x5B\x83\x68\x93\xFC\x97\xCD\x20\x20\x45\x6E\x74\x65\x72\x3A\x8A\x6D\x92\xE8\x20\x20\x42\x53\x3A\x8D\xED\x8F\x9C\x20\x20\x45\x73\x63\x3A\x8E\xE6\x8F\xC1";
+constexpr const char kMacroEditorCellPressHintShiftJIS[] = "\x93\xFC\x97\xCD\x8E\xF3\x95\x74\x92\x86\x3A\x20\x8F\x5C\x8E\x9A\x83\x4C\x81\x5B\x2F\x41\x42\x43\x44\x53\x50\x82\xF0\x93\xFC\x97\xCD\x28\x93\xAF\x8E\x9E\x89\x9F\x82\xB5\x89\xC2\x29\x20\x20\x45\x73\x63\x3A\x8E\xE6\x8F\xC1";
+constexpr const char kMacroEditorCellReleaseHintShiftJIS[] = "\x93\xFC\x97\xCD\x89\xF0\x8F\x9C\x8E\xF3\x95\x74\x92\x86\x3A\x20\x8F\x5C\x8E\x9A\x83\x4C\x81\x5B\x2F\x41\x42\x43\x44\x53\x50\x82\xF0\x93\xFC\x97\xCD\x28\x93\xAF\x8E\x9E\x89\x9F\x82\xB5\x89\xC2\x29\x20\x20\x45\x73\x63\x3A\x8E\xE6\x8F\xC1";
 // Playable character names (indexed by SokuLib::Character 0..21)
 constexpr std::array<const char *, 22> kCharacterNamesShiftJIS = {{
 	"\x94\x8E\x97\xED\x97\xEC\x96\xB2",                                                                     // 0: Reimu
@@ -520,7 +528,12 @@ constexpr const char *kAfterGuardSlotOptionsShiftJIS[] = {
 };
 
 constexpr float kScreenWidth = 640.0f;
+constexpr float kScreenHeight = 480.0f;
 constexpr int kSlideDurationFrames = 14;
+constexpr int kMacroEditorCols = 20;
+constexpr int kMacroEditorRows = 15;
+constexpr int kMacroEditorPageCount = 6;
+constexpr size_t kMacroNewNameMaxLen = 24;
 constexpr int kTestPageCount = 8;
 constexpr int kPageCount = 1 + kTestPageCount; // 0: Practice, 1: Guard/Wakeup, 2: 1P Char, 3: 2P Char, 4: BE/SysCard, 5: Reversal, 6: Macro, 7: Settings, 8: Key Config
 constexpr int kTestPageIdxBeSysCard  = 3;
@@ -779,7 +792,7 @@ constexpr MenuPageSpec kSettingsPageSpec = {
 };
 
 constexpr MenuPageSpec kKeyConfigPageSpec = {
-	10,
+	11,
 	{{
 		makeKeyBindItem(kPageLeftBindShiftJIS),
 		makeKeyBindItem(kPageRightBindShiftJIS),
@@ -790,6 +803,7 @@ constexpr MenuPageSpec kKeyConfigPageSpec = {
 		makeKeyBindItem(kResetPosBindShiftJIS),
 		makeKeyBindItem(kMacroPlay1PBindShiftJIS),
 		makeKeyBindItem(kMacroPlay2PBindShiftJIS),
+		makeKeyBindItem(kMacroReleaseBindShiftJIS),
 		makeKeyBindItem(kSaveSceneBindShiftJIS),
 	}}
 };
@@ -944,8 +958,9 @@ enum ConfigBindSlot : int {
 	kBindSlotResetPos = 6,
 	kBindSlotMacroPlay1P = 7,
 	kBindSlotMacroPlay2P = 8,
-	kBindSlotSaveScene = 9,
-	kConfigBindCount = 10,
+	kBindSlotMacroRelease = 9,
+	kBindSlotSaveScene = 10,
+	kConfigBindCount = 11,
 };
 constexpr int kGuardAutoRecoverHpIdx = 3;
 constexpr int kSettingsShowHitboxesIdx = 2;
@@ -974,9 +989,10 @@ constexpr std::array<ConfigBindIniSpec, kConfigBindCount> kConfigBindIniTable = 
 	{"Record1PDevice",    "Record1PPad",    "Record1PCode",    {}},
 	{"Control2PDevice",   "Control2PPad",   "Control2PCode",   {}},
 	{"ResetPosDevice",    "ResetPosPad",    "ResetPosCode",    {}},
-	{"MacroPlay1PDevice", "MacroPlay1PPad", "MacroPlay1PCode", {}},
-	{"MacroPlayDevice",   "MacroPlayPad",   "MacroPlayCode",   {}},
-	{"SaveSceneDevice",   "SaveScenePad",   "SaveSceneCode",   {}},
+	{"MacroPlay1PDevice",  "MacroPlay1PPad",  "MacroPlay1PCode",  {}},
+	{"MacroPlayDevice",    "MacroPlayPad",    "MacroPlayCode",    {}},
+	{"MacroReleaseDevice", "MacroReleasePad", "MacroReleaseCode", {BindDevice::GameButton, 0, 3}},
+	{"SaveSceneDevice",    "SaveScenePad",    "SaveSceneCode",    {}},
 }};
 
 std::array<KeyBind, kConfigBindCount> g_configBinds = {{
@@ -989,6 +1005,7 @@ std::array<KeyBind, kConfigBindCount> g_configBinds = {{
 	{},
 	{},
 	{},
+	{BindDevice::GameButton, 0, 3},
 	{},
 }};
 int g_bindingCaptureSlot = -1; // -1 = inactive, 0..kConfigBindCount-1 = capturing that slot
@@ -1121,13 +1138,76 @@ std::unordered_map<std::string, CachedTextSprite> g_valueCache;
 SokuLib::DrawUtils::Sprite g_hintSprite;
 SokuLib::DrawUtils::Sprite g_keyBindHintSprite;
 SokuLib::DrawUtils::Sprite g_numInputHintSprite;
+SokuLib::DrawUtils::Sprite g_macroEditorHintSprite;
+SokuLib::DrawUtils::Sprite g_macroEditorTypingHintSprite;
+SokuLib::DrawUtils::Sprite g_macroEditorCellPressHintSprite;
+SokuLib::DrawUtils::Sprite g_macroEditorCellReleaseHintSprite;
 SokuLib::DrawUtils::Sprite g_leftArrowSprite;
 SokuLib::DrawUtils::Sprite g_rightArrowSprite;
+std::array<CachedTextSprite, kMacroEditorPageCount> g_macroEditorPageTitleSprites;
+std::array<std::string, kMacroEditorPageCount> g_macroEditorPageTitleCached;
+CachedTextSprite g_macroEditorConfirmBtnSprite;
+CachedTextSprite g_macroEditorTrimBtnSprite;
+CachedTextSprite g_macroEditorPlaceholderSprite;
+CachedTextSprite g_macroEditorNameSprite;
+std::string g_macroEditorNameCached;
+CachedTextSprite g_macroEditorPlusSprite;
 
 int g_hintBaseX = kPanelX + 40;
 int g_keyBindHintBaseX = kPanelX + 40;
 int g_numInputHintBaseX = kPanelX + 40;
+int g_macroEditorHintBaseX = 120;
+int g_macroEditorTypingHintBaseX = 140;
+int g_macroEditorCellPressHintBaseX = 100;
+int g_macroEditorCellReleaseHintBaseX = 100;
 bool g_assetsLoaded = false;
+
+// Macro editor subpage state (vertical downward slide from Macro page, 6 horizontal pages)
+enum class MacroCellCaptureMode : int {
+	None = 0,
+	Press = 1,
+	Release = 2,
+};
+struct MacroEditorEvent {
+	bool pressed = true; // true = '+' (press), false = '-' (release)
+	int dir = 0;         // 1..9 if direction event, 0 if button event
+	int btn = -1;        // 0..5 (A,B,C,D,S,P) if button event, -1 if direction event
+};
+struct MacroEditorCell {
+	std::vector<MacroEditorEvent> events; // empty = wait / no input event on this frame
+	bool empty() const { return events.empty(); }
+};
+std::vector<MacroEditorCell> g_macroEditorCells;
+MacroCellCaptureMode g_macroEditorCellCaptureMode = MacroCellCaptureMode::None;
+unsigned char g_macroCellLockedBtns = 0;
+bool g_macroCellLockedDir = false;
+unsigned char g_macroCellCapturedBtns = 0;
+int g_macroCellCapturedH = 0;
+int g_macroCellCapturedV = 0;
+bool g_macroCellHasAnyCaptured = false;
+bool g_inMacroEditor = false;
+bool g_macroEditorAnimating = false;
+bool g_macroEditorTargetOpen = false;
+int g_macroEditorSlideFrame = 0;
+int g_macroEditorPage = 0;
+int g_macroEditorTargetPage = 0;
+bool g_macroEditorHAnimating = false;
+int g_macroEditorHSlideDir = 1;
+int g_macroEditorHSlideFrame = 0;
+int g_macroEditorPlayerIdx = 0;
+std::wstring g_macroEditorDirW;
+std::wstring g_macroEditorFilePathW;
+std::string g_macroEditorTitleSjis;
+int g_macroEditorCol = 0;
+int g_macroEditorRow = 0;       // -1 = Title, 0..14 = Grid, 15 = Bottom bar
+int g_macroEditorBottomCol = 1; // 0 = Trim button, 1 = Filename input box, 2 = Confirm button
+bool g_macroEditorTypingName = false;
+std::string g_macroEditorNewNameBuf;
+std::string g_macroEditorNewNameBackup;
+int g_macroEditorCreateFlashFrames = 0;
+int g_macroEditorTrimFlashFrames = 0;
+SokuLib::KeymapManager g_macroProfileProbeKm{};
+bool g_macroProfileProbeInit = false;
 
 // Battle HUD indicator for active 2P control / recording, frame advantage & 1P key log display
 SokuLib::SWRFont g_hudFont;
@@ -1279,6 +1359,11 @@ void refreshMacroFolderListForSlot(int slot);
 std::string getSelectedMacroFolderSjis(int slot);
 void refreshActiveMacroFileListForPlayer(int playerIdx);
 std::string getSelectedActiveMacroFileSjis(int playerIdx);
+std::wstring resolveMacroDirW(int playerIdx);
+std::wstring sjisToWide(const char *sjis);
+bool hasMcrExtension(const std::wstring &name);
+bool loadMacroFileByPath(const std::wstring &filePath, std::string &outContent);
+void drawKeyLogButtonCircle(float cx, float cy, float radius, D3DCOLOR fillCol, D3DCOLOR borderCol);
 char g_configuredFontName[0x100] = "";
 int g_menuFontSize = 15;
 bool g_switchOnAnyRow = false;
@@ -2139,6 +2224,50 @@ void loadAssets()
 		g_numInputHintBaseX = kPanelX + (static_cast<int>(kPanelW) - measuredW) / 2;
 	}
 
+	SokuLib::Vector2<int> macroEditorHintReal{0, 0};
+	if (createTextSprite(g_macroEditorHintSprite, kMacroEditorHintShiftJIS, g_hintFont, 560, kHintTexH, &macroEditorHintReal)) {
+		const int measuredW = (macroEditorHintReal.x > 0 && macroEditorHintReal.x < 560) ? macroEditorHintReal.x : 380;
+		g_macroEditorHintBaseX = (static_cast<int>(kScreenWidth) - measuredW) / 2;
+	}
+
+	SokuLib::Vector2<int> macroEditorTypingHintReal{0, 0};
+	if (createTextSprite(g_macroEditorTypingHintSprite, kMacroEditorTypingHintShiftJIS, g_hintFont, 560, kHintTexH, &macroEditorTypingHintReal)) {
+		const int measuredW = (macroEditorTypingHintReal.x > 0 && macroEditorTypingHintReal.x < 560) ? macroEditorTypingHintReal.x : 300;
+		g_macroEditorTypingHintBaseX = (static_cast<int>(kScreenWidth) - measuredW) / 2;
+	}
+
+	SokuLib::Vector2<int> macroCellPressHintReal{0, 0};
+	if (createTextSprite(g_macroEditorCellPressHintSprite, kMacroEditorCellPressHintShiftJIS, g_hintFont, 560, kHintTexH, &macroCellPressHintReal)) {
+		const int measuredW = (macroCellPressHintReal.x > 0 && macroCellPressHintReal.x < 560) ? macroCellPressHintReal.x : 360;
+		g_macroEditorCellPressHintBaseX = (static_cast<int>(kScreenWidth) - measuredW) / 2;
+	}
+
+	SokuLib::Vector2<int> macroCellReleaseHintReal{0, 0};
+	if (createTextSprite(g_macroEditorCellReleaseHintSprite, kMacroEditorCellReleaseHintShiftJIS, g_hintFont, 560, kHintTexH, &macroCellReleaseHintReal)) {
+		const int measuredW = (macroCellReleaseHintReal.x > 0 && macroCellReleaseHintReal.x < 560) ? macroCellReleaseHintReal.x : 380;
+		g_macroEditorCellReleaseHintBaseX = (static_cast<int>(kScreenWidth) - measuredW) / 2;
+	}
+
+	SokuLib::Vector2<int> confirmBtnReal{0, 0};
+	if (createTextSprite(g_macroEditorConfirmBtnSprite.sprite, kConfirmBtnShiftJIS, g_compactMenuFont, 64, 24, &confirmBtnReal)) {
+		g_macroEditorConfirmBtnSprite.width = (confirmBtnReal.x > 0 && confirmBtnReal.x < 64) ? confirmBtnReal.x : 26;
+	}
+
+	SokuLib::Vector2<int> trimBtnReal{0, 0};
+	if (createTextSprite(g_macroEditorTrimBtnSprite.sprite, kTrimBtnShiftJIS, g_compactMenuFont, 64, 24, &trimBtnReal)) {
+		g_macroEditorTrimBtnSprite.width = (trimBtnReal.x > 0 && trimBtnReal.x < 64) ? trimBtnReal.x : 26;
+	}
+
+	SokuLib::Vector2<int> plusReal{0, 0};
+	if (createTextSprite(g_macroEditorPlusSprite.sprite, "+", g_compactMenuFont, 24, 24, &plusReal)) {
+		g_macroEditorPlusSprite.width = (plusReal.x > 0 && plusReal.x < 24) ? plusReal.x : 8;
+	}
+
+	SokuLib::Vector2<int> placeholderReal{0, 0};
+	if (createTextSprite(g_macroEditorPlaceholderSprite.sprite, kFilenamePlaceholderShiftJIS, g_compactMenuFont, 176, 24, &placeholderReal)) {
+		g_macroEditorPlaceholderSprite.width = (placeholderReal.x > 0 && placeholderReal.x < 176) ? placeholderReal.x : 96;
+	}
+
 	for (int p = 0; p < kTestPageCount; ++p) {
 		const auto &specPage = getTestPageSpec(p);
 		for (int i = 0; i < specPage.itemCount; ++i) {
@@ -2182,6 +2311,26 @@ void unloadAssets()
 	g_hintSprite.texture.destroy();
 	g_keyBindHintSprite.texture.destroy();
 	g_numInputHintSprite.texture.destroy();
+	g_macroEditorHintSprite.texture.destroy();
+	g_macroEditorTypingHintSprite.texture.destroy();
+	g_macroEditorCellPressHintSprite.texture.destroy();
+	g_macroEditorCellReleaseHintSprite.texture.destroy();
+	for (int p = 0; p < kMacroEditorPageCount; ++p) {
+		g_macroEditorPageTitleSprites[p].sprite.texture.destroy();
+		g_macroEditorPageTitleSprites[p].width = 0;
+		g_macroEditorPageTitleCached[p].clear();
+	}
+	g_macroEditorConfirmBtnSprite.sprite.texture.destroy();
+	g_macroEditorConfirmBtnSprite.width = 0;
+	g_macroEditorTrimBtnSprite.sprite.texture.destroy();
+	g_macroEditorTrimBtnSprite.width = 0;
+	g_macroEditorPlusSprite.sprite.texture.destroy();
+	g_macroEditorPlusSprite.width = 0;
+	g_macroEditorPlaceholderSprite.sprite.texture.destroy();
+	g_macroEditorPlaceholderSprite.width = 0;
+	g_macroEditorNameSprite.sprite.texture.destroy();
+	g_macroEditorNameSprite.width = 0;
+	g_macroEditorNameCached.clear();
 	g_leftArrowSprite.texture.destroy();
 	g_rightArrowSprite.texture.destroy();
 
@@ -2268,8 +2417,605 @@ void resetTransientSlideState()
 	g_slideDir = 1;
 	g_slideFrame = 0;
 	g_isAnimating = false;
+	g_inMacroEditor = false;
+	g_macroEditorAnimating = false;
+	g_macroEditorTargetOpen = false;
+	g_macroEditorSlideFrame = 0;
+	g_macroEditorHAnimating = false;
+	g_macroEditorHSlideFrame = 0;
+	g_macroEditorPage = 0;
+	g_macroEditorTargetPage = 0;
+	g_macroEditorTypingName = false;
+	g_macroEditorCellCaptureMode = MacroCellCaptureMode::None;
+	g_macroCellHasAnyCaptured = false;
+	g_macroProfileProbeInit = false;
+	g_macroEditorCreateFlashFrames = 0;
+	g_macroEditorTrimFlashFrames = 0;
 	g_translatingPracticeMenu = false;
 	g_practiceOffsetX = 0.0f;
+}
+
+char dikToFilenameChar(int dik, bool shift)
+{
+	switch (dik) {
+	case 0x10: return shift ? 'Q' : 'q';
+	case 0x11: return shift ? 'W' : 'w';
+	case 0x12: return shift ? 'E' : 'e';
+	case 0x13: return shift ? 'R' : 'r';
+	case 0x14: return shift ? 'T' : 't';
+	case 0x15: return shift ? 'Y' : 'y';
+	case 0x16: return shift ? 'U' : 'u';
+	case 0x17: return shift ? 'I' : 'i';
+	case 0x18: return shift ? 'O' : 'o';
+	case 0x19: return shift ? 'P' : 'p';
+	case 0x1E: return shift ? 'A' : 'a';
+	case 0x1F: return shift ? 'S' : 's';
+	case 0x20: return shift ? 'D' : 'd';
+	case 0x21: return shift ? 'F' : 'f';
+	case 0x22: return shift ? 'G' : 'g';
+	case 0x23: return shift ? 'H' : 'h';
+	case 0x24: return shift ? 'J' : 'j';
+	case 0x25: return shift ? 'K' : 'k';
+	case 0x26: return shift ? 'L' : 'l';
+	case 0x2C: return shift ? 'Z' : 'z';
+	case 0x2D: return shift ? 'X' : 'x';
+	case 0x2E: return shift ? 'C' : 'c';
+	case 0x2F: return shift ? 'V' : 'v';
+	case 0x30: return shift ? 'B' : 'b';
+	case 0x31: return shift ? 'N' : 'n';
+	case 0x32: return shift ? 'M' : 'm';
+	case 0x02: return shift ? '\0' : '1';
+	case 0x03: return shift ? '\0' : '2';
+	case 0x04: return shift ? '\0' : '3';
+	case 0x05: return shift ? '\0' : '4';
+	case 0x06: return shift ? '\0' : '5';
+	case 0x07: return shift ? '\0' : '6';
+	case 0x08: return shift ? '\0' : '7';
+	case 0x09: return shift ? '\0' : '8';
+	case 0x0A: return shift ? '\0' : '9';
+	case 0x0B: return shift ? '\0' : '0';
+	case 0x4F: return '1';
+	case 0x50: return '2';
+	case 0x51: return '3';
+	case 0x4B: return '4';
+	case 0x4C: return '5';
+	case 0x4D: return '6';
+	case 0x47: return '7';
+	case 0x48: return '8';
+	case 0x49: return '9';
+	case 0x52: return '0';
+	case 0x0C: return shift ? '_' : '-';
+	case 0x4A: return '-';
+	case 0x73: return '_';
+	case 0x34: return shift ? '\0' : '.';
+	case 0x53: return '.';
+	case 0x39: return ' ';
+	default: return '\0';
+	}
+}
+
+void beginMacroNameCapture()
+{
+	g_macroEditorTypingName = true;
+	g_macroEditorNewNameBackup = g_macroEditorNewNameBuf;
+	for (int k = 0; k < 256; ++k)
+		g_capturePrevKeys[k] = isRawKeyDown(k);
+	SokuLib::playSEWaveBuffer(0x28);
+}
+
+void processMacroNameCapture()
+{
+	std::array<bool, 256> risingKeys{};
+	for (int k = 1; k < 256; ++k) {
+		const bool down = isRawKeyDown(k);
+		risingKeys[k] = down && !g_capturePrevKeys[k];
+		g_capturePrevKeys[k] = down;
+	}
+
+	if (risingKeys[0x01]) { // DIK_ESCAPE -> cancel & restore
+		g_macroEditorNewNameBuf = g_macroEditorNewNameBackup;
+		g_macroEditorTypingName = false;
+		SokuLib::playSEWaveBuffer(0x29);
+		return;
+	}
+
+	if (risingKeys[0x1C] || risingKeys[0x9C]) { // DIK_RETURN / DIK_NUMPADENTER -> finish typing
+		g_macroEditorTypingName = false;
+		SokuLib::playSEWaveBuffer(0x28);
+		return;
+	}
+
+	if (risingKeys[0x0E]) { // DIK_BACK -> backspace
+		if (!g_macroEditorNewNameBuf.empty()) {
+			g_macroEditorNewNameBuf.pop_back();
+			SokuLib::playSEWaveBuffer(0x27);
+		}
+		return;
+	}
+
+	if (risingKeys[0xD3]) { // DIK_DELETE -> clear
+		if (!g_macroEditorNewNameBuf.empty()) {
+			g_macroEditorNewNameBuf.clear();
+			SokuLib::playSEWaveBuffer(0x27);
+		}
+		return;
+	}
+
+	const bool shiftDown = isRawKeyDown(0x2A) || isRawKeyDown(0x36);
+	for (int k = 1; k < 256; ++k) {
+		if (!risingKeys[k])
+			continue;
+		const char ch = dikToFilenameChar(k, shiftDown);
+		if (ch == '\0')
+			continue;
+		if (g_macroEditorNewNameBuf.size() < kMacroNewNameMaxLen) {
+			g_macroEditorNewNameBuf.push_back(ch);
+			SokuLib::playSEWaveBuffer(0x27);
+		}
+	}
+}
+
+std::vector<MacroEditorCell> parseMacroTextForEditor(const std::string &raw)
+{
+	std::vector<MacroEditorCell> cells;
+	constexpr size_t kMaxEditorFrames = 36000;
+
+	size_t pos = 0;
+	if (raw.size() >= 3 &&
+		static_cast<unsigned char>(raw[0]) == 0xEF &&
+		static_cast<unsigned char>(raw[1]) == 0xBB &&
+		static_cast<unsigned char>(raw[2]) == 0xBF) {
+		pos = 3;
+	}
+
+	while (pos < raw.size() && cells.size() < kMaxEditorFrames) {
+		while (pos < raw.size() &&
+			(raw[pos] == ' ' || raw[pos] == '\t' || raw[pos] == '\r' || raw[pos] == '\n')) {
+			++pos;
+		}
+		if (pos >= raw.size())
+			break;
+
+		const size_t start = pos;
+		while (pos < raw.size() &&
+			raw[pos] != ' ' && raw[pos] != '\t' && raw[pos] != '\r' && raw[pos] != '\n') {
+			++pos;
+		}
+		const std::string tok = raw.substr(start, pos - start);
+		if (tok.empty())
+			continue;
+
+		// Wait frames: {N} -> N empty (no-input) cells
+		if (tok.size() >= 3 && tok.front() == '{' && tok.back() == '}') {
+			int count = 0;
+			bool valid = true;
+			for (size_t i = 1; i + 1 < tok.size(); ++i) {
+				if (tok[i] < '0' || tok[i] > '9') {
+					valid = false;
+					break;
+				}
+				if (count < static_cast<int>(kMaxEditorFrames))
+					count = count * 10 + (tok[i] - '0');
+			}
+			if (valid && count > 0) {
+				for (int n = 0; n < count && cells.size() < kMaxEditorFrames; ++n)
+					cells.emplace_back();
+			}
+			continue;
+		}
+
+		// Transition event token: sequence of +X / -X (e.g., +6+A, -4+1, -A)
+		MacroEditorCell cell;
+		for (size_t i = 0; i + 1 < tok.size(); ) {
+			const char op = tok[i];
+			if (op != '+' && op != '-') {
+				++i;
+				continue;
+			}
+			const bool pressed = (op == '+');
+			const char sym = tok[i + 1];
+			i += 2;
+			if (sym >= '1' && sym <= '9') {
+				cell.events.push_back({pressed, sym - '0', -1});
+			} else if (sym == 'A' || sym == 'a') {
+				cell.events.push_back({pressed, 0, 0});
+			} else if (sym == 'B' || sym == 'b') {
+				cell.events.push_back({pressed, 0, 1});
+			} else if (sym == 'C' || sym == 'c') {
+				cell.events.push_back({pressed, 0, 2});
+			} else if (sym == 'D' || sym == 'd') {
+				cell.events.push_back({pressed, 0, 3});
+			} else if (sym == 'S' || sym == 's') {
+				cell.events.push_back({pressed, 0, 4});
+			} else if (sym == 'P' || sym == 'p') {
+				cell.events.push_back({pressed, 0, 5});
+			}
+		}
+		if (!cell.empty() && cells.size() < kMaxEditorFrames) {
+			cells.push_back(std::move(cell));
+		}
+	}
+	return cells;
+}
+
+std::string serializeMacroEditorCells(const std::vector<MacroEditorCell> &cells)
+{
+	static constexpr const char kBtnChars[kKeyLogButtonCount] = {'A', 'B', 'C', 'D', 'S', 'P'};
+	std::vector<std::string> tokens;
+	int waitCount = 0;
+
+	for (const auto &cell : cells) {
+		if (cell.empty()) {
+			++waitCount;
+			continue;
+		}
+		if (waitCount > 0) {
+			tokens.push_back("{" + std::to_string(waitCount) + "}");
+			waitCount = 0;
+		}
+		std::string tok;
+		for (const auto &ev : cell.events) {
+			if (ev.dir >= 1 && ev.dir <= 9) {
+				tok.push_back(ev.pressed ? '+' : '-');
+				tok.push_back(static_cast<char>('0' + ev.dir));
+			} else if (ev.btn >= 0 && ev.btn < kKeyLogButtonCount) {
+				tok.push_back(ev.pressed ? '+' : '-');
+				tok.push_back(kBtnChars[ev.btn]);
+			}
+		}
+		if (!tok.empty())
+			tokens.push_back(std::move(tok));
+	}
+	if (waitCount > 0) {
+		tokens.push_back("{" + std::to_string(waitCount) + "}");
+	}
+
+	std::string out;
+	for (size_t i = 0; i < tokens.size(); ++i) {
+		if (i > 0)
+			out.push_back(' ');
+		out += tokens[i];
+	}
+	return out;
+}
+
+bool trimMacroEditorLeadingEmptyFrames()
+{
+	size_t firstInput = 0;
+	while (firstInput < g_macroEditorCells.size() && g_macroEditorCells[firstInput].empty())
+		++firstInput;
+	if (firstInput == 0) {
+		SokuLib::playSEWaveBuffer(0x29);
+		return false;
+	}
+	g_macroEditorCells.erase(
+		g_macroEditorCells.begin(),
+		g_macroEditorCells.begin() + static_cast<ptrdiff_t>(firstInput));
+	g_macroEditorTrimFlashFrames = 35;
+	SokuLib::playSEWaveBuffer(0x28);
+	return true;
+}
+
+bool createNewMacroFileInCurrentDir()
+{
+	std::string trimmed = g_macroEditorNewNameBuf;
+	while (!trimmed.empty() && trimmed.front() == ' ')
+		trimmed.erase(trimmed.begin());
+	while (!trimmed.empty() && trimmed.back() == ' ')
+		trimmed.pop_back();
+	if (trimmed.empty() || trimmed == "." || trimmed == "..") {
+		SokuLib::playSEWaveBuffer(0x29);
+		return false;
+	}
+	for (char ch : trimmed) {
+		if (ch == '\\' || ch == '/' || ch == ':' || ch == '*' || ch == '?' || ch == '"' || ch == '<' || ch == '>' || ch == '|') {
+			SokuLib::playSEWaveBuffer(0x29);
+			return false;
+		}
+	}
+	if (g_macroEditorDirW.empty()) {
+		SokuLib::playSEWaveBuffer(0x29);
+		return false;
+	}
+
+	std::wstring fileNameW = sjisToWide(trimmed.c_str());
+	if (fileNameW.empty()) {
+		SokuLib::playSEWaveBuffer(0x29);
+		return false;
+	}
+	if (!hasMcrExtension(fileNameW)) {
+		fileNameW += L".mcr";
+	} else if (fileNameW.size() <= 4) {
+		SokuLib::playSEWaveBuffer(0x29);
+		return false;
+	}
+
+	std::wstring dirW = g_macroEditorDirW;
+	if (!dirW.empty() && dirW.back() != L'\\' && dirW.back() != L'/')
+		dirW.push_back(L'\\');
+	const std::wstring fullPathW = dirW + fileNameW;
+
+	HANDLE hFile = ::CreateFileW(
+		fullPathW.c_str(),
+		GENERIC_WRITE,
+		FILE_SHARE_READ,
+		nullptr,
+		CREATE_NEW,
+		FILE_ATTRIBUTE_NORMAL,
+		nullptr);
+	if (hFile == INVALID_HANDLE_VALUE) {
+		SokuLib::playSEWaveBuffer(0x29);
+		return false;
+	}
+	const std::string content = serializeMacroEditorCells(g_macroEditorCells);
+	if (!content.empty()) {
+		DWORD written = 0;
+		::WriteFile(hFile, content.data(), static_cast<DWORD>(content.size()), &written, nullptr);
+	}
+	::CloseHandle(hFile);
+
+	refreshActiveMacroFileListForPlayer(0);
+	refreshActiveMacroFileListForPlayer(1);
+	g_macroEditorCreateFlashFrames = 45;
+	SokuLib::playSEWaveBuffer(0x28);
+	return true;
+}
+
+void startMacroEditorPageSlide(int direction)
+{
+	g_macroEditorHSlideDir = (direction >= 0) ? 1 : -1;
+	g_macroEditorTargetPage = (g_macroEditorPage + (g_macroEditorHSlideDir > 0 ? 1 : (kMacroEditorPageCount - 1))) % kMacroEditorPageCount;
+	g_macroEditorHSlideFrame = 0;
+	g_macroEditorHAnimating = true;
+	SokuLib::playSEWaveBuffer(0x27);
+}
+
+void enterMacroEditor(int playerIdx)
+{
+	const int pIdx = (playerIdx == 1) ? 1 : 0;
+	if (g_selectedActiveMacroFileW[pIdx].empty())
+		return;
+	std::wstring dirPath = resolveMacroDirW(pIdx);
+	if (!dirPath.empty() && dirPath.back() != L'\\' && dirPath.back() != L'/')
+		dirPath.push_back(L'\\');
+	g_macroEditorPlayerIdx = pIdx;
+	g_macroEditorDirW = dirPath;
+	g_macroEditorFilePathW = dirPath + g_selectedActiveMacroFileW[pIdx];
+	g_macroEditorTitleSjis = getSelectedActiveMacroFileSjis(pIdx);
+	g_macroEditorCells.clear();
+	std::string rawMacro;
+	if (loadMacroFileByPath(g_macroEditorFilePathW, rawMacro)) {
+		g_macroEditorCells = parseMacroTextForEditor(rawMacro);
+	}
+	g_macroEditorPage = 0;
+	g_macroEditorTargetPage = 0;
+	g_macroEditorHAnimating = false;
+	g_macroEditorHSlideFrame = 0;
+	g_macroEditorCol = 0;
+	g_macroEditorRow = 0;
+	g_macroEditorBottomCol = 1;
+	g_macroEditorTypingName = false;
+	g_macroEditorCellCaptureMode = MacroCellCaptureMode::None;
+	g_macroCellHasAnyCaptured = false;
+	g_macroEditorNewNameBuf.clear();
+	g_macroEditorNewNameBackup.clear();
+	g_macroEditorCreateFlashFrames = 0;
+	g_macroEditorTrimFlashFrames = 0;
+	g_macroEditorAnimating = true;
+	g_macroEditorTargetOpen = true;
+	g_macroEditorSlideFrame = 0;
+	SokuLib::playSEWaveBuffer(0x28);
+}
+
+void exitMacroEditor()
+{
+	g_macroEditorTypingName = false;
+	g_macroEditorCellCaptureMode = MacroCellCaptureMode::None;
+	g_macroCellHasAnyCaptured = false;
+	g_macroEditorHAnimating = false;
+	g_macroEditorHSlideFrame = 0;
+	g_macroEditorAnimating = true;
+	g_macroEditorTargetOpen = false;
+	g_macroEditorSlideFrame = 0;
+	SokuLib::playSEWaveBuffer(0x29);
+}
+
+const SokuLib::KeyInput &getActiveMenuInput();
+
+void applyEventsToMacroEditorCell(size_t frameIdx, bool pressed, int dir, unsigned char btnMask)
+{
+	if (frameIdx >= static_cast<size_t>(kMacroEditorPageCount * kMacroEditorCols * kMacroEditorRows))
+		return;
+	if (g_macroEditorCells.size() <= frameIdx)
+		g_macroEditorCells.resize(frameIdx + 1);
+
+	auto &evs = g_macroEditorCells[frameIdx].events;
+	if (dir >= 1 && dir <= 9 && dir != 5) {
+		evs.erase(
+			std::remove_if(evs.begin(), evs.end(), [&](const MacroEditorEvent &e) {
+				return (e.dir >= 1 && e.dir <= 9) && (e.dir == dir || e.pressed == pressed);
+			}),
+			evs.end());
+		evs.push_back({pressed, dir, -1});
+	}
+	for (int b = 0; b < kKeyLogButtonCount; ++b) {
+		if ((btnMask & (1u << b)) == 0)
+			continue;
+		evs.erase(
+			std::remove_if(evs.begin(), evs.end(), [&](const MacroEditorEvent &e) {
+				return e.btn == b;
+			}),
+			evs.end());
+		evs.push_back({pressed, 0, b});
+	}
+
+	auto eventSortKey = [](const MacroEditorEvent &e) -> int {
+		if (e.dir >= 1 && e.dir <= 9)
+			return e.pressed ? 1 : 0;
+		return 10 + e.btn;
+	};
+	std::sort(evs.begin(), evs.end(), [&](const MacroEditorEvent &a, const MacroEditorEvent &b) {
+		return eventSortKey(a) < eventSortKey(b);
+	});
+}
+
+bool clearMacroEditorCell(size_t frameIdx)
+{
+	if (frameIdx >= g_macroEditorCells.size() || g_macroEditorCells[frameIdx].empty())
+		return false;
+	g_macroEditorCells[frameIdx].events.clear();
+	while (!g_macroEditorCells.empty() && g_macroEditorCells.back().empty())
+		g_macroEditorCells.pop_back();
+	SokuLib::playSEWaveBuffer(0x29);
+	return true;
+}
+
+SokuLib::KeymapManager *getPracticeProfileKeymapManager()
+{
+	auto *battleMgr = *reinterpret_cast<SokuLib::BattleManager **>(SokuLib::ADDR_BATTLE_MANAGER);
+	if (battleMgr != nullptr &&
+		battleMgr->leftCharacterManager.keyManager != nullptr &&
+		battleMgr->leftCharacterManager.keyManager->keymapManager != nullptr) {
+		return battleMgr->leftCharacterManager.keyManager->keymapManager;
+	}
+	auto *p1Km = *reinterpret_cast<SokuLib::KeymapManager **>(kAddrP1KeymapMgrPtr);
+	if (p1Km != nullptr)
+		return p1Km;
+	auto *activeKm = *reinterpret_cast<SokuLib::KeymapManager **>(kAddrActiveKeymapMgrPtr);
+	if (activeKm != nullptr)
+		return activeKm;
+	return &SokuLib::inputMgrs;
+}
+
+const SokuLib::KeyInput &updatePracticeProfileInput()
+{
+	SokuLib::KeymapManager *srcKm = getPracticeProfileKeymapManager();
+	if (!srcKm || !ogKeymapManagerSetInputs)
+		return getActiveMenuInput();
+
+	if (!g_macroProfileProbeInit) {
+		g_macroProfileProbeKm = *srcKm;
+		g_macroProfileProbeKm.input = SokuLib::KeyInput{};
+		g_macroProfileProbeKm.pause = 0;
+		g_macroProfileProbeKm.select = 0;
+		g_macroProfileProbeInit = true;
+	} else {
+		g_macroProfileProbeKm.isPlayer = srcKm->isPlayer;
+		g_macroProfileProbeKm.bindingUp = srcKm->bindingUp;
+		g_macroProfileProbeKm.bindingDown = srcKm->bindingDown;
+		g_macroProfileProbeKm.bindingLeft = srcKm->bindingLeft;
+		g_macroProfileProbeKm.bindingRight = srcKm->bindingRight;
+		g_macroProfileProbeKm.bindingA = srcKm->bindingA;
+		g_macroProfileProbeKm.bindingB = srcKm->bindingB;
+		g_macroProfileProbeKm.bindingC = srcKm->bindingC;
+		g_macroProfileProbeKm.bindingD = srcKm->bindingD;
+		g_macroProfileProbeKm.bindingChangeCard = srcKm->bindingChangeCard;
+		g_macroProfileProbeKm.bindingSpellCard = srcKm->bindingSpellCard;
+		g_macroProfileProbeKm.bindingPause = srcKm->bindingPause;
+		g_macroProfileProbeKm.bindingSelect = srcKm->bindingSelect;
+	}
+	(g_macroProfileProbeKm.*ogKeymapManagerSetInputs)();
+	return g_macroProfileProbeKm.input;
+}
+
+const SokuLib::KeyInput &getPracticeProfileInput()
+{
+	if (!g_macroProfileProbeInit)
+		return updatePracticeProfileInput();
+	return g_macroProfileProbeKm.input;
+}
+
+void beginMacroCellInputCapture(MacroCellCaptureMode mode)
+{
+	g_macroEditorCellCaptureMode = mode;
+	const auto &input = getPracticeProfileInput();
+	unsigned char heldBtns = 0;
+	if (input.a > 0) heldBtns |= (1u << 0);
+	if (input.b > 0) heldBtns |= (1u << 1);
+	if (input.c > 0) heldBtns |= (1u << 2);
+	if (input.d > 0) heldBtns |= (1u << 3);
+	if (input.changeCard > 0) heldBtns |= (1u << 4);
+	if (input.spellcard > 0) heldBtns |= (1u << 5);
+	g_macroCellLockedBtns = heldBtns;
+	g_macroCellLockedDir = (input.horizontalAxis != 0 || input.verticalAxis != 0);
+	g_macroCellCapturedBtns = 0;
+	g_macroCellCapturedH = 0;
+	g_macroCellCapturedV = 0;
+	g_macroCellHasAnyCaptured = false;
+	g_capturePrevKeys[0x01] = isRawKeyDown(0x01); // DIK_ESCAPE
+	SokuLib::playSEWaveBuffer(0x28);
+}
+
+void processMacroCellInputCapture()
+{
+	if (g_macroEditorCellCaptureMode == MacroCellCaptureMode::None)
+		return;
+
+	const bool escDown = isRawKeyDown(0x01);
+	const bool escRising = escDown && !g_capturePrevKeys[0x01];
+	g_capturePrevKeys[0x01] = escDown;
+	if (escRising) {
+		g_macroEditorCellCaptureMode = MacroCellCaptureMode::None;
+		g_macroCellHasAnyCaptured = false;
+		g_configBindPrevDown[kBindSlotPageLeft] = isKeyBindDown(g_configBinds[kBindSlotPageLeft]);
+		g_configBindPrevDown[kBindSlotPageRight] = isKeyBindDown(g_configBinds[kBindSlotPageRight]);
+		g_configBindPrevDown[kBindSlotMacroRelease] = isKeyBindDown(g_configBinds[kBindSlotMacroRelease]);
+		SokuLib::playSEWaveBuffer(0x29);
+		return;
+	}
+
+	// Strictly accept only keys/buttons mapped to D-pad + ABCDSP in the Practice participant profile
+	const auto &input = getPracticeProfileInput();
+	unsigned char curBtns = 0;
+	if (input.a > 0) curBtns |= (1u << 0);
+	if (input.b > 0) curBtns |= (1u << 1);
+	if (input.c > 0) curBtns |= (1u << 2);
+	if (input.d > 0) curBtns |= (1u << 3);
+	if (input.changeCard > 0) curBtns |= (1u << 4);
+	if (input.spellcard > 0) curBtns |= (1u << 5);
+
+	const int curH = (input.horizontalAxis == 0) ? 0 : (input.horizontalAxis > 0 ? 1 : -1);
+	const int curV = (input.verticalAxis == 0) ? 0 : (input.verticalAxis > 0 ? 1 : -1);
+	const bool curDirActive = (curH != 0 || curV != 0);
+
+	// Ignore buttons/directions that were still held when entering capture until released
+	g_macroCellLockedBtns &= curBtns;
+	if (!curDirActive)
+		g_macroCellLockedDir = false;
+
+	const unsigned char activeBtns = static_cast<unsigned char>(curBtns & ~g_macroCellLockedBtns);
+	const bool activeDir = curDirActive && !g_macroCellLockedDir;
+
+	if (activeBtns != 0) {
+		g_macroCellCapturedBtns |= activeBtns;
+		g_macroCellHasAnyCaptured = true;
+	}
+	if (activeDir) {
+		if (curH != 0)
+			g_macroCellCapturedH = curH;
+		if (curV != 0)
+			g_macroCellCapturedV = curV;
+		g_macroCellHasAnyCaptured = true;
+	}
+
+	// Commit chord (single or simultaneous inputs) once all captured keys/buttons are released
+	if (g_macroCellHasAnyCaptured && activeBtns == 0 && !activeDir) {
+		const size_t frameIdx = static_cast<size_t>(
+			g_macroEditorPage * (kMacroEditorCols * kMacroEditorRows) +
+			g_macroEditorRow * kMacroEditorCols +
+			g_macroEditorCol);
+		const bool isPress = (g_macroEditorCellCaptureMode == MacroCellCaptureMode::Press);
+		const int dir = (g_macroCellCapturedH != 0 || g_macroCellCapturedV != 0)
+			? (5 + g_macroCellCapturedH - 3 * g_macroCellCapturedV)
+			: 0;
+		applyEventsToMacroEditorCell(frameIdx, isPress, dir, g_macroCellCapturedBtns);
+		g_macroEditorCellCaptureMode = MacroCellCaptureMode::None;
+		g_macroCellHasAnyCaptured = false;
+		g_configBindPrevDown[kBindSlotPageLeft] = isKeyBindDown(g_configBinds[kBindSlotPageLeft]);
+		g_configBindPrevDown[kBindSlotPageRight] = isKeyBindDown(g_configBinds[kBindSlotPageRight]);
+		g_configBindPrevDown[kBindSlotMacroRelease] = isKeyBindDown(g_configBinds[kBindSlotMacroRelease]);
+		SokuLib::playSEWaveBuffer(0x28);
+	}
 }
 
 void startPageSlide(int direction)
@@ -2327,6 +3073,7 @@ void ensurePracticeMenuCursorRestored(PracticeMenu *This)
 	refreshActiveMacroFileListForPlayer(1);
 	g_configBindPrevDown[kBindSlotPageLeft] = isKeyBindDown(g_configBinds[kBindSlotPageLeft]);
 	g_configBindPrevDown[kBindSlotPageRight] = isKeyBindDown(g_configBinds[kBindSlotPageRight]);
+	g_configBindPrevDown[kBindSlotMacroRelease] = isKeyBindDown(g_configBinds[kBindSlotMacroRelease]);
 	if (g_lastPracticeMenuRow > 0 && g_lastPracticeMenuRow <= 7) {
 		*reinterpret_cast<int *>(reinterpret_cast<char *>(This) + 0x268) = g_lastPracticeMenuRow;
 		reinterpret_cast<void(__thiscall *)(PracticeMenu *, int)>(kAddrFnPracticeSyncRow)(This, g_lastPracticeMenuRow);
@@ -2362,7 +3109,7 @@ void drawCheckbox(int x, int y, bool checked, bool selected)
 	}
 }
 
-void renderTestPage(int testPageIdx, float offsetX)
+void renderTestPage(int testPageIdx, float offsetX, float offsetY = 0.0f)
 {
 	loadAssets();
 
@@ -2378,6 +3125,7 @@ void renderTestPage(int testPageIdx, float offsetX)
 	const int itemCount = specPage.itemCount;
 	const int selectedRow = (page.selectedRow >= 0 && page.selectedRow <= itemCount) ? page.selectedRow : 0;
 	const int dx = static_cast<int>(std::lround(offsetX));
+	const int dy = static_cast<int>(std::lround(offsetY));
 
 	bool pageHasCheckbox = false;
 	for (int i = 0; i < itemCount; ++i) {
@@ -2428,9 +3176,9 @@ void renderTestPage(int testPageIdx, float offsetX)
 
 	// Native th123 pause cursor bar + spinning gears on selected row (0 = Title, 1..itemCount = Menu items)
 	const int cursorRowOffset = (rowStepY <= 18) ? 3 : ((rowStepY <= 19) ? 4 : 5);
-	const float cursorY = (selectedRow == 0)
+	const float cursorY = ((selectedRow == 0)
 		? static_cast<float>(titleY + 7)
-		: static_cast<float>(rowStartY + (selectedRow - 1) * rowStepY + cursorRowOffset);
+		: static_cast<float>(rowStartY + (selectedRow - 1) * rowStepY + cursorRowOffset)) + offsetY;
 	SokuLib::MenuCursor::render(cursorX, cursorY, cursorW);
 
 	const SokuLib::DrawUtils::DxSokuColor activeColor{255, 255, 255, 255};
@@ -2441,25 +3189,25 @@ void renderTestPage(int testPageIdx, float offsetX)
 	const int titleW = titleEntry.width;
 	if (titleEntry.sprite.texture.hasTexture()) {
 		titleEntry.sprite.tint = (selectedRow == 0) ? activeColor : inactiveColor;
-		titleEntry.sprite.setPosition({titleX + dx, titleY});
+		titleEntry.sprite.setPosition({titleX + dx, titleY + dy});
 		titleEntry.sprite.draw();
 	}
 	if (selectedRow == 0) {
 		if (g_leftArrowSprite.texture.hasTexture()) {
 			g_leftArrowSprite.tint = activeColor;
-			g_leftArrowSprite.setPosition({titleX - 24 + dx, titleY + 2});
+			g_leftArrowSprite.setPosition({titleX - 24 + dx, titleY + 2 + dy});
 			g_leftArrowSprite.draw();
 		}
 		if (g_rightArrowSprite.texture.hasTexture()) {
 			g_rightArrowSprite.tint = activeColor;
-			g_rightArrowSprite.setPosition({titleX + titleW + 14 + dx, titleY + 2});
+			g_rightArrowSprite.setPosition({titleX + titleW + 14 + dx, titleY + 2 + dy});
 			g_rightArrowSprite.draw();
 		}
 	}
 
 	for (int i = 0; i < itemCount; ++i) {
 		const auto &itemSpec = specPage.items[i];
-		const int rowY = rowStartY + i * rowStepY;
+		const int rowY = rowStartY + i * rowStepY + dy;
 		const bool isSelected = (selectedRow == i + 1);
 		const auto rowTint = isSelected ? activeColor : inactiveColor;
 
@@ -2587,14 +3335,496 @@ void renderTestPage(int testPageIdx, float offsetX)
 	const bool onKeyBindRow = (selectedRow > 0 && selectedRow <= itemCount && specPage.items[selectedRow - 1].isKeyBind);
 	const bool onNumInputRow = (selectedRow > 0 && selectedRow <= itemCount && specPage.items[selectedRow - 1].numInputSlot >= 0);
 	if (onKeyBindRow && g_keyBindHintSprite.texture.hasTexture()) {
-		g_keyBindHintSprite.setPosition({g_keyBindHintBaseX + dx, hintY});
+		g_keyBindHintSprite.setPosition({g_keyBindHintBaseX + dx, hintY + dy});
 		g_keyBindHintSprite.draw();
 	} else if (onNumInputRow && g_numInputHintSprite.texture.hasTexture()) {
-		g_numInputHintSprite.setPosition({g_numInputHintBaseX + dx, hintY});
+		g_numInputHintSprite.setPosition({g_numInputHintBaseX + dx, hintY + dy});
 		g_numInputHintSprite.draw();
 	} else if (g_hintSprite.texture.hasTexture()) {
-		g_hintSprite.setPosition({g_hintBaseX + dx, hintY});
+		g_hintSprite.setPosition({g_hintBaseX + dx, hintY + dy});
 		g_hintSprite.draw();
+	}
+}
+
+void drawMacroEditorDirIcon(float cx, float cy, int dir, bool pressed, float scale)
+{
+	if (!SokuLib::pd3dDev)
+		return;
+
+	DWORD prevCull = D3DCULL_CCW;
+	SokuLib::pd3dDev->GetRenderState(D3DRS_CULLMODE, &prevCull);
+	SokuLib::pd3dDev->SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
+	SokuLib::textureMgr.setTexture(0, 0);
+
+	if (dir == 5 || dir < 1 || dir > 9) {
+		const D3DCOLOR dotCol = pressed
+			? D3DCOLOR_ARGB(220, 210, 222, 240)
+			: D3DCOLOR_ARGB(200, 82, 90, 108);
+		const float r = 2.0f * scale;
+		SokuLib::DrawUtils::Vertex quad[4] = {
+			{cx - r, cy - r, 0.0f, 1.0f, dotCol, 0.0f, 0.0f},
+			{cx + r, cy - r, 0.0f, 1.0f, dotCol, 0.0f, 0.0f},
+			{cx + r, cy + r, 0.0f, 1.0f, dotCol, 0.0f, 0.0f},
+			{cx - r, cy + r, 0.0f, 1.0f, dotCol, 0.0f, 0.0f},
+		};
+		SokuLib::pd3dDev->DrawPrimitiveUP(D3DPT_TRIANGLEFAN, 2, quad, sizeof(SokuLib::DrawUtils::Vertex));
+		SokuLib::pd3dDev->SetRenderState(D3DRS_CULLMODE, prevCull);
+		return;
+	}
+
+	const float dx = static_cast<float>(((dir - 1) % 3) - 1);
+	const float dy = static_cast<float>(1 - ((dir - 1) / 3));
+	const float len = std::sqrt(dx * dx + dy * dy);
+	const float ux = dx / len;
+	const float uy = dy / len;
+	const float px = -uy;
+	const float py = ux;
+
+	auto drawArrow = [&](float ox, float oy, D3DCOLOR col) {
+		const float x0 = cx + ox;
+		const float y0 = cy + oy;
+		SokuLib::DrawUtils::Vertex head[3] = {
+			{x0 + ux * (6.0f * scale),                              y0 + uy * (6.0f * scale),                              0.0f, 1.0f, col, 0.0f, 0.0f},
+			{x0 + ux * (0.2f * scale) + px * (5.2f * scale),        y0 + uy * (0.2f * scale) + py * (5.2f * scale),        0.0f, 1.0f, col, 0.0f, 0.0f},
+			{x0 + ux * (0.2f * scale) - px * (5.2f * scale),        y0 + uy * (0.2f * scale) - py * (5.2f * scale),        0.0f, 1.0f, col, 0.0f, 0.0f},
+		};
+		SokuLib::DrawUtils::Vertex shaft[4] = {
+			{x0 + ux * (0.8f * scale) + px * (2.1f * scale),        y0 + uy * (0.8f * scale) + py * (2.1f * scale),        0.0f, 1.0f, col, 0.0f, 0.0f},
+			{x0 + ux * (0.8f * scale) - px * (2.1f * scale),        y0 + uy * (0.8f * scale) - py * (2.1f * scale),        0.0f, 1.0f, col, 0.0f, 0.0f},
+			{x0 - ux * (5.2f * scale) - px * (2.1f * scale),        y0 - uy * (5.2f * scale) - py * (2.1f * scale),        0.0f, 1.0f, col, 0.0f, 0.0f},
+			{x0 - ux * (5.2f * scale) + px * (2.1f * scale),        y0 - uy * (5.2f * scale) + py * (2.1f * scale),        0.0f, 1.0f, col, 0.0f, 0.0f},
+		};
+		SokuLib::pd3dDev->DrawPrimitiveUP(D3DPT_TRIANGLELIST, 1, head, sizeof(SokuLib::DrawUtils::Vertex));
+		SokuLib::pd3dDev->DrawPrimitiveUP(D3DPT_TRIANGLEFAN, 2, shaft, sizeof(SokuLib::DrawUtils::Vertex));
+	};
+
+	const D3DCOLOR shadowCol = pressed
+		? D3DCOLOR_ARGB(200, 0, 0, 0)
+		: D3DCOLOR_ARGB(220, 8, 10, 16);
+	const D3DCOLOR fgCol = pressed
+		? D3DCOLOR_ARGB(255, 242, 247, 255)
+		: D3DCOLOR_ARGB(240, 86, 94, 112);
+	drawArrow(1.0f * scale, 1.0f * scale, shadowCol);
+	drawArrow(0.0f, 0.0f, fgCol);
+
+	SokuLib::pd3dDev->SetRenderState(D3DRS_CULLMODE, prevCull);
+}
+
+void drawMacroEditorBtnIcon(float cx, float cy, int btn, bool pressed, float radius)
+{
+	if (btn < 0 || btn >= kKeyLogButtonCount)
+		return;
+	struct BtnPal {
+		unsigned char fr, fg, fb;
+		unsigned char br, bg, bb;
+	};
+	static constexpr BtnPal kBtnPals[kKeyLogButtonCount] = {
+		{195,  48,  48, 255, 135, 135}, // A
+		{ 42, 115, 210, 130, 205, 255}, // B
+		{ 42, 165,  82, 130, 245, 165}, // C
+		{195, 148,  30, 255, 225, 110}, // D
+		{135,  70, 195, 215, 160, 255}, // S
+		{195,  65, 140, 255, 155, 215}, // P
+	};
+	const auto &pal = kBtnPals[btn];
+	const D3DCOLOR fillCol = pressed
+		? D3DCOLOR_ARGB(235, pal.fr, pal.fg, pal.fb)
+		: D3DCOLOR_ARGB(235, static_cast<unsigned char>(pal.fr * 28 / 100), static_cast<unsigned char>(pal.fg * 28 / 100), static_cast<unsigned char>(pal.fb * 28 / 100));
+	const D3DCOLOR borderCol = pressed
+		? D3DCOLOR_ARGB(245, pal.br, pal.bg, pal.bb)
+		: D3DCOLOR_ARGB(220, static_cast<unsigned char>(pal.br * 42 / 100), static_cast<unsigned char>(pal.bg * 42 / 100), static_cast<unsigned char>(pal.bb * 42 / 100));
+
+	drawKeyLogButtonCircle(cx, cy, radius, fillCol, borderCol);
+
+	auto &btnSprite = g_hudKeyLogBtnSprites[btn];
+	if (btnSprite.sprite.texture.hasTexture()) {
+		const int lx = static_cast<int>(std::lround(cx)) - btnSprite.width / 2;
+		const int ly = static_cast<int>(std::lround(cy)) - 7;
+		btnSprite.sprite.tint = pressed
+			? SokuLib::DrawUtils::DxSokuColor{255, 255, 255, 255}
+			: SokuLib::DrawUtils::DxSokuColor{130, 136, 148, 235};
+		btnSprite.sprite.setPosition({lx, ly});
+		btnSprite.sprite.draw();
+	}
+}
+
+void drawMacroEditorCellIcons(int cellX, int cellY, const MacroEditorCell &cell)
+{
+	if (cell.empty())
+		return;
+
+	if (cell.events.size() == 1) {
+		const auto &ev = cell.events[0];
+		if (ev.dir >= 1 && ev.dir <= 9) {
+			drawMacroEditorDirIcon(static_cast<float>(cellX + 10), static_cast<float>(cellY + 10), ev.dir, ev.pressed, 1.0f);
+		} else if (ev.btn >= 0 && ev.btn < kKeyLogButtonCount) {
+			drawMacroEditorBtnIcon(static_cast<float>(cellX + 10), static_cast<float>(cellY + 10), ev.btn, ev.pressed, 7.5f);
+		}
+		return;
+	}
+
+	// Simultaneous / multi-event cell: show primary direction + primary button icons, plus corner pip
+	const MacroEditorEvent *primaryBtn = nullptr;
+	const MacroEditorEvent *primaryDir = nullptr;
+	bool anyPressed = false;
+	for (const auto &ev : cell.events) {
+		if (ev.pressed)
+			anyPressed = true;
+		if (ev.btn >= 0 && ev.btn < kKeyLogButtonCount) {
+			if (!primaryBtn || (!primaryBtn->pressed && ev.pressed))
+				primaryBtn = &ev;
+		} else if (ev.dir >= 1 && ev.dir <= 9) {
+			if (!primaryDir || (!primaryDir->pressed && ev.pressed))
+				primaryDir = &ev;
+		}
+	}
+
+	if (primaryDir && primaryBtn) {
+		drawMacroEditorDirIcon(static_cast<float>(cellX + 6), static_cast<float>(cellY + 6), primaryDir->dir, primaryDir->pressed, 0.58f);
+		drawMacroEditorBtnIcon(static_cast<float>(cellX + 12), static_cast<float>(cellY + 12), primaryBtn->btn, primaryBtn->pressed, 6.5f);
+	} else if (primaryBtn) {
+		drawMacroEditorBtnIcon(static_cast<float>(cellX + 10), static_cast<float>(cellY + 10), primaryBtn->btn, primaryBtn->pressed, 7.5f);
+	} else if (primaryDir) {
+		drawMacroEditorDirIcon(static_cast<float>(cellX + 10), static_cast<float>(cellY + 10), primaryDir->dir, primaryDir->pressed, 1.0f);
+	}
+
+	SokuLib::DrawUtils::RectangleShape pip;
+	pip.setPosition({cellX + 15, cellY + 2});
+	pip.setSize({3u, 3u});
+	pip.setFillColor(anyPressed
+		? SokuLib::DrawUtils::DxSokuColor{255, 232, 115, 245}
+		: SokuLib::DrawUtils::DxSokuColor{125, 138, 162, 220});
+	pip.setBorderColor(SokuLib::DrawUtils::DxSokuColor{0, 0, 0, 180});
+	pip.draw();
+}
+
+void renderMacroEditorPage(int pageIdx, float offsetX, float offsetY)
+{
+	loadAssets();
+	ensureHudAssetsLoaded();
+
+	if (SokuLib::pd3dDev) {
+		SokuLib::pd3dDev->SetFVF(D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1);
+		SokuLib::pd3dDev->SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);
+		SokuLib::pd3dDev->SetRenderState(D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
+		SokuLib::pd3dDev->SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
+	}
+
+	const int dx = static_cast<int>(std::lround(offsetX));
+	const int dy = static_cast<int>(std::lround(offsetY));
+	const int safePage = (pageIdx >= 0 && pageIdx < kMacroEditorPageCount) ? pageIdx : 0;
+	const bool isActivePage = (!g_macroEditorHAnimating && !g_macroEditorAnimating && safePage == g_macroEditorPage);
+
+	// Title: <selected_filename>(N)
+	const std::string pageTitle = g_macroEditorTitleSjis + "(" + std::to_string(safePage + 1) + ")";
+	auto &titleEntry = g_macroEditorPageTitleSprites[safePage];
+	if (pageTitle != g_macroEditorPageTitleCached[safePage] || !titleEntry.sprite.texture.hasTexture()) {
+		titleEntry.sprite.texture.destroy();
+		titleEntry.width = 0;
+		g_macroEditorPageTitleCached[safePage] = pageTitle;
+		if (!pageTitle.empty()) {
+			SokuLib::Vector2<int> realSize{0, 0};
+			if (createTextSprite(titleEntry.sprite, pageTitle.c_str(), g_titleFont, 448, kTitleTexH, &realSize)) {
+				titleEntry.width = (realSize.x > 0 && realSize.x < 448) ? realSize.x : 140;
+			}
+		}
+	}
+	const bool titleSelected = (isActivePage && g_macroEditorRow == -1);
+	if (titleEntry.sprite.texture.hasTexture()) {
+		const int titleX = (static_cast<int>(kScreenWidth) - titleEntry.width) / 2 + dx;
+		const int titleY = 14 + dy;
+		titleEntry.sprite.tint = titleSelected
+			? SokuLib::DrawUtils::DxSokuColor{255, 240, 128, 255}
+			: SokuLib::DrawUtils::DxSokuColor{255, 255, 255, 255};
+		titleEntry.sprite.setPosition({titleX, titleY});
+		titleEntry.sprite.draw();
+
+		if (titleSelected) {
+			if (g_leftArrowSprite.texture.hasTexture()) {
+				g_leftArrowSprite.tint = SokuLib::DrawUtils::DxSokuColor{255, 240, 128, 255};
+				g_leftArrowSprite.setPosition({titleX - 20, titleY + 3});
+				g_leftArrowSprite.draw();
+			}
+			if (g_rightArrowSprite.texture.hasTexture()) {
+				g_rightArrowSprite.tint = SokuLib::DrawUtils::DxSokuColor{255, 240, 128, 255};
+				g_rightArrowSprite.setPosition({titleX + titleEntry.width + 8, titleY + 3});
+				g_rightArrowSprite.draw();
+			}
+		}
+	}
+
+	// 20x15 selectable grid of squares (300 frames/page, 6 pages = 1800 frames max)
+	constexpr int cellSize = 20;
+	constexpr int cellGap = 3;
+	constexpr int cellStep = cellSize + cellGap;
+	constexpr int gridW = kMacroEditorCols * cellSize + (kMacroEditorCols - 1) * cellGap;
+	constexpr int gridStartX = (static_cast<int>(kScreenWidth) - gridW) / 2;
+	constexpr int gridStartY = 42;
+	const size_t pageBaseFrame = static_cast<size_t>(safePage * kMacroEditorCols * kMacroEditorRows);
+
+	for (int r = 0; r < kMacroEditorRows; ++r) {
+		const int y = gridStartY + r * cellStep + dy;
+		for (int c = 0; c < kMacroEditorCols; ++c) {
+			const int x = gridStartX + c * cellStep + dx;
+			const bool isSelected = (isActivePage && r == g_macroEditorRow && c == g_macroEditorCol);
+			const bool capturingCell = (isSelected && g_macroEditorCellCaptureMode != MacroCellCaptureMode::None);
+
+			SokuLib::DrawUtils::RectangleShape cell;
+			cell.setPosition({x, y});
+			cell.setSize({static_cast<unsigned int>(cellSize), static_cast<unsigned int>(cellSize)});
+			if (capturingCell) {
+				if (g_macroEditorCellCaptureMode == MacroCellCaptureMode::Release) {
+					cell.setFillColor(SokuLib::DrawUtils::DxSokuColor{104, 34, 82, 242});
+					cell.setBorderColor(SokuLib::DrawUtils::DxSokuColor{255, 148, 210, 255});
+				} else {
+					cell.setFillColor(SokuLib::DrawUtils::DxSokuColor{32, 126, 168, 242});
+					cell.setBorderColor(SokuLib::DrawUtils::DxSokuColor{140, 250, 255, 255});
+				}
+			} else if (isSelected) {
+				cell.setFillColor(SokuLib::DrawUtils::DxSokuColor{64, 104, 178, 235});
+				cell.setBorderColor(SokuLib::DrawUtils::DxSokuColor{255, 238, 128, 255});
+			} else {
+				cell.setFillColor(SokuLib::DrawUtils::DxSokuColor{18, 24, 42, 200});
+				cell.setBorderColor(SokuLib::DrawUtils::DxSokuColor{130, 148, 185, 215});
+			}
+			cell.draw();
+
+			const size_t frameIdx = pageBaseFrame + static_cast<size_t>(r * kMacroEditorCols + c);
+			if (frameIdx < g_macroEditorCells.size() && !g_macroEditorCells[frameIdx].empty()) {
+				drawMacroEditorCellIcons(x, y, g_macroEditorCells[frameIdx]);
+			}
+
+			if (isSelected) {
+				SokuLib::DrawUtils::RectangleShape outline;
+				outline.setPosition({x - 1, y - 1});
+				outline.setSize({static_cast<unsigned int>(cellSize + 2), static_cast<unsigned int>(cellSize + 2)});
+				outline.setFillColor(SokuLib::DrawUtils::DxSokuColor{0, 0, 0, 0});
+				outline.setBorderColor(SokuLib::DrawUtils::DxSokuColor{255, 255, 255, 240});
+				outline.draw();
+			}
+		}
+	}
+
+	// Bottom-center bar: [Trim] [Filename Input] [Confirm]
+	constexpr int barYBase = 394;
+	constexpr int barH = 22;
+	constexpr int trimXBase = 166;
+	constexpr int trimW = 56;
+	constexpr int boxXBase = 230;
+	constexpr int boxW = 180;
+	constexpr int btnXBase = 418;
+	constexpr int btnW = 56;
+	const int barY = barYBase + dy;
+	const int trimX = trimXBase + dx;
+	const int boxX = boxXBase + dx;
+	const int btnX = btnXBase + dx;
+
+	const bool onBottomBar = (isActivePage && g_macroEditorRow == kMacroEditorRows);
+	const bool trimSelected = (onBottomBar && g_macroEditorBottomCol == 0);
+	const bool inputSelected = (onBottomBar && g_macroEditorBottomCol == 1);
+	const bool btnSelected = (onBottomBar && g_macroEditorBottomCol == 2);
+	const bool typingHere = (isActivePage && g_macroEditorTypingName);
+	const bool flashTrim = (isActivePage && g_macroEditorTrimFlashFrames > 0);
+	const bool flashSuccess = (isActivePage && g_macroEditorCreateFlashFrames > 0);
+
+	// Trim button (removes leading no-input frames from frame 1)
+	SokuLib::DrawUtils::RectangleShape trimBtn;
+	trimBtn.setPosition({trimX, barY});
+	trimBtn.setSize({static_cast<unsigned int>(trimW), static_cast<unsigned int>(barH)});
+	if (flashTrim) {
+		trimBtn.setFillColor(SokuLib::DrawUtils::DxSokuColor{160, 62, 48, 240});
+		trimBtn.setBorderColor(SokuLib::DrawUtils::DxSokuColor{255, 190, 150, 255});
+	} else if (trimSelected) {
+		trimBtn.setFillColor(SokuLib::DrawUtils::DxSokuColor{64, 104, 178, 235});
+		trimBtn.setBorderColor(SokuLib::DrawUtils::DxSokuColor{255, 238, 128, 255});
+	} else {
+		trimBtn.setFillColor(SokuLib::DrawUtils::DxSokuColor{24, 34, 58, 220});
+		trimBtn.setBorderColor(SokuLib::DrawUtils::DxSokuColor{130, 148, 185, 220});
+	}
+	trimBtn.draw();
+
+	if (trimSelected) {
+		SokuLib::DrawUtils::RectangleShape outline;
+		outline.setPosition({trimX - 1, barY - 1});
+		outline.setSize({static_cast<unsigned int>(trimW + 2), static_cast<unsigned int>(barH + 2)});
+		outline.setFillColor(SokuLib::DrawUtils::DxSokuColor{0, 0, 0, 0});
+		outline.setBorderColor(SokuLib::DrawUtils::DxSokuColor{255, 255, 255, 240});
+		outline.draw();
+	}
+
+	if (g_macroEditorTrimBtnSprite.sprite.texture.hasTexture()) {
+		g_macroEditorTrimBtnSprite.sprite.tint = (trimSelected || flashTrim)
+			? SokuLib::DrawUtils::DxSokuColor{255, 250, 180, 255}
+			: SokuLib::DrawUtils::DxSokuColor{230, 236, 250, 255};
+		g_macroEditorTrimBtnSprite.sprite.setPosition({trimX + (trimW - g_macroEditorTrimBtnSprite.width) / 2, barY + 4});
+		g_macroEditorTrimBtnSprite.sprite.draw();
+	}
+
+	// Filename input block
+	SokuLib::DrawUtils::RectangleShape inputBox;
+	inputBox.setPosition({boxX, barY});
+	inputBox.setSize({static_cast<unsigned int>(boxW), static_cast<unsigned int>(barH)});
+	if (typingHere) {
+		inputBox.setFillColor(SokuLib::DrawUtils::DxSokuColor{42, 72, 132, 240});
+		inputBox.setBorderColor(SokuLib::DrawUtils::DxSokuColor{255, 240, 128, 255});
+	} else if (inputSelected) {
+		inputBox.setFillColor(SokuLib::DrawUtils::DxSokuColor{38, 62, 112, 235});
+		inputBox.setBorderColor(SokuLib::DrawUtils::DxSokuColor{255, 238, 128, 255});
+	} else {
+		inputBox.setFillColor(SokuLib::DrawUtils::DxSokuColor{16, 22, 38, 220});
+		inputBox.setBorderColor(SokuLib::DrawUtils::DxSokuColor{130, 148, 185, 220});
+	}
+	inputBox.draw();
+
+	if (inputSelected || typingHere) {
+		SokuLib::DrawUtils::RectangleShape outline;
+		outline.setPosition({boxX - 1, barY - 1});
+		outline.setSize({static_cast<unsigned int>(boxW + 2), static_cast<unsigned int>(barH + 2)});
+		outline.setFillColor(SokuLib::DrawUtils::DxSokuColor{0, 0, 0, 0});
+		outline.setBorderColor(SokuLib::DrawUtils::DxSokuColor{255, 255, 255, 240});
+		outline.draw();
+	}
+
+	const std::string displayName = typingHere ? (g_macroEditorNewNameBuf + "_") : g_macroEditorNewNameBuf;
+	if (!displayName.empty()) {
+		if (displayName != g_macroEditorNameCached || !g_macroEditorNameSprite.sprite.texture.hasTexture()) {
+			g_macroEditorNameSprite.sprite.texture.destroy();
+			g_macroEditorNameSprite.width = 0;
+			g_macroEditorNameCached = displayName;
+			SokuLib::Vector2<int> nameReal{0, 0};
+			if (createTextSprite(g_macroEditorNameSprite.sprite, displayName.c_str(), g_compactMenuFont, 168, 24, &nameReal)) {
+				g_macroEditorNameSprite.width = (nameReal.x > 0 && nameReal.x < 168) ? nameReal.x : 40;
+			}
+		}
+		if (g_macroEditorNameSprite.sprite.texture.hasTexture()) {
+			g_macroEditorNameSprite.sprite.tint = typingHere
+				? SokuLib::DrawUtils::DxSokuColor{255, 245, 160, 255}
+				: SokuLib::DrawUtils::DxSokuColor{255, 255, 255, 255};
+			g_macroEditorNameSprite.sprite.setPosition({boxX + 6, barY + 4});
+			g_macroEditorNameSprite.sprite.draw();
+		}
+	} else if (g_macroEditorPlaceholderSprite.sprite.texture.hasTexture()) {
+		g_macroEditorPlaceholderSprite.sprite.tint = SokuLib::DrawUtils::DxSokuColor{150, 162, 190, 200};
+		g_macroEditorPlaceholderSprite.sprite.setPosition({boxX + 6, barY + 4});
+		g_macroEditorPlaceholderSprite.sprite.draw();
+	}
+
+	// Confirm button
+	SokuLib::DrawUtils::RectangleShape confirmBtn;
+	confirmBtn.setPosition({btnX, barY});
+	confirmBtn.setSize({static_cast<unsigned int>(btnW), static_cast<unsigned int>(barH)});
+	if (flashSuccess) {
+		confirmBtn.setFillColor(SokuLib::DrawUtils::DxSokuColor{36, 126, 68, 240});
+		confirmBtn.setBorderColor(SokuLib::DrawUtils::DxSokuColor{150, 255, 175, 255});
+	} else if (btnSelected) {
+		confirmBtn.setFillColor(SokuLib::DrawUtils::DxSokuColor{64, 104, 178, 235});
+		confirmBtn.setBorderColor(SokuLib::DrawUtils::DxSokuColor{255, 238, 128, 255});
+	} else {
+		confirmBtn.setFillColor(SokuLib::DrawUtils::DxSokuColor{24, 34, 58, 220});
+		confirmBtn.setBorderColor(SokuLib::DrawUtils::DxSokuColor{130, 148, 185, 220});
+	}
+	confirmBtn.draw();
+
+	if (btnSelected) {
+		SokuLib::DrawUtils::RectangleShape outline;
+		outline.setPosition({btnX - 1, barY - 1});
+		outline.setSize({static_cast<unsigned int>(btnW + 2), static_cast<unsigned int>(barH + 2)});
+		outline.setFillColor(SokuLib::DrawUtils::DxSokuColor{0, 0, 0, 0});
+		outline.setBorderColor(SokuLib::DrawUtils::DxSokuColor{255, 255, 255, 240});
+		outline.draw();
+	}
+
+	if (g_macroEditorConfirmBtnSprite.sprite.texture.hasTexture()) {
+		g_macroEditorConfirmBtnSprite.sprite.tint = (btnSelected || flashSuccess)
+			? SokuLib::DrawUtils::DxSokuColor{255, 250, 180, 255}
+			: SokuLib::DrawUtils::DxSokuColor{230, 236, 250, 255};
+		g_macroEditorConfirmBtnSprite.sprite.setPosition({btnX + (btnW - g_macroEditorConfirmBtnSprite.width) / 2, barY + 4});
+		g_macroEditorConfirmBtnSprite.sprite.draw();
+	}
+
+	// Hint line
+	const bool capturingPressHere = (isActivePage && g_macroEditorCellCaptureMode == MacroCellCaptureMode::Press);
+	const bool capturingReleaseHere = (isActivePage && g_macroEditorCellCaptureMode == MacroCellCaptureMode::Release);
+	if (typingHere && g_macroEditorTypingHintSprite.texture.hasTexture()) {
+		g_macroEditorTypingHintSprite.setPosition({g_macroEditorTypingHintBaseX + dx, 422 + dy});
+		g_macroEditorTypingHintSprite.draw();
+	} else if (capturingPressHere && g_macroEditorCellPressHintSprite.texture.hasTexture()) {
+		g_macroEditorCellPressHintSprite.setPosition({g_macroEditorCellPressHintBaseX + dx, 422 + dy});
+		g_macroEditorCellPressHintSprite.draw();
+	} else if (capturingReleaseHere && g_macroEditorCellReleaseHintSprite.texture.hasTexture()) {
+		g_macroEditorCellReleaseHintSprite.setPosition({g_macroEditorCellReleaseHintBaseX + dx, 422 + dy});
+		g_macroEditorCellReleaseHintSprite.draw();
+	} else if (g_macroEditorHintSprite.texture.hasTexture()) {
+		g_macroEditorHintSprite.setPosition({g_macroEditorHintBaseX + dx, 422 + dy});
+		g_macroEditorHintSprite.draw();
+	}
+
+	// Bottom detail bar: live chord preview during capture, or simultaneous input breakdown (e.g., -> + A)
+	if (isActivePage && g_macroEditorRow >= 0 && g_macroEditorRow < kMacroEditorRows) {
+		const size_t selFrameIdx = pageBaseFrame + static_cast<size_t>(g_macroEditorRow * kMacroEditorCols + g_macroEditorCol);
+		std::vector<MacroEditorEvent> detailEvs;
+		bool showDetail = false;
+		if (g_macroEditorCellCaptureMode != MacroCellCaptureMode::None && g_macroCellHasAnyCaptured) {
+			const bool isPress = (g_macroEditorCellCaptureMode == MacroCellCaptureMode::Press);
+			if (g_macroCellCapturedH != 0 || g_macroCellCapturedV != 0) {
+				const int dir = 5 + g_macroCellCapturedH - 3 * g_macroCellCapturedV;
+				if (dir >= 1 && dir <= 9 && dir != 5)
+					detailEvs.push_back({isPress, dir, -1});
+			}
+			for (int b = 0; b < kKeyLogButtonCount; ++b) {
+				if ((g_macroCellCapturedBtns & (1u << b)) != 0)
+					detailEvs.push_back({isPress, 0, b});
+			}
+			showDetail = !detailEvs.empty();
+		} else if (selFrameIdx < g_macroEditorCells.size() && g_macroEditorCells[selFrameIdx].events.size() >= 2) {
+			detailEvs = g_macroEditorCells[selFrameIdx].events;
+			showDetail = true;
+		}
+		if (showDetail) {
+			const auto &evs = detailEvs;
+			constexpr int detailYBase = 446;
+			constexpr int detailH = 24;
+			constexpr int iconSlotW = 18;
+			constexpr int plusSlotW = 12;
+			const int evCount = static_cast<int>(evs.size());
+			const int pillW = 12 + evCount * iconSlotW + (evCount - 1) * plusSlotW + 12;
+			const int pillX = (static_cast<int>(kScreenWidth) - pillW) / 2 + dx;
+			const int detailY = detailYBase + dy;
+
+			SokuLib::DrawUtils::RectangleShape pill;
+			pill.setPosition({pillX, detailY});
+			pill.setSize({static_cast<unsigned int>(pillW), static_cast<unsigned int>(detailH)});
+			pill.setFillColor(SokuLib::DrawUtils::DxSokuColor{14, 20, 36, 235});
+			pill.setBorderColor(capturingReleaseHere
+				? SokuLib::DrawUtils::DxSokuColor{255, 148, 210, 235}
+				: (capturingPressHere
+					? SokuLib::DrawUtils::DxSokuColor{140, 250, 255, 235}
+					: SokuLib::DrawUtils::DxSokuColor{225, 208, 128, 235}));
+			pill.draw();
+
+			int curX = pillX + 12;
+
+			for (int i = 0; i < evCount; ++i) {
+				if (i > 0) {
+					if (g_macroEditorPlusSprite.sprite.texture.hasTexture()) {
+						const int px = curX + (plusSlotW - g_macroEditorPlusSprite.width) / 2;
+						g_macroEditorPlusSprite.sprite.tint = SokuLib::DrawUtils::DxSokuColor{240, 244, 255, 255};
+						g_macroEditorPlusSprite.sprite.setPosition({px, detailY + 5});
+						g_macroEditorPlusSprite.sprite.draw();
+					}
+					curX += plusSlotW;
+				}
+				const auto &ev = evs[static_cast<size_t>(i)];
+				const float icx = static_cast<float>(curX + iconSlotW / 2);
+				const float icy = static_cast<float>(detailY + detailH / 2);
+				if (ev.dir >= 1 && ev.dir <= 9) {
+					drawMacroEditorDirIcon(icx, icy, ev.dir, ev.pressed, 1.0f);
+				} else if (ev.btn >= 0 && ev.btn < kKeyLogButtonCount) {
+					drawMacroEditorBtnIcon(icx, icy, ev.btn, ev.pressed, 7.5f);
+				}
+				curX += iconSlotW;
+			}
+		}
 	}
 }
 
@@ -2634,10 +3864,13 @@ int __fastcall PracticeMenu_OnProcess(PracticeMenu *This)
 
 	const bool pageLeftRawDown = isKeyBindDown(g_configBinds[kBindSlotPageLeft]);
 	const bool pageRightRawDown = isKeyBindDown(g_configBinds[kBindSlotPageRight]);
+	const bool macroReleaseRawDown = isKeyBindDown(g_configBinds[kBindSlotMacroRelease]);
 	const bool pageLeftRawRising = pageLeftRawDown && !g_configBindPrevDown[kBindSlotPageLeft];
 	const bool pageRightRawRising = pageRightRawDown && !g_configBindPrevDown[kBindSlotPageRight];
+	const bool macroReleaseRawRising = macroReleaseRawDown && !g_configBindPrevDown[kBindSlotMacroRelease];
 	g_configBindPrevDown[kBindSlotPageLeft] = pageLeftRawDown;
 	g_configBindPrevDown[kBindSlotPageRight] = pageRightRawDown;
+	g_configBindPrevDown[kBindSlotMacroRelease] = macroReleaseRawDown;
 
 	if (g_isAnimating) {
 		++g_slideFrame;
@@ -2649,6 +3882,31 @@ int __fastcall PracticeMenu_OnProcess(PracticeMenu *This)
 		return 1;
 	}
 
+	if (g_macroEditorAnimating) {
+		++g_macroEditorSlideFrame;
+		if (g_macroEditorSlideFrame >= kSlideDurationFrames) {
+			g_inMacroEditor = g_macroEditorTargetOpen;
+			g_macroEditorAnimating = false;
+			g_macroEditorSlideFrame = 0;
+		}
+		return 1;
+	}
+
+	if (g_macroEditorHAnimating) {
+		++g_macroEditorHSlideFrame;
+		if (g_macroEditorHSlideFrame >= kSlideDurationFrames) {
+			g_macroEditorPage = g_macroEditorTargetPage;
+			g_macroEditorHAnimating = false;
+			g_macroEditorHSlideFrame = 0;
+		}
+		return 1;
+	}
+
+	if (g_macroEditorCreateFlashFrames > 0)
+		--g_macroEditorCreateFlashFrames;
+	if (g_macroEditorTrimFlashFrames > 0)
+		--g_macroEditorTrimFlashFrames;
+
 	if (g_bindingCaptureSlot >= 0) {
 		processKeyBindCapture();
 		return 1;
@@ -2659,25 +3917,130 @@ int __fastcall PracticeMenu_OnProcess(PracticeMenu *This)
 		return 1;
 	}
 
+	if (g_inMacroEditor && g_macroEditorTypingName) {
+		processMacroNameCapture();
+		return 1;
+	}
+
+	const auto &profileInput = updatePracticeProfileInput();
+
+	if (g_inMacroEditor && g_macroEditorCellCaptureMode != MacroCellCaptureMode::None) {
+		processMacroCellInputCapture();
+		return 1;
+	}
+
 	const auto &input = getActiveMenuInput();
 
-	auto isPageSwitchTriggered = [&](int slot, bool rawRising) -> bool {
+	auto isConfigBindTriggered = [&](int slot, bool rawRising) -> bool {
 		const auto &bind = g_configBinds[slot];
 		if (bind.device == BindDevice::GameButton) {
-			if (bind.code == 5)
-				return input.changeCard == 1;
-			if (bind.code == 6)
-				return input.spellcard == 1;
-			return false;
+			if (slot == kBindSlotMacroRelease) {
+				switch (bind.code) {
+				case 1: return profileInput.a == 1;
+				case 2: return profileInput.b == 1;
+				case 3: return profileInput.c == 1;
+				case 4: return profileInput.d == 1;
+				case 5: return profileInput.changeCard == 1;
+				case 6: return profileInput.spellcard == 1;
+				default: return false;
+				}
+			}
+			switch (bind.code) {
+			case 1: return input.a == 1 || profileInput.a == 1;
+			case 2: return input.b == 1 || profileInput.b == 1;
+			case 3: return input.c == 1 || profileInput.c == 1;
+			case 4: return input.d == 1 || profileInput.d == 1;
+			case 5: return input.changeCard == 1 || profileInput.changeCard == 1;
+			case 6: return input.spellcard == 1 || profileInput.spellcard == 1;
+			default: return false;
+			}
 		}
 		return rawRising;
 	};
 
-	if (isPageSwitchTriggered(kBindSlotPageRight, pageRightRawRising)) {
+	if (g_inMacroEditor) {
+		if (isConfigBindTriggered(kBindSlotPageRight, pageRightRawRising)) {
+			startMacroEditorPageSlide(1);
+			return 1;
+		}
+		if (isConfigBindTriggered(kBindSlotPageLeft, pageLeftRawRising)) {
+			startMacroEditorPageSlide(-1);
+			return 1;
+		}
+
+		int vRow = g_macroEditorRow + 1; // 0 = Title, 1..kMacroEditorRows = Grid, kMacroEditorRows+1 = Bottom bar
+		if (stepMenuAxis(input.verticalAxis, vRow, kMacroEditorRows + 2)) {
+			g_macroEditorRow = vRow - 1;
+			SokuLib::playSEWaveBuffer(0x27);
+			return 1;
+		}
+
+		if (input.verticalAxis == 0) {
+			if (g_macroEditorRow == -1) {
+				if (input.horizontalAxis == 1 || input.horizontalAxis == -1) {
+					startMacroEditorPageSlide(input.horizontalAxis);
+					return 1;
+				}
+			} else if (g_macroEditorRow >= 0 && g_macroEditorRow < kMacroEditorRows) {
+				if (stepMenuAxis(input.horizontalAxis, g_macroEditorCol, kMacroEditorCols)) {
+					SokuLib::playSEWaveBuffer(0x27);
+					return 1;
+				}
+			} else if (g_macroEditorRow == kMacroEditorRows) {
+				if (stepMenuAxis(input.horizontalAxis, g_macroEditorBottomCol, 3)) {
+					SokuLib::playSEWaveBuffer(0x27);
+					return 1;
+				}
+			}
+		}
+
+		if (g_macroEditorRow >= 0 && g_macroEditorRow < kMacroEditorRows) {
+			if (input.a == 1 || SokuLib::checkKeyOneshot(0x2C, false, false, false)) {
+				beginMacroCellInputCapture(MacroCellCaptureMode::Press);
+				return 1;
+			}
+			if (isConfigBindTriggered(kBindSlotMacroRelease, macroReleaseRawRising)) {
+				beginMacroCellInputCapture(MacroCellCaptureMode::Release);
+				return 1;
+			}
+			if (bsOrDelRising) {
+				const size_t frameIdx = static_cast<size_t>(
+					g_macroEditorPage * (kMacroEditorCols * kMacroEditorRows) +
+					g_macroEditorRow * kMacroEditorCols +
+					g_macroEditorCol);
+				clearMacroEditorCell(frameIdx);
+				return 1;
+			}
+		} else if (g_macroEditorRow == kMacroEditorRows) {
+			if (input.a == 1 || SokuLib::checkKeyOneshot(0x2C, false, false, false)) {
+				if (g_macroEditorBottomCol == 0) {
+					trimMacroEditorLeadingEmptyFrames();
+				} else if (g_macroEditorBottomCol == 1) {
+					beginMacroNameCapture();
+				} else {
+					createNewMacroFileInCurrentDir();
+				}
+				return 1;
+			}
+			if (g_macroEditorBottomCol == 1 && bsOrDelRising && !g_macroEditorNewNameBuf.empty()) {
+				g_macroEditorNewNameBuf.clear();
+				SokuLib::playSEWaveBuffer(0x29);
+				return 1;
+			}
+		}
+
+		if (input.b == 1 || SokuLib::checkKeyOneshot(1, false, false, false)) {
+			exitMacroEditor();
+			return 1;
+		}
+		return 1;
+	}
+
+	if (isConfigBindTriggered(kBindSlotPageRight, pageRightRawRising)) {
 		startPageSlide(1);
 		return 1;
 	}
-	if (isPageSwitchTriggered(kBindSlotPageLeft, pageLeftRawRising)) {
+	if (isConfigBindTriggered(kBindSlotPageLeft, pageLeftRawRising)) {
 		startPageSlide(-1);
 		return 1;
 	}
@@ -2816,6 +4179,15 @@ int __fastcall PracticeMenu_OnProcess(PracticeMenu *This)
 				}
 			} else if (itemSpec.macroFilePlayer >= 0) {
 				const int pIdx = (itemSpec.macroFilePlayer == 1) ? 1 : 0;
+				if (input.a == 1 || SokuLib::checkKeyOneshot(0x2C, false, false, false)) {
+					refreshActiveMacroFileListForPlayer(pIdx);
+					if (!g_selectedActiveMacroFileW[pIdx].empty()) {
+						enterMacroEditor(pIdx);
+						return 1;
+					}
+					SokuLib::playSEWaveBuffer(0x29);
+					return 1;
+				}
 				if (bsOrDelRising) {
 					g_activeMacroFileIdx[pIdx] = 0;
 					g_selectedActiveMacroFileW[pIdx].clear();
@@ -2883,6 +4255,39 @@ int __fastcall PracticeMenu_OnRender(PracticeMenu *This)
 
 	ensureDrawPrimitiveHooked();
 
+	if (g_macroEditorAnimating) {
+		const float t = static_cast<float>(g_macroEditorSlideFrame) / static_cast<float>(kSlideDurationFrames);
+		const float inv = 1.0f - t;
+		const float ease = 1.0f - inv * inv * inv;
+		if (g_macroEditorTargetOpen) {
+			const float macroOutY = -kScreenHeight * ease;
+			const float editorInY = kScreenHeight * (1.0f - ease);
+			renderTestPage(kTestPageIdxMacro, 0.0f, macroOutY);
+			renderMacroEditorPage(g_macroEditorPage, 0.0f, editorInY);
+		} else {
+			const float editorOutY = kScreenHeight * ease;
+			const float macroInY = -kScreenHeight * (1.0f - ease);
+			renderTestPage(kTestPageIdxMacro, 0.0f, macroInY);
+			renderMacroEditorPage(g_macroEditorPage, 0.0f, editorOutY);
+		}
+		return 1;
+	}
+
+	if (g_inMacroEditor) {
+		if (g_macroEditorHAnimating) {
+			const float t = static_cast<float>(g_macroEditorHSlideFrame) / static_cast<float>(kSlideDurationFrames);
+			const float inv = 1.0f - t;
+			const float ease = 1.0f - inv * inv * inv;
+			const float outOffsetX = -static_cast<float>(g_macroEditorHSlideDir) * kScreenWidth * ease;
+			const float inOffsetX = static_cast<float>(g_macroEditorHSlideDir) * kScreenWidth * (1.0f - ease);
+			renderMacroEditorPage(g_macroEditorPage, outOffsetX, 0.0f);
+			renderMacroEditorPage(g_macroEditorTargetPage, inOffsetX, 0.0f);
+			return 1;
+		}
+		renderMacroEditorPage(g_macroEditorPage, 0.0f, 0.0f);
+		return 1;
+	}
+
 	if (!g_isAnimating)
 		return renderPage(This, g_currentPage, 0.0f);
 
@@ -2917,6 +4322,7 @@ PracticeMenu *__fastcall PracticeMenu_OnDestruct(PracticeMenu *This, int, unsign
 		g_configBindPrevDown[i] = isKeyBindDown(g_configBinds[i]);
 	g_frameStepPaused = false;
 	g_lastPracticeMenuPtr = nullptr;
+	g_macroProfileProbeInit = false;
 	unloadAssets();
 	resetTransientSlideState();
 	g_airTechRolled = false;
@@ -5971,6 +7377,7 @@ void pollPracticeHotkeys()
 		g_configBindPrevDown[kBindSlotResetPos]    = isKeyBindDown(g_configBinds[kBindSlotResetPos]);
 		g_configBindPrevDown[kBindSlotMacroPlay1P] = isKeyBindDown(g_configBinds[kBindSlotMacroPlay1P]);
 		g_configBindPrevDown[kBindSlotMacroPlay2P] = isKeyBindDown(g_configBinds[kBindSlotMacroPlay2P]);
+		g_configBindPrevDown[kBindSlotMacroRelease] = isKeyBindDown(g_configBinds[kBindSlotMacroRelease]);
 		g_configBindPrevDown[kBindSlotSaveScene]   = isKeyBindDown(g_configBinds[kBindSlotSaveScene]);
 		return;
 	}
@@ -7304,6 +8711,9 @@ void createDefaultIniFileIfMissing()
 		"MacroPlayDevice=0\r\n"
 		"MacroPlayPad=0\r\n"
 		"MacroPlayCode=0\r\n"
+		"MacroReleaseDevice=3\r\n"
+		"MacroReleasePad=0\r\n"
+		"MacroReleaseCode=3\r\n"
 		"SaveSceneDevice=0\r\n"
 		"SaveScenePad=0\r\n"
 		"SaveSceneCode=0\r\n";
@@ -7355,7 +8765,7 @@ void loadSettings(HMODULE hMyModule)
 			g_configBinds[slot] = {BindDevice::Keyboard, 0, code};
 		} else if (dev == static_cast<int>(BindDevice::Gamepad) && pad >= 0 && pad < 8 && code >= 0 && code < 32) {
 			g_configBinds[slot] = {BindDevice::Gamepad, pad, code};
-		} else if (dev == static_cast<int>(BindDevice::GameButton) && (code == 5 || code == 6)) {
+		} else if (dev == static_cast<int>(BindDevice::GameButton) && (code >= 1 && code <= 6)) {
 			g_configBinds[slot] = {BindDevice::GameButton, 0, code};
 		} else {
 			g_configBinds[slot] = KeyBind{};
