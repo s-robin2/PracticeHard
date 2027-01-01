@@ -5,7 +5,7 @@
 ## ダウンロード
 
 - **DLL 単体（最新版）**: [PracticeHard.dll](https://github.com/s-robin2/PracticeHard/releases/latest/download/PracticeHard.dll)
-- **ソースコード一式 ZIP（最新版）**: [PracticeHard_src.zip](https://github.com/s-robin2/PracticeHard/releases/latest/download/PracticeHard_src.zip)
+- **ソースコード一式 ZIP（最新版）**: [Source code (ZIP)](https://github.com/s-robin2/PracticeHard/archive/refs/heads/main.zip)
 - **過去のバージョン一覧**: [Releases](https://github.com/s-robin2/PracticeHard/releases)
 
 ## 導入方法
