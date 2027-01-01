@@ -71,9 +71,10 @@ constexpr size_t kVtblIdxDrawPrimitiveUP = 83;
 // Shift-JIS (CP932) encoded strings for th123's internal GDI text renderer
 // Page 1 title: Guard / Wakeup / Gauge
 constexpr const char kPage1TitleShiftJIS[] = "\x83\x4B\x81\x5B\x83\x68\x81\x45\x8B\x4E\x82\xAB\x8F\xE3\x82\xAA\x82\xE8\x81\x45\x83\x51\x81\x5B\x83\x57";
-// Page 4 title: BE/SysCard | Page 5 title: Reversal | Page 6 title: Settings | Page 7 title: Key Config
+// Page 4 title: BE/SysCard | Page 5 title: Reversal | Page 6 title: Macro | Page 7 title: Settings | Page 8 title: Key Config
 constexpr const char kBeSysCardTitleShiftJIS[] = "\x89\xF1\x94\xF0\x8C\x8B\x8A\x45\x81\x45\x83\x56\x83\x58\x83\x65\x83\x80\x83\x4A\x81\x5B\x83\x68";
 constexpr const char kReversalTitleShiftJIS[]  = "\x83\x8A\x83\x6F\x81\x5B\x83\x54\x83\x8B";
+constexpr const char kMacroTitleShiftJIS[]     = "\x83\x7D\x83\x4E\x83\x8D";
 constexpr const char kSettingsTitleShiftJIS[]  = "\x90\xDD\x92\xE8";
 constexpr const char kKeyConfigTitleShiftJIS[] = "\x83\x4C\x81\x5B\x83\x52\x83\x93\x83\x74\x83\x42\x83\x4F";
 // Reversal menu labels & options
@@ -85,7 +86,13 @@ constexpr const char kTriggerGuardProbShiftJIS[]   = "\x94\xAD\x93\xAE\x8A\x6D\x
 constexpr const char kActionOverwriteShiftJIS[]   = "\x8D\x73\x93\xAE\x8F\xE3\x8F\x91\x82\xAB";
 constexpr const char kMacroOptionShiftJIS[]       = "\x83\x7D\x83\x4E\x83\x8D";
 constexpr const char kRandomMacroOptionShiftJIS[] = "\x83\x89\x83\x93\x83\x5F\x83\x80\x83\x7D\x83\x4E\x83\x8D";
-constexpr const char kMacroRefFolderShiftJIS[]    = "\x83\x7D\x83\x4E\x83\x8D\x8E\x51\x8F\xC6\x83\x74\x83\x48\x83\x8B\x83\x5F";
+constexpr const char kMacroRefFolder1PShiftJIS[]       = "\x31\x50\x83\x7D\x83\x4E\x83\x8D\x8E\x51\x8F\xC6\x83\x74\x83\x48\x83\x8B\x83\x5F";
+constexpr const char kMacroRefFolder2PShiftJIS[]       = "\x32\x50\x83\x7D\x83\x4E\x83\x8D\x8E\x51\x8F\xC6\x83\x74\x83\x48\x83\x8B\x83\x5F";
+constexpr const char kRandomMacroRefFolder1PShiftJIS[] = "\x31\x50\x83\x89\x83\x93\x83\x5F\x83\x80\x83\x7D\x83\x4E\x83\x8D\x8E\x51\x8F\xC6\x83\x74\x83\x48\x83\x8B\x83\x5F";
+constexpr const char kRandomMacroRefFolder2PShiftJIS[] = "\x32\x50\x83\x89\x83\x93\x83\x5F\x83\x80\x83\x7D\x83\x4E\x83\x8D\x8E\x51\x8F\xC6\x83\x74\x83\x48\x83\x8B\x83\x5F";
+constexpr const char kActiveMacro1PShiftJIS[]          = "\x31\x50\x8E\x67\x97\x70\x83\x7D\x83\x4E\x83\x8D";
+constexpr const char kActiveMacro2PShiftJIS[]          = "\x32\x50\x8E\x67\x97\x70\x83\x7D\x83\x4E\x83\x8D";
+constexpr const char kMacroFolder1PCharShiftJIS[] = "\x31\x50\x83\x4C\x83\x83\x83\x89";
 constexpr const char kMacroFolder2PCharShiftJIS[] = "\x32\x50\x83\x4C\x83\x83\x83\x89";
 constexpr const char kWhileGuardingShiftJIS[]     = "\x83\x4B\x81\x5B\x83\x68\x92\x86";
 constexpr const char kWhileAirGuardingShiftJIS[]  = "\x8B\xF3\x92\x86\x83\x4B\x81\x5B\x83\x68\x92\x86";
@@ -140,9 +147,11 @@ constexpr const char kPageLeftBindShiftJIS[]  = "\x83\x79\x81\x5B\x83\x57\x90\xD
 constexpr const char kPageRightBindShiftJIS[] = "\x83\x79\x81\x5B\x83\x57\x90\xD8\x91\xD6\x81\x69\x89\x45\x81\x6A";
 constexpr const char kTimeStopBindShiftJIS[]  = "\x8E\x9E\x8A\xD4\x92\xE2\x8E\x7E";
 constexpr const char kFrameStepBindShiftJIS[] = "\x83\x52\x83\x7D\x91\x97\x82\xE8";
+constexpr const char kRecord1PBindShiftJIS[]  = "\x31\x50\x91\x80\x8D\xEC\x98\x5E\x89\xE6\x2F\x92\xE2\x8E\x7E";
 constexpr const char kControl2PBindShiftJIS[] = "\x32\x50\x91\x80\x8D\xEC\x90\xD8\x91\xD6\x81\x45\x98\x5E\x89\xE6";
 constexpr const char kResetPosBindShiftJIS[]  = "\x8F\x89\x8A\xFA\x88\xCA\x92\x75\x83\x8A\x83\x5A\x83\x62\x83\x67";
-constexpr const char kMacroPlayBindShiftJIS[] = "\x83\x7D\x83\x4E\x83\x8D\x8E\xC0\x8D\x73";
+constexpr const char kMacroPlay1PBindShiftJIS[] = "\x31\x50\x83\x7D\x83\x4E\x83\x8D\x8E\xC0\x8D\x73";
+constexpr const char kMacroPlay2PBindShiftJIS[] = "\x32\x50\x83\x7D\x83\x4E\x83\x8D\x8E\xC0\x8D\x73";
 constexpr const char kSaveSceneBindShiftJIS[] = "\x83\x56\x81\x5B\x83\x93\x95\xDB\x91\xB6";
 constexpr const char kAutoRecoverHpShiftJIS[] = "\x48\x50\x82\xCC\x8E\xA9\x93\xAE\x89\xF1\x95\x9C";
 constexpr const char kHp1PShiftJIS[]          = "1PHP";
@@ -161,6 +170,7 @@ constexpr const char kHitLabelShiftJIS[]      = "\x83\x71\x83\x62\x83\x67";
 constexpr const char kGuardLabelShiftJIS[]    = "\x83\x4B\x81\x5B\x83\x68";
 constexpr const char kGuardGapLabelShiftJIS[] = "\x8C\x84\x8A\xD4";
 constexpr const char kWaitingInputShiftJIS[]  = "\x93\xFC\x97\xCD\x91\xD2\x82\xBF\x2E\x2E\x2E";
+constexpr const char kHud1PRecordShiftJIS[]   = "\x31\x50\x98\x5E\x89\xE6\x92\x86";
 constexpr const char kHud2PActiveShiftJIS[]   = "\x32\x50\x91\x80\x8D\xEC\x92\x86";
 constexpr const char kHud2PRecordShiftJIS[]   = "\x32\x50\x98\x5E\x89\xE6\x92\x86";
 constexpr const char kKeyBindHintShiftJIS[]   = "\x5A\x2F\x31\x3A\x93\x6F\x98\x5E\x20\x20\x42\x53\x3A\x89\xF0\x8F\x9C\x20\x20\x45\x73\x63\x3A\x8E\xE6\x8F\xC1";
@@ -511,12 +521,13 @@ constexpr const char *kAfterGuardSlotOptionsShiftJIS[] = {
 
 constexpr float kScreenWidth = 640.0f;
 constexpr int kSlideDurationFrames = 14;
-constexpr int kTestPageCount = 7;
-constexpr int kPageCount = 1 + kTestPageCount; // 0: Practice, 1: Guard/Wakeup, 2: 1P Char, 3: 2P Char, 4: BE/SysCard, 5: Reversal, 6: Settings, 7: Key Config
+constexpr int kTestPageCount = 8;
+constexpr int kPageCount = 1 + kTestPageCount; // 0: Practice, 1: Guard/Wakeup, 2: 1P Char, 3: 2P Char, 4: BE/SysCard, 5: Reversal, 6: Macro, 7: Settings, 8: Key Config
 constexpr int kTestPageIdxBeSysCard  = 3;
 constexpr int kTestPageIdxReversal   = 4;
-constexpr int kTestPageIdxSettings   = 5;
-constexpr int kTestPageIdxKeyConfig  = 6;
+constexpr int kTestPageIdxMacro      = 5;
+constexpr int kTestPageIdxSettings   = 6;
+constexpr int kTestPageIdxKeyConfig  = 7;
 constexpr int kMaxMenuCount = 20;
 
 // Layout on 640x480 logical screen
@@ -586,11 +597,12 @@ struct MenuItemSpec {
 	bool isKeyBind;        // true for interactive key/button registration item
 	int numInputSlot;      // -1 = none, >= 0 = interactive numeric keyboard input slot
 	bool isCheckOnly = false; // true for checkbox-only toggle items without right-hand value
-	bool isMacroFolderSelect = false; // true for dynamic PracticeHard subfolder selector
+	int macroFolderPlayer = -1; // -1 = none, 0 = 1P folder selector, 1 = 2P folder selector
+	int macroFilePlayer = -1;   // -1 = none, 0 = 1P .mcr file selector, 1 = 2P .mcr file selector
 
 	int count() const
 	{
-		if (isKeyBind || numInputSlot >= 0 || isCheckOnly || isMacroFolderSelect)
+		if (isKeyBind || numInputSlot >= 0 || isCheckOnly || macroFolderPlayer >= 0 || macroFilePlayer >= 0)
 			return 1;
 		return optionsSjis ? optionCount : (maxVal - minVal + 1);
 	}
@@ -648,12 +660,17 @@ constexpr MenuItemSpec makeNumInputItem(const char *labelSjis, int slot)
 
 constexpr MenuItemSpec makeCheckboxItem(const char *labelSjis, bool defaultChecked = true)
 {
-	return {labelSjis, nullptr, 0, 0, 0, 0, true, defaultChecked, -1, -1, false, CharBuffKind::None, false, -1, true, false};
+	return {labelSjis, nullptr, 0, 0, 0, 0, true, defaultChecked, -1, -1, false, CharBuffKind::None, false, -1, true, -1, -1};
 }
 
-constexpr MenuItemSpec makeMacroFolderItem(const char *labelSjis)
+constexpr MenuItemSpec makeMacroFolderItem(const char *labelSjis, int playerIdx)
 {
-	return {labelSjis, nullptr, 0, 0, 0, 0, false, false, -1, -1, false, CharBuffKind::None, false, -1, false, true};
+	return {labelSjis, nullptr, 0, 0, 0, 0, false, false, -1, -1, false, CharBuffKind::None, false, -1, false, playerIdx, -1};
+}
+
+constexpr MenuItemSpec makeMacroFileItem(const char *labelSjis, int playerIdx)
+{
+	return {labelSjis, nullptr, 0, 0, 0, 0, false, false, -1, -1, false, CharBuffKind::None, false, -1, false, -1, playerIdx};
 }
 
 enum NumInputSlot : int {
@@ -722,8 +739,29 @@ constexpr MenuPageSpec kReversalPageSpec = {
 	}}
 };
 
+enum MacroFolderSlot : int {
+	kMacroFolderSlot1P = 0,
+	kMacroFolderSlot2P = 1,
+	kMacroFolderSlot1PRandom = 2,
+	kMacroFolderSlot2PRandom = 3,
+	kMacroFolderSlotCount = 4,
+};
+
+constexpr MenuPageSpec kMacroPageSpec = {
+	7,
+	{{
+		makeMacroFolderItem(kRandomMacroRefFolder1PShiftJIS, kMacroFolderSlot1PRandom),
+		makeMacroFolderItem(kMacroRefFolder1PShiftJIS, kMacroFolderSlot1P),
+		makeMacroFileItem(kActiveMacro1PShiftJIS, 0),
+		makeMacroFolderItem(kRandomMacroRefFolder2PShiftJIS, kMacroFolderSlot2PRandom),
+		makeMacroFolderItem(kMacroRefFolder2PShiftJIS, kMacroFolderSlot2P),
+		makeMacroFileItem(kActiveMacro2PShiftJIS, 1),
+		makeOptionsItem(kSkipMacroWaitShiftJIS, kOnOffOptionsShiftJIS, 2, 0),
+	}}
+};
+
 constexpr MenuPageSpec kSettingsPageSpec = {
-	14,
+	12,
 	{{
 		makeNumInputItem(kInitPos1PShiftJIS, kNumInputInitPos1P),
 		makeNumInputItem(kInitPos2PShiftJIS, kNumInputInitPos2P),
@@ -737,21 +775,21 @@ constexpr MenuPageSpec kSettingsPageSpec = {
 		makeOptionsItem(kFrameAdvCountMoveShiftJIS, kOnOffOptionsShiftJIS, 2, 1),
 		makeOptionsItem(kFrameAdvSpellShiftJIS, kOnOffOptionsShiftJIS, 2, 0),
 		makeOptionsItem(kShowKeyLogShiftJIS, kOnOffOptionsShiftJIS, 2, 0),
-		makeMacroFolderItem(kMacroRefFolderShiftJIS),
-		makeOptionsItem(kSkipMacroWaitShiftJIS, kOnOffOptionsShiftJIS, 2, 0),
 	}}
 };
 
 constexpr MenuPageSpec kKeyConfigPageSpec = {
-	8,
+	10,
 	{{
 		makeKeyBindItem(kPageLeftBindShiftJIS),
 		makeKeyBindItem(kPageRightBindShiftJIS),
 		makeKeyBindItem(kTimeStopBindShiftJIS),
 		makeKeyBindItem(kFrameStepBindShiftJIS),
+		makeKeyBindItem(kRecord1PBindShiftJIS),
 		makeKeyBindItem(kControl2PBindShiftJIS),
 		makeKeyBindItem(kResetPosBindShiftJIS),
-		makeKeyBindItem(kMacroPlayBindShiftJIS),
+		makeKeyBindItem(kMacroPlay1PBindShiftJIS),
+		makeKeyBindItem(kMacroPlay2PBindShiftJIS),
 		makeKeyBindItem(kSaveSceneBindShiftJIS),
 	}}
 };
@@ -895,17 +933,19 @@ bool g_isAnimating = false;
 int g_lastPracticeMenuRow = 0;
 PracticeMenu *g_lastPracticeMenuPtr = nullptr;
 
-// Config keybinds (0 = Page Left, 1 = Page Right, 2 = Time Stop, 3 = Frame Step, 4 = 2P toggle/record, 5 = Reset initial pos, 6 = Execute macro, 7 = Save scene)
+// Config keybinds
 enum ConfigBindSlot : int {
 	kBindSlotPageLeft = 0,
 	kBindSlotPageRight = 1,
 	kBindSlotTimeStop = 2,
 	kBindSlotFrameStep = 3,
-	kBindSlotControl2P = 4,
-	kBindSlotResetPos = 5,
-	kBindSlotMacroPlay = 6,
-	kBindSlotSaveScene = 7,
-	kConfigBindCount = 8,
+	kBindSlotRecord1P = 4,
+	kBindSlotControl2P = 5,
+	kBindSlotResetPos = 6,
+	kBindSlotMacroPlay1P = 7,
+	kBindSlotMacroPlay2P = 8,
+	kBindSlotSaveScene = 9,
+	kConfigBindCount = 10,
 };
 constexpr int kGuardAutoRecoverHpIdx = 3;
 constexpr int kSettingsShowHitboxesIdx = 2;
@@ -918,8 +958,7 @@ constexpr int kSettingsFrameAdvWakeupStartIdx = 8;
 constexpr int kSettingsCountMoveInFrameAdvIdx = 9;
 constexpr int kSettingsSpellFrameAdvIdx = 10;
 constexpr int kSettingsShowKeyLogIdx = 11;
-constexpr int kSettingsMacroFolderIdx = 12;
-constexpr int kSettingsSkipMacroWaitIdx = 13;
+constexpr int kMacroSkipWaitIdx = 6;
 
 struct ConfigBindIniSpec {
 	const char *devKey;
@@ -928,14 +967,16 @@ struct ConfigBindIniSpec {
 	KeyBind defaultBind;
 };
 constexpr std::array<ConfigBindIniSpec, kConfigBindCount> kConfigBindIniTable = {{
-	{"PageLeftDevice",  "PageLeftPad",  "PageLeftCode",  {BindDevice::GameButton, 0, 5}},
-	{"PageRightDevice", "PageRightPad", "PageRightCode", {BindDevice::GameButton, 0, 6}},
-	{"TimeStopDevice",  "TimeStopPad",  "TimeStopCode",  {BindDevice::Keyboard, 0, 0x57}},
-	{"FrameStepDevice", "FrameStepPad", "FrameStepCode", {BindDevice::Keyboard, 0, 0x58}},
-	{"Control2PDevice", "Control2PPad", "Control2PCode", {}},
-	{"ResetPosDevice",  "ResetPosPad",  "ResetPosCode",  {}},
-	{"MacroPlayDevice", "MacroPlayPad", "MacroPlayCode", {}},
-	{"SaveSceneDevice", "SaveScenePad", "SaveSceneCode", {}},
+	{"PageLeftDevice",    "PageLeftPad",    "PageLeftCode",    {BindDevice::GameButton, 0, 5}},
+	{"PageRightDevice",   "PageRightPad",   "PageRightCode",   {BindDevice::GameButton, 0, 6}},
+	{"TimeStopDevice",    "TimeStopPad",    "TimeStopCode",    {BindDevice::Keyboard, 0, 0x57}},
+	{"FrameStepDevice",   "FrameStepPad",   "FrameStepCode",   {BindDevice::Keyboard, 0, 0x58}},
+	{"Record1PDevice",    "Record1PPad",    "Record1PCode",    {}},
+	{"Control2PDevice",   "Control2PPad",   "Control2PCode",   {}},
+	{"ResetPosDevice",    "ResetPosPad",    "ResetPosCode",    {}},
+	{"MacroPlay1PDevice", "MacroPlay1PPad", "MacroPlay1PCode", {}},
+	{"MacroPlayDevice",   "MacroPlayPad",   "MacroPlayCode",   {}},
+	{"SaveSceneDevice",   "SaveScenePad",   "SaveSceneCode",   {}},
 }};
 
 std::array<KeyBind, kConfigBindCount> g_configBinds = {{
@@ -943,6 +984,8 @@ std::array<KeyBind, kConfigBindCount> g_configBinds = {{
 	{BindDevice::GameButton, 0, 6},
 	{BindDevice::Keyboard, 0, 0x57},
 	{BindDevice::Keyboard, 0, 0x58},
+	{},
+	{},
 	{},
 	{},
 	{},
@@ -1000,7 +1043,20 @@ void resetMacroRecording()
 	g_macroRecPrevState = MacroInputState{};
 }
 
-// Macro playback state (driven in P2_ReadInputs)
+// 1P macro recording state (driven in P1_ReadInputs)
+bool g_record1PActive = false;
+std::vector<std::string> g_p1MacroRecTokens;
+int g_p1MacroRecIdleFrames = 0;
+MacroInputState g_p1MacroRecPrevState{};
+
+void reset1PMacroRecording()
+{
+	g_p1MacroRecTokens.clear();
+	g_p1MacroRecIdleFrames = 0;
+	g_p1MacroRecPrevState = MacroInputState{};
+}
+
+// 2P macro playback state (driven in P2_ReadInputs)
 std::vector<MacroInputState> g_macroPlayFrames;
 size_t g_macroPlayIndex = 0;
 bool g_macroPlaying = false;
@@ -1013,9 +1069,24 @@ void stopMacroPlayback()
 	g_macroPlayFrames.clear();
 	g_macroPlayInputState = SokuLib::KeyInput{};
 }
+
+// 1P macro playback state (driven in P1_ReadInputs)
+std::vector<MacroInputState> g_p1MacroPlayFrames;
+size_t g_p1MacroPlayIndex = 0;
+bool g_p1MacroPlaying = false;
+SokuLib::KeyInput g_p1MacroPlayInputState{};
+
+void stop1PMacroPlayback()
+{
+	g_p1MacroPlaying = false;
+	g_p1MacroPlayIndex = 0;
+	g_p1MacroPlayFrames.clear();
+	g_p1MacroPlayInputState = SokuLib::KeyInput{};
+}
 std::array<bool, kConfigBindCount> g_configBindPrevDown{};
 bool g_frameStepPaused = false;
 bool g_suppressP1InputThisCall = false;
+bool g_injectP1MacroInputThisCall = false;
 bool g_p1InputSaved = false;
 SokuLib::KeyInput g_savedP1KmInput{};
 SokuLib::KeyInput g_redirected2PInput{};
@@ -1031,6 +1102,7 @@ struct TestPageState {
 TestPageState g_guardPageState;
 TestPageState g_beSysCardPageState;
 TestPageState g_reversalPageState;
+TestPageState g_macroPageState;
 TestPageState g_settingsPageState;
 TestPageState g_keyConfigPageState;
 std::array<std::array<TestPageState, kCharacterNamesShiftJIS.size()>, 2> g_charPageStates;
@@ -1043,7 +1115,7 @@ SokuLib::SWRFont g_compactMenuFont;
 SokuLib::SWRFont g_hintFont;
 
 std::array<CachedTextSprite, kTestPageCount> g_titleSprites;
-std::array<int, kTestPageCount> g_titleBaseX = {kPanelX + 140, kPanelX + 140, kPanelX + 140, kPanelX + 140, kPanelX + 140, kPanelX + 140, kPanelX + 140};
+std::array<int, kTestPageCount> g_titleBaseX = {kPanelX + 140, kPanelX + 140, kPanelX + 140, kPanelX + 140, kPanelX + 140, kPanelX + 140, kPanelX + 140, kPanelX + 140};
 std::unordered_map<std::string, CachedTextSprite> g_labelCache;
 std::unordered_map<std::string, CachedTextSprite> g_valueCache;
 SokuLib::DrawUtils::Sprite g_hintSprite;
@@ -1064,6 +1136,7 @@ SokuLib::SWRFont g_hudKeyLogFont;
 constexpr size_t kMaxFrameAdvHistory = 5;
 constexpr size_t kMaxKeyLogHistory = 13;
 constexpr int kKeyLogButtonCount = 6;
+CachedTextSprite g_hud1PRecSprite;
 CachedTextSprite g_hud2PSprite;
 CachedTextSprite g_hud2PRecSprite;
 std::array<CachedTextSprite, kMaxFrameAdvHistory> g_hudFrameAdvSprites;
@@ -1188,14 +1261,24 @@ void resetFrameAdvTracker(bool clearResult)
 char g_iniPath[1024 + MAX_PATH] = "";
 std::wstring g_moduleDirW;
 struct RandomMacroFolderEntry {
-	std::wstring folderNameW; // empty = current 2P character folder ("2Pキャラ")
+	std::wstring folderNameW; // empty = current 1P/2P character folder
 	std::string labelSjis;
 };
-std::vector<RandomMacroFolderEntry> g_randomMacroFolders;
-int g_randomMacroFolderIdx = 0;
-std::wstring g_selectedRandomMacroFolderW;
-void refreshRandomMacroFolderList();
-std::string getSelectedRandomMacroFolderSjis();
+std::array<std::vector<RandomMacroFolderEntry>, kMacroFolderSlotCount> g_macroFolders;
+std::array<int, kMacroFolderSlotCount> g_macroFolderIdx = {0, 0, 0, 0};
+std::array<std::wstring, kMacroFolderSlotCount> g_selectedMacroFolderW;
+struct ActiveMacroFileEntry {
+	std::wstring fileNameW; // empty = None (fallback to character macro.mcr)
+	std::string labelSjis;
+};
+std::array<std::vector<ActiveMacroFileEntry>, 2> g_activeMacroFiles;
+std::array<int, 2> g_activeMacroFileIdx = {0, 0};
+std::array<std::wstring, 2> g_selectedActiveMacroFileW;
+std::array<std::wstring, 2> g_activeMacroListDirW;
+void refreshMacroFolderListForSlot(int slot);
+std::string getSelectedMacroFolderSjis(int slot);
+void refreshActiveMacroFileListForPlayer(int playerIdx);
+std::string getSelectedActiveMacroFileSjis(int playerIdx);
 char g_configuredFontName[0x100] = "";
 int g_menuFontSize = 15;
 bool g_switchOnAnyRow = false;
@@ -1686,7 +1769,7 @@ bool isShowKeyLogEnabled()
 
 bool isSkipMacroLeadingWaitEnabled()
 {
-	return g_settingsPageState.values[kSettingsSkipMacroWaitIdx] != 0;
+	return g_macroPageState.values[kMacroSkipWaitIdx] != 0;
 }
 
 bool isFrameAdvKindEnabled(FrameAdvKind kind)
@@ -1928,6 +2011,8 @@ const MenuPageSpec &getTestPageSpec(int testPageIdx)
 		return kBeSysCardPageSpec;
 	if (testPageIdx == kTestPageIdxReversal)
 		return kReversalPageSpec;
+	if (testPageIdx == kTestPageIdxMacro)
+		return kMacroPageSpec;
 	if (testPageIdx == kTestPageIdxSettings)
 		return kSettingsPageSpec;
 	if (testPageIdx == kTestPageIdxKeyConfig)
@@ -1954,6 +2039,8 @@ TestPageState &getTestPageState(int testPageIdx)
 		return g_beSysCardPageState;
 	if (testPageIdx == kTestPageIdxReversal)
 		return g_reversalPageState;
+	if (testPageIdx == kTestPageIdxMacro)
+		return g_macroPageState;
 	if (testPageIdx == kTestPageIdxSettings)
 		return g_settingsPageState;
 	if (testPageIdx == kTestPageIdxKeyConfig)
@@ -1971,6 +2058,8 @@ std::string getPageTitleText(int testPageIdx)
 		return kBeSysCardTitleShiftJIS;
 	if (testPageIdx == kTestPageIdxReversal)
 		return kReversalTitleShiftJIS;
+	if (testPageIdx == kTestPageIdxMacro)
+		return kMacroTitleShiftJIS;
 	if (testPageIdx == kTestPageIdxSettings)
 		return kSettingsTitleShiftJIS;
 	if (testPageIdx == kTestPageIdxKeyConfig)
@@ -1992,6 +2081,7 @@ void initDefaultPageValues()
 	initStateFromSpec(g_guardPageState, kGuardWakeupPageSpec);
 	initStateFromSpec(g_beSysCardPageState, kBeSysCardPageSpec);
 	initStateFromSpec(g_reversalPageState, kReversalPageSpec);
+	initStateFromSpec(g_macroPageState, kMacroPageSpec);
 	initStateFromSpec(g_settingsPageState, kSettingsPageSpec);
 	initStateFromSpec(g_keyConfigPageState, kKeyConfigPageSpec);
 	for (int p = 0; p < 2; ++p) {
@@ -2054,9 +2144,13 @@ void loadAssets()
 		for (int i = 0; i < specPage.itemCount; ++i) {
 			const auto &spec = specPage.items[i];
 			const std::string labelText = getItemLabelText(spec, i);
-			const bool useCompact = (labelText == kFrameAdvCountMoveShiftJIS || labelText == kSkipMacroWaitShiftJIS);
+			const bool useCompact = (
+				labelText == kFrameAdvCountMoveShiftJIS ||
+				labelText == kSkipMacroWaitShiftJIS ||
+				labelText == kRandomMacroRefFolder1PShiftJIS ||
+				labelText == kRandomMacroRefFolder2PShiftJIS);
 			getOrCreateCachedText(g_labelCache, labelText, useCompact ? g_compactMenuFont : g_menuFont, kLabelTexW, kLabelTexH);
-			if (spec.isKeyBind || spec.numInputSlot >= 0 || spec.isCheckOnly || spec.isMacroFolderSelect)
+			if (spec.isKeyBind || spec.numInputSlot >= 0 || spec.isCheckOnly || spec.macroFolderPlayer >= 0 || spec.macroFilePlayer >= 0)
 				continue;
 			const int optCount = spec.count();
 			for (int v = 0; v < optCount; ++v) {
@@ -2102,6 +2196,8 @@ void unloadHudAssets()
 {
 	if (!g_hudAssetsLoaded)
 		return;
+	g_hud1PRecSprite.sprite.texture.destroy();
+	g_hud1PRecSprite.width = 0;
 	g_hud2PSprite.sprite.texture.destroy();
 	g_hud2PSprite.width = 0;
 	g_hud2PRecSprite.sprite.texture.destroy();
@@ -2140,6 +2236,10 @@ void ensureHudAssetsLoaded()
 	initMenuFont(g_hudFont, fontFace, 16, weight, 255, 240, 235, 190, 120, 90, 2);
 	initMenuFont(g_hudAdvFont, fontFace, 16, weight, 255, 235, 255, 235, 255, 235, 2);
 	initMenuFont(g_hudKeyLogFont, fontFace, 13, weight, 255, 245, 255, 245, 255, 245, 1);
+	SokuLib::Vector2<int> rec1Size{0, 0};
+	if (createTextSprite(g_hud1PRecSprite.sprite, kHud1PRecordShiftJIS, g_hudFont, 128, 28, &rec1Size)) {
+		g_hud1PRecSprite.width = (rec1Size.x > 0 && rec1Size.x < 128) ? rec1Size.x : 76;
+	}
 	SokuLib::Vector2<int> realSize{0, 0};
 	if (createTextSprite(g_hud2PSprite.sprite, kHud2PActiveShiftJIS, g_hudFont, 128, 28, &realSize)) {
 		g_hud2PSprite.width = (realSize.x > 0 && realSize.x < 128) ? realSize.x : 76;
@@ -2221,7 +2321,10 @@ void ensurePracticeMenuCursorRestored(PracticeMenu *This)
 	if (!This || This == g_lastPracticeMenuPtr)
 		return;
 	g_lastPracticeMenuPtr = This;
-	refreshRandomMacroFolderList();
+	for (int s = 0; s < kMacroFolderSlotCount; ++s)
+		refreshMacroFolderListForSlot(s);
+	refreshActiveMacroFileListForPlayer(0);
+	refreshActiveMacroFileListForPlayer(1);
 	g_configBindPrevDown[kBindSlotPageLeft] = isKeyBindDown(g_configBinds[kBindSlotPageLeft]);
 	g_configBindPrevDown[kBindSlotPageRight] = isKeyBindDown(g_configBinds[kBindSlotPageRight]);
 	if (g_lastPracticeMenuRow > 0 && g_lastPracticeMenuRow <= 7) {
@@ -2315,7 +2418,7 @@ void renderTestPage(int testPageIdx, float offsetX)
 		hintY = 368;
 	}
 
-	const bool isConfigPage = (testPageIdx == kTestPageIdxSettings || testPageIdx == kTestPageIdxKeyConfig);
+	const bool isConfigPage = (testPageIdx == kTestPageIdxMacro || testPageIdx == kTestPageIdxSettings || testPageIdx == kTestPageIdxKeyConfig);
 	const bool charCheckboxLayout = pageHasCheckbox && !isConfigPage;
 	const int labelX = charCheckboxLayout ? 166 : (isConfigPage ? 148 : kRowLabelX);
 	const int valueCenterX = charCheckboxLayout ? 456 : (isConfigPage ? 446 : kRowValueCenterX);
@@ -2368,7 +2471,11 @@ void renderTestPage(int testPageIdx, float offsetX)
 		const std::string labelKey = getItemLabelText(itemSpec, i);
 		auto labelIt = g_labelCache.find(labelKey);
 		if (labelIt != g_labelCache.end() && labelIt->second.sprite.texture.hasTexture()) {
-			const bool useCompactLabel = (labelKey == kFrameAdvCountMoveShiftJIS || labelKey == kSkipMacroWaitShiftJIS);
+			const bool useCompactLabel = (
+				labelKey == kFrameAdvCountMoveShiftJIS ||
+				labelKey == kSkipMacroWaitShiftJIS ||
+				labelKey == kRandomMacroRefFolder1PShiftJIS ||
+				labelKey == kRandomMacroRefFolder2PShiftJIS);
 			const int labelYOffset = (useCompactLabel && g_menuFontSize > 12) ? 2 : 0;
 			labelIt->second.sprite.tint = rowTint;
 			labelIt->second.sprite.setPosition({rowLabelX + dx, rowY + labelYOffset});
@@ -2394,11 +2501,13 @@ void renderTestPage(int testPageIdx, float offsetX)
 				valEntry.sprite.setPosition({valX, rowY});
 				valEntry.sprite.draw();
 			}
-		} else if (itemSpec.isMacroFolderSelect) {
-			const std::string folderText = getSelectedRandomMacroFolderSjis();
-			const bool useCompact = (folderText.size() > 22);
+		} else if (itemSpec.macroFolderPlayer >= 0 || itemSpec.macroFilePlayer >= 0) {
+			const std::string dynText = (itemSpec.macroFolderPlayer >= 0)
+				? getSelectedMacroFolderSjis(itemSpec.macroFolderPlayer)
+				: getSelectedActiveMacroFileSjis(itemSpec.macroFilePlayer);
+			const bool useCompact = (dynText.size() > 22);
 			auto &drawEntry = getOrCreateCachedText(
-				g_valueCache, folderText, useCompact ? g_compactMenuFont : g_menuFont, kValueTexW, kValueTexH);
+				g_valueCache, dynText, useCompact ? g_compactMenuFont : g_menuFont, kValueTexW, kValueTexH);
 			if (drawEntry.sprite.texture.hasTexture()) {
 				valW = drawEntry.width;
 				const int valX = valueCenterX - valW / 2 + dx;
@@ -2610,12 +2719,24 @@ int __fastcall PracticeMenu_OnProcess(PracticeMenu *This)
 						SokuLib::playSEWaveBuffer(0x28);
 						return 1;
 					}
-				} else if (itemSpec.isMacroFolderSelect) {
-					if (g_randomMacroFolders.empty())
-						refreshRandomMacroFolderList();
-					const int folderCount = static_cast<int>(g_randomMacroFolders.size());
-					if (folderCount > 0 && stepMenuAxis(input.horizontalAxis, g_randomMacroFolderIdx, folderCount)) {
-						g_selectedRandomMacroFolderW = g_randomMacroFolders[static_cast<size_t>(g_randomMacroFolderIdx)].folderNameW;
+				} else if (itemSpec.macroFolderPlayer >= 0) {
+					const int slot = (itemSpec.macroFolderPlayer < kMacroFolderSlotCount) ? itemSpec.macroFolderPlayer : 0;
+					if (g_macroFolders[slot].empty())
+						refreshMacroFolderListForSlot(slot);
+					const int folderCount = static_cast<int>(g_macroFolders[slot].size());
+					if (folderCount > 0 && stepMenuAxis(input.horizontalAxis, g_macroFolderIdx[slot], folderCount)) {
+						g_selectedMacroFolderW[slot] = g_macroFolders[slot][static_cast<size_t>(g_macroFolderIdx[slot])].folderNameW;
+						if (slot == kMacroFolderSlot1P || slot == kMacroFolderSlot2P)
+							refreshActiveMacroFileListForPlayer(slot);
+						SokuLib::playSEWaveBuffer(0x27);
+						return 1;
+					}
+				} else if (itemSpec.macroFilePlayer >= 0) {
+					const int pIdx = (itemSpec.macroFilePlayer == 1) ? 1 : 0;
+					refreshActiveMacroFileListForPlayer(pIdx);
+					const int fileCount = static_cast<int>(g_activeMacroFiles[pIdx].size());
+					if (fileCount > 0 && stepMenuAxis(input.horizontalAxis, g_activeMacroFileIdx[pIdx], fileCount)) {
+						g_selectedActiveMacroFileW[pIdx] = g_activeMacroFiles[pIdx][static_cast<size_t>(g_activeMacroFileIdx[pIdx])].fileNameW;
 						SokuLib::playSEWaveBuffer(0x27);
 						return 1;
 					}
@@ -2683,10 +2804,21 @@ int __fastcall PracticeMenu_OnProcess(PracticeMenu *This)
 					SokuLib::playSEWaveBuffer(0x29);
 					return 1;
 				}
-			} else if (itemSpec.isMacroFolderSelect) {
+			} else if (itemSpec.macroFolderPlayer >= 0) {
+				const int slot = (itemSpec.macroFolderPlayer < kMacroFolderSlotCount) ? itemSpec.macroFolderPlayer : 0;
 				if (bsOrDelRising) {
-					g_randomMacroFolderIdx = 0;
-					g_selectedRandomMacroFolderW.clear();
+					g_macroFolderIdx[slot] = 0;
+					g_selectedMacroFolderW[slot].clear();
+					if (slot == kMacroFolderSlot1P || slot == kMacroFolderSlot2P)
+						refreshActiveMacroFileListForPlayer(slot);
+					SokuLib::playSEWaveBuffer(0x29);
+					return 1;
+				}
+			} else if (itemSpec.macroFilePlayer >= 0) {
+				const int pIdx = (itemSpec.macroFilePlayer == 1) ? 1 : 0;
+				if (bsOrDelRising) {
+					g_activeMacroFileIdx[pIdx] = 0;
+					g_selectedActiveMacroFileW[pIdx].clear();
 					SokuLib::playSEWaveBuffer(0x29);
 					return 1;
 				}
@@ -2815,6 +2947,7 @@ PracticeMenu *__fastcall PracticeMenu_OnDestruct(PracticeMenu *This, int, unsign
 	g_postGuardCleanupNextFrame = false;
 	resetFrameAdvTracker(!isShowFrameAdvantageEnabled());
 	stopMacroPlayback();
+	stop1PMacroPlayback();
 	return (This->*ogPracticeMenuOnDestruct)(param);
 }
 
@@ -3740,10 +3873,11 @@ int __fastcall Battle_OnRender(SokuLib::Battle *This)
 	if (!SokuLib::menuManager.empty())
 		return ret;
 
+	const bool show1PRecBadge = g_record1PActive;
 	const bool show2PBadge = is2PControlActive();
 	const bool showFrameAdv = isShowFrameAdvantageEnabled() && !g_frameAdv.history.empty();
 	const bool showKeyLog = isShowKeyLogEnabled() && !g_keyLog.history.empty();
-	if (!show2PBadge && !showFrameAdv && !showKeyLog)
+	if (!show1PRecBadge && !show2PBadge && !showFrameAdv && !showKeyLog)
 		return ret;
 
 	ensureHudAssetsLoaded();
@@ -3757,6 +3891,22 @@ int __fastcall Battle_OnRender(SokuLib::Battle *This)
 		SokuLib::pd3dDev->SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);
 		SokuLib::pd3dDev->SetRenderState(D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
 		SokuLib::pd3dDev->SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
+	}
+
+	if (show1PRecBadge && g_hud1PRecSprite.sprite.texture.hasTexture()) {
+		const int w = g_hud1PRecSprite.width;
+		const int x = 22;
+		const int y = 62;
+		SokuLib::DrawUtils::RectangleShape bg;
+		bg.setPosition({x - 8, y - 2});
+		bg.setSize({static_cast<unsigned int>(w + 16), 20u});
+		bg.setFillColor(SokuLib::DrawUtils::DxSokuColor{48, 12, 16, 195});
+		bg.setBorderColor(SokuLib::DrawUtils::DxSokuColor{255, 80, 80, 240});
+		bg.draw();
+
+		g_hud1PRecSprite.sprite.tint = SokuLib::DrawUtils::DxSokuColor::White;
+		g_hud1PRecSprite.sprite.setPosition({x, y});
+		g_hud1PRecSprite.sprite.draw();
 	}
 
 	if (show2PBadge) {
@@ -3878,11 +4028,15 @@ int __fastcall Battle_OnRender(SokuLib::Battle *This)
 SokuLib::Battle *__fastcall Battle_OnDestruct(SokuLib::Battle *This, int, char unknown)
 {
 	g_control2PState = Control2PState::Off;
+	g_record1PActive = false;
 	resetMacroRecording();
+	reset1PMacroRecording();
 	stopMacroPlayback();
+	stop1PMacroPlayback();
 	g_configBindPrevDown.fill(false);
 	g_frameStepPaused = false;
 	g_suppressP1InputThisCall = false;
+	g_injectP1MacroInputThisCall = false;
 	g_p1InputSaved = false;
 	resetGuardReversalState();
 	g_postGuardArmed = false;
@@ -5155,11 +5309,12 @@ void __fastcall KeymapManager_SetInputs(SokuLib::KeymapManager *This)
 			g_delayP2.reset();
 	}
 
-	if (g_suppressP1InputThisCall && This == p1Km && isActivePracticeBattle()) {
+	if ((g_suppressP1InputThisCall || g_injectP1MacroInputThisCall) && This == p1Km && isActivePracticeBattle()) {
 		g_savedP1KmInput = This->input;
-		g_redirected2PInput = This->input;
+		if (g_suppressP1InputThisCall)
+			g_redirected2PInput = This->input;
 		g_p1InputSaved = true;
-		This->input = SokuLib::KeyInput{};
+		This->input = g_injectP1MacroInputThisCall ? g_p1MacroPlayInputState : SokuLib::KeyInput{};
 	}
 }
 
@@ -5241,6 +5396,7 @@ void resetPracticeToInitialPositions()
 	g_timedGuardFrames = 0;
 	g_backWalkApplied = false;
 	stopMacroPlayback();
+	stop1PMacroPlayback();
 	resetFrameAdvTracker(true);
 	resetKeyLogTracker();
 	g_postGuardCleanupNextFrame = false;
@@ -5257,11 +5413,11 @@ void resetPracticeToInitialPositions()
 
 std::wstring sjisToWide(const char *sjis);
 
-bool saveRecordedMacroFile(const std::string &content)
+bool saveRecordedMacroFileForPlayer(int playerIdx, const std::string &content)
 {
 	if (g_moduleDirW.empty())
 		return false;
-	const auto chrId = getActivePlayerCharacter(true);
+	const auto chrId = getActivePlayerCharacter(playerIdx == 1);
 	const auto chrIdx = static_cast<size_t>(chrId);
 	if (chrIdx >= 20 || chrIdx >= kCharacterNamesShiftJIS.size())
 		return false;
@@ -5299,6 +5455,11 @@ bool saveRecordedMacroFile(const std::string &content)
 		nullptr);
 	::CloseHandle(hFile);
 	return ok != FALSE && written == content.size();
+}
+
+bool saveRecordedMacroFile(const std::string &content)
+{
+	return saveRecordedMacroFileForPlayer(1, content);
 }
 
 MacroInputState sampleMacroInputState(const SokuLib::CharacterManager &p2, const SokuLib::KeyInput &in)
@@ -5387,6 +5548,44 @@ std::string finalizeMacroRecording()
 	return out;
 }
 
+void record1PMacroFrame(const SokuLib::CharacterManager &p1, const SokuLib::KeyInput &in)
+{
+	const MacroInputState cur = sampleMacroInputState(p1, in);
+	const std::string tok = buildMacroTransitionToken(g_p1MacroRecPrevState, cur);
+	if (tok.empty()) {
+		++g_p1MacroRecIdleFrames;
+		return;
+	}
+	if (g_p1MacroRecIdleFrames > 0) {
+		g_p1MacroRecTokens.push_back("{" + std::to_string(g_p1MacroRecIdleFrames) + "}");
+		g_p1MacroRecIdleFrames = 0;
+	}
+	g_p1MacroRecTokens.push_back(tok);
+	g_p1MacroRecPrevState = cur;
+}
+
+std::string finalize1PMacroRecording()
+{
+	if (g_p1MacroRecIdleFrames > 0) {
+		g_p1MacroRecTokens.push_back("{" + std::to_string(g_p1MacroRecIdleFrames) + "}");
+		g_p1MacroRecIdleFrames = 0;
+	}
+	const MacroInputState neutral{};
+	const std::string releaseTok = buildMacroTransitionToken(g_p1MacroRecPrevState, neutral);
+	if (!releaseTok.empty()) {
+		g_p1MacroRecTokens.push_back(releaseTok);
+		g_p1MacroRecPrevState = neutral;
+	}
+
+	std::string out;
+	for (size_t i = 0; i < g_p1MacroRecTokens.size(); ++i) {
+		if (i > 0)
+			out.push_back(' ');
+		out += g_p1MacroRecTokens[i];
+	}
+	return out;
+}
+
 bool loadMacroFileByPath(const std::wstring &filePath, std::string &outContent)
 {
 	outContent.clear();
@@ -5424,12 +5623,12 @@ bool loadMacroFileByPath(const std::wstring &filePath, std::string &outContent)
 	return true;
 }
 
-bool loadRecordedMacroFile(std::string &outContent)
+bool loadRecordedMacroFileForPlayer(int playerIdx, std::string &outContent)
 {
 	outContent.clear();
 	if (g_moduleDirW.empty())
 		return false;
-	const auto chrId = getActivePlayerCharacter(true);
+	const auto chrId = getActivePlayerCharacter(playerIdx == 1);
 	const auto chrIdx = static_cast<size_t>(chrId);
 	if (chrIdx >= 20 || chrIdx >= kCharacterNamesShiftJIS.size())
 		return false;
@@ -5446,16 +5645,22 @@ bool loadRecordedMacroFile(std::string &outContent)
 	return loadMacroFileByPath(filePath, outContent);
 }
 
-std::wstring resolveRandomMacroDirW()
+bool loadRecordedMacroFile(std::string &outContent)
 {
-	if (g_moduleDirW.empty())
+	return loadRecordedMacroFileForPlayer(1, outContent);
+}
+
+std::wstring resolveMacroDirForSlotW(int slot)
+{
+	if (slot < 0 || slot >= kMacroFolderSlotCount || g_moduleDirW.empty())
 		return {};
 	std::wstring baseDir = g_moduleDirW;
 	if (!baseDir.empty() && baseDir.back() != L'\\' && baseDir.back() != L'/')
 		baseDir.push_back(L'\\');
 
-	if (g_selectedRandomMacroFolderW.empty()) {
-		const auto chrId = getActivePlayerCharacter(true);
+	if (g_selectedMacroFolderW[slot].empty()) {
+		const bool isP2 = (slot == kMacroFolderSlot2P || slot == kMacroFolderSlot2PRandom);
+		const auto chrId = getActivePlayerCharacter(isP2);
 		const auto chrIdx = static_cast<size_t>(chrId);
 		if (chrIdx >= 20 || chrIdx >= kCharacterNamesShiftJIS.size())
 			return {};
@@ -5464,7 +5669,12 @@ std::wstring resolveRandomMacroDirW()
 			return {};
 		return baseDir + charName;
 	}
-	return baseDir + g_selectedRandomMacroFolderW;
+	return baseDir + g_selectedMacroFolderW[slot];
+}
+
+std::wstring resolveMacroDirW(int playerIdx)
+{
+	return resolveMacroDirForSlotW((playerIdx == 1) ? kMacroFolderSlot2P : kMacroFolderSlot1P);
 }
 
 bool hasMcrExtension(const std::wstring &name)
@@ -5650,14 +5860,62 @@ bool startMacroPlaybackFromFrames(SokuLib::CharacterManager &p2, std::vector<Mac
 bool startMacroPlayback(SokuLib::CharacterManager &p2)
 {
 	std::string raw;
-	if (!loadRecordedMacroFile(raw))
+	if (!g_selectedActiveMacroFileW[1].empty()) {
+		std::wstring dirPath = resolveMacroDirW(1);
+		if (dirPath.empty())
+			return false;
+		if (dirPath.back() != L'\\' && dirPath.back() != L'/')
+			dirPath.push_back(L'\\');
+		if (!loadMacroFileByPath(dirPath + g_selectedActiveMacroFileW[1], raw))
+			return false;
+		return startMacroPlaybackFromFrames(p2, parseMacroText(raw));
+	}
+	if (!loadRecordedMacroFileForPlayer(1, raw))
 		return false;
 	return startMacroPlaybackFromFrames(p2, parseMacroText(raw));
 }
 
+bool start1PMacroPlayback(SokuLib::CharacterManager &p1)
+{
+	std::string raw;
+	if (!g_selectedActiveMacroFileW[0].empty()) {
+		std::wstring dirPath = resolveMacroDirW(0);
+		if (dirPath.empty())
+			return false;
+		if (dirPath.back() != L'\\' && dirPath.back() != L'/')
+			dirPath.push_back(L'\\');
+		if (!loadMacroFileByPath(dirPath + g_selectedActiveMacroFileW[0], raw))
+			return false;
+	} else {
+		if (!loadRecordedMacroFileForPlayer(0, raw))
+			return false;
+	}
+
+	std::vector<MacroInputState> frames = parseMacroText(raw);
+	if (isSkipMacroLeadingWaitEnabled()) {
+		size_t firstInput = 0;
+		while (firstInput < frames.size() && isMacroStateNeutral(frames[firstInput]))
+			++firstInput;
+		if (firstInput > 0)
+			frames.erase(frames.begin(), frames.begin() + static_cast<ptrdiff_t>(firstInput));
+	}
+	if (frames.empty())
+		return false;
+
+	clearInjectedP2Inputs(p1);
+	for (int i = 0; i < 20; ++i)
+		pushInputHistoryMask(p1, 0);
+
+	g_p1MacroPlayFrames = std::move(frames);
+	g_p1MacroPlayIndex = 0;
+	g_p1MacroPlayInputState = SokuLib::KeyInput{};
+	g_p1MacroPlaying = true;
+	return true;
+}
+
 bool startRandomMacroPlayback(SokuLib::CharacterManager &p2)
 {
-	const std::wstring dirPath = resolveRandomMacroDirW();
+	const std::wstring dirPath = resolveMacroDirForSlotW(kMacroFolderSlot2PRandom);
 	std::vector<std::wstring> mcrFiles = collectMcrFilesInDir(dirPath);
 	if (mcrFiles.empty())
 		return false;
@@ -5702,14 +5960,51 @@ void pollPracticeHotkeys()
 	if (!isActivePracticeBattle()) {
 		if (SokuLib::mainMode != SokuLib::BATTLE_MODE_PRACTICE || SokuLib::sceneId != SokuLib::SCENE_BATTLE) {
 			g_control2PState = Control2PState::Off;
+			g_record1PActive = false;
 			resetMacroRecording();
+			reset1PMacroRecording();
 			stopMacroPlayback();
+			stop1PMacroPlayback();
 		}
-		g_configBindPrevDown[kBindSlotControl2P] = isKeyBindDown(g_configBinds[kBindSlotControl2P]);
-		g_configBindPrevDown[kBindSlotResetPos]  = isKeyBindDown(g_configBinds[kBindSlotResetPos]);
-		g_configBindPrevDown[kBindSlotMacroPlay] = isKeyBindDown(g_configBinds[kBindSlotMacroPlay]);
-		g_configBindPrevDown[kBindSlotSaveScene] = isKeyBindDown(g_configBinds[kBindSlotSaveScene]);
+		g_configBindPrevDown[kBindSlotRecord1P]    = isKeyBindDown(g_configBinds[kBindSlotRecord1P]);
+		g_configBindPrevDown[kBindSlotControl2P]   = isKeyBindDown(g_configBinds[kBindSlotControl2P]);
+		g_configBindPrevDown[kBindSlotResetPos]    = isKeyBindDown(g_configBinds[kBindSlotResetPos]);
+		g_configBindPrevDown[kBindSlotMacroPlay1P] = isKeyBindDown(g_configBinds[kBindSlotMacroPlay1P]);
+		g_configBindPrevDown[kBindSlotMacroPlay2P] = isKeyBindDown(g_configBinds[kBindSlotMacroPlay2P]);
+		g_configBindPrevDown[kBindSlotSaveScene]   = isKeyBindDown(g_configBinds[kBindSlotSaveScene]);
 		return;
+	}
+
+	// 1P macro recording toggle: Off -> Recording (1P録画中) -> Off (save 1P char macro.mcr)
+	if (g_configBinds[kBindSlotRecord1P].device == BindDevice::None) {
+		g_configBindPrevDown[kBindSlotRecord1P] = false;
+		if (g_record1PActive) {
+			g_record1PActive = false;
+			reset1PMacroRecording();
+		}
+	} else {
+		const bool down = isKeyBindDown(g_configBinds[kBindSlotRecord1P]);
+		if (down && !g_configBindPrevDown[kBindSlotRecord1P]) {
+			if (!g_record1PActive) {
+				if (g_control2PState != Control2PState::Off) {
+					g_control2PState = Control2PState::Off;
+					resetMacroRecording();
+					g_redirected2PInput = SokuLib::KeyInput{};
+					g_virtual2PKeymapMgr.input = SokuLib::KeyInput{};
+				}
+				stop1PMacroPlayback();
+				reset1PMacroRecording();
+				g_record1PActive = true;
+				SokuLib::playSEWaveBuffer(0x28);
+			} else {
+				const std::string macroText = finalize1PMacroRecording();
+				saveRecordedMacroFileForPlayer(0, macroText);
+				reset1PMacroRecording();
+				g_record1PActive = false;
+				SokuLib::playSEWaveBuffer(0x29);
+			}
+		}
+		g_configBindPrevDown[kBindSlotRecord1P] = down;
 	}
 
 	// Same-controller 2P control toggle & macro recording
@@ -5722,6 +6017,10 @@ void pollPracticeHotkeys()
 		const bool down = isKeyBindDown(g_configBinds[kBindSlotControl2P]);
 		if (down && !g_configBindPrevDown[kBindSlotControl2P]) {
 			if (g_control2PState == Control2PState::Off) {
+				if (g_record1PActive) {
+					g_record1PActive = false;
+					reset1PMacroRecording();
+				}
 				g_control2PState = Control2PState::Control;
 				resetMacroRecording();
 				stopMacroPlayback();
@@ -5737,7 +6036,7 @@ void pollPracticeHotkeys()
 				SokuLib::playSEWaveBuffer(0x28);
 			} else {
 				const std::string macroText = finalizeMacroRecording();
-				saveRecordedMacroFile(macroText);
+				saveRecordedMacroFileForPlayer(1, macroText);
 				resetMacroRecording();
 				g_control2PState = Control2PState::Off;
 				g_redirected2PInput = SokuLib::KeyInput{};
@@ -5762,12 +6061,29 @@ void pollPracticeHotkeys()
 		g_configBindPrevDown[kBindSlotResetPos] = down;
 	}
 
-	// Execute 2P macro (macro.mcr in 2P's character folder)
-	if (g_configBinds[kBindSlotMacroPlay].device == BindDevice::None) {
-		g_configBindPrevDown[kBindSlotMacroPlay] = false;
+	// Execute 1P macro (1P active macro or 1P char folder macro.mcr)
+	if (g_configBinds[kBindSlotMacroPlay1P].device == BindDevice::None) {
+		g_configBindPrevDown[kBindSlotMacroPlay1P] = false;
 	} else {
-		const bool down = isKeyBindDown(g_configBinds[kBindSlotMacroPlay]);
-		if (down && !g_configBindPrevDown[kBindSlotMacroPlay] && g_control2PState != Control2PState::Recording) {
+		const bool down = isKeyBindDown(g_configBinds[kBindSlotMacroPlay1P]);
+		if (down && !g_configBindPrevDown[kBindSlotMacroPlay1P] && !g_record1PActive) {
+			auto *battleMgr = *reinterpret_cast<SokuLib::BattleManager **>(SokuLib::ADDR_BATTLE_MANAGER);
+			if (battleMgr != nullptr) {
+				if (start1PMacroPlayback(battleMgr->leftCharacterManager))
+					SokuLib::playSEWaveBuffer(0x28);
+				else
+					SokuLib::playSEWaveBuffer(0x29);
+			}
+		}
+		g_configBindPrevDown[kBindSlotMacroPlay1P] = down;
+	}
+
+	// Execute 2P macro (2P active macro or 2P char folder macro.mcr)
+	if (g_configBinds[kBindSlotMacroPlay2P].device == BindDevice::None) {
+		g_configBindPrevDown[kBindSlotMacroPlay2P] = false;
+	} else {
+		const bool down = isKeyBindDown(g_configBinds[kBindSlotMacroPlay2P]);
+		if (down && !g_configBindPrevDown[kBindSlotMacroPlay2P] && g_control2PState != Control2PState::Recording) {
 			auto *battleMgr = *reinterpret_cast<SokuLib::BattleManager **>(SokuLib::ADDR_BATTLE_MANAGER);
 			if (battleMgr != nullptr) {
 				if (g_control2PState == Control2PState::Control) {
@@ -5781,7 +6097,7 @@ void pollPracticeHotkeys()
 					SokuLib::playSEWaveBuffer(0x29);
 			}
 		}
-		g_configBindPrevDown[kBindSlotMacroPlay] = down;
+		g_configBindPrevDown[kBindSlotMacroPlay2P] = down;
 	}
 
 	// Save current 1P / 2P X coordinates as InitPos1P / InitPos2P
@@ -5827,12 +6143,25 @@ void __fastcall P1_ReadInputs(SokuLib::CharacterManager *This)
 {
 	pollPracticeHotkeys();
 
-	g_suppressP1InputThisCall = (is2PControlActive() && isActivePracticeBattle());
+	const bool activePractice = isActivePracticeBattle();
+	g_suppressP1InputThisCall = (is2PControlActive() && activePractice);
+	g_injectP1MacroInputThisCall = false;
+	if (activePractice && g_p1MacroPlaying) {
+		if (g_p1MacroPlayIndex < g_p1MacroPlayFrames.size()) {
+			const SokuLib::KeyInput sample = macroStateToSample(*This, g_p1MacroPlayFrames[g_p1MacroPlayIndex]);
+			updateDelayedInputCounters(g_p1MacroPlayInputState, sample);
+			g_injectP1MacroInputThisCall = true;
+		} else {
+			stop1PMacroPlayback();
+		}
+	}
 	g_p1InputSaved = false;
 
 	(This->*ogP1ReadInputs)();
 
+	const bool playedP1MacroFrame = g_injectP1MacroInputThisCall;
 	g_suppressP1InputThisCall = false;
+	g_injectP1MacroInputThisCall = false;
 	if (g_p1InputSaved) {
 		auto *p1Km = *reinterpret_cast<SokuLib::KeymapManager **>(kAddrP1KeymapMgrPtr);
 		if (p1Km)
@@ -5840,8 +6169,16 @@ void __fastcall P1_ReadInputs(SokuLib::CharacterManager *This)
 		g_p1InputSaved = false;
 	}
 
-	if (!isActivePracticeBattle())
+	if (!activePractice)
 		return;
+
+	if (playedP1MacroFrame) {
+		++g_p1MacroPlayIndex;
+		if (g_p1MacroPlayIndex >= g_p1MacroPlayFrames.size())
+			stop1PMacroPlayback();
+	} else if (g_record1PActive && !is2PControlActive()) {
+		record1PMacroFrame(*This, This->keyMap);
+	}
 
 	refillInfiniteSpirit(*This);
 	applyCharacterSkillSettings(*This, 0);
@@ -6952,12 +7289,18 @@ void createDefaultIniFileIfMissing()
 		"FrameStepDevice=1\r\n"
 		"FrameStepPad=0\r\n"
 		"FrameStepCode=88\r\n"
+		"Record1PDevice=0\r\n"
+		"Record1PPad=0\r\n"
+		"Record1PCode=0\r\n"
 		"Control2PDevice=0\r\n"
 		"Control2PPad=0\r\n"
 		"Control2PCode=0\r\n"
 		"ResetPosDevice=0\r\n"
 		"ResetPosPad=0\r\n"
 		"ResetPosCode=0\r\n"
+		"MacroPlay1PDevice=0\r\n"
+		"MacroPlay1PPad=0\r\n"
+		"MacroPlay1PCode=0\r\n"
 		"MacroPlayDevice=0\r\n"
 		"MacroPlayPad=0\r\n"
 		"MacroPlayCode=0\r\n"
@@ -7044,13 +7387,15 @@ std::string wideToSjis(const std::wstring &wide)
 	return out;
 }
 
-void refreshRandomMacroFolderList()
+void refreshMacroFolderListForSlot(int slot)
 {
+	if (slot < 0 || slot >= kMacroFolderSlotCount)
+		return;
+	const bool isP2 = (slot == kMacroFolderSlot2P || slot == kMacroFolderSlot2PRandom);
 	std::vector<RandomMacroFolderEntry> entries;
-	entries.push_back({L"", kMacroFolder2PCharShiftJIS});
+	entries.push_back({L"", isP2 ? kMacroFolder2PCharShiftJIS : kMacroFolder1PCharShiftJIS});
 
 	if (!g_moduleDirW.empty()) {
-		const std::wstring sharedNameW = L"\u5168\u30AD\u30E3\u30E9\u7528\u30DE\u30AF\u30ED";
 		std::vector<std::wstring> charNamesW;
 		charNamesW.reserve(20);
 		for (size_t i = 0; i < 20 && i < kCharacterNamesShiftJIS.size(); ++i)
@@ -7061,7 +7406,6 @@ void refreshRandomMacroFolderList()
 			pattern.push_back(L'\\');
 		pattern += L"*";
 
-		bool hasSharedDir = false;
 		std::vector<std::wstring> customDirs;
 		std::array<bool, 20> hasCharDir{};
 
@@ -7074,10 +7418,6 @@ void refreshRandomMacroFolderList()
 				const std::wstring name(fd.cFileName);
 				if (name == L"." || name == L"..")
 					continue;
-				if (_wcsicmp(name.c_str(), sharedNameW.c_str()) == 0) {
-					hasSharedDir = true;
-					continue;
-				}
 				bool matchedChar = false;
 				for (size_t i = 0; i < charNamesW.size(); ++i) {
 					if (!charNamesW[i].empty() && _wcsicmp(name.c_str(), charNamesW[i].c_str()) == 0) {
@@ -7092,9 +7432,6 @@ void refreshRandomMacroFolderList()
 			::FindClose(hFind);
 		}
 
-		if (hasSharedDir)
-			entries.push_back({sharedNameW, wideToSjis(sharedNameW)});
-
 		std::sort(customDirs.begin(), customDirs.end());
 		for (const auto &d : customDirs) {
 			std::string sjis = wideToSjis(d);
@@ -7108,30 +7445,96 @@ void refreshRandomMacroFolderList()
 		}
 	}
 
-	g_randomMacroFolders = std::move(entries);
-	g_randomMacroFolderIdx = 0;
-	if (!g_selectedRandomMacroFolderW.empty()) {
+	g_macroFolders[slot] = std::move(entries);
+	g_macroFolderIdx[slot] = 0;
+	if (!g_selectedMacroFolderW[slot].empty()) {
 		bool found = false;
-		for (size_t i = 1; i < g_randomMacroFolders.size(); ++i) {
-			if (_wcsicmp(g_randomMacroFolders[i].folderNameW.c_str(), g_selectedRandomMacroFolderW.c_str()) == 0) {
-				g_randomMacroFolderIdx = static_cast<int>(i);
-				g_selectedRandomMacroFolderW = g_randomMacroFolders[i].folderNameW;
+		for (size_t i = 1; i < g_macroFolders[slot].size(); ++i) {
+			if (_wcsicmp(g_macroFolders[slot][i].folderNameW.c_str(), g_selectedMacroFolderW[slot].c_str()) == 0) {
+				g_macroFolderIdx[slot] = static_cast<int>(i);
+				g_selectedMacroFolderW[slot] = g_macroFolders[slot][i].folderNameW;
 				found = true;
 				break;
 			}
 		}
 		if (!found)
-			g_selectedRandomMacroFolderW.clear();
+			g_selectedMacroFolderW[slot].clear();
 	}
 }
 
-std::string getSelectedRandomMacroFolderSjis()
+std::string getSelectedMacroFolderSjis(int slot)
 {
-	if (g_randomMacroFolders.empty())
-		refreshRandomMacroFolderList();
-	if (g_randomMacroFolderIdx >= 0 && static_cast<size_t>(g_randomMacroFolderIdx) < g_randomMacroFolders.size())
-		return g_randomMacroFolders[static_cast<size_t>(g_randomMacroFolderIdx)].labelSjis;
-	return kMacroFolder2PCharShiftJIS;
+	if (slot < 0 || slot >= kMacroFolderSlotCount)
+		return kMacroFolder1PCharShiftJIS;
+	const bool isP2 = (slot == kMacroFolderSlot2P || slot == kMacroFolderSlot2PRandom);
+	if (g_macroFolders[slot].empty())
+		refreshMacroFolderListForSlot(slot);
+	if (g_macroFolderIdx[slot] >= 0 && static_cast<size_t>(g_macroFolderIdx[slot]) < g_macroFolders[slot].size())
+		return g_macroFolders[slot][static_cast<size_t>(g_macroFolderIdx[slot])].labelSjis;
+	return isP2 ? kMacroFolder2PCharShiftJIS : kMacroFolder1PCharShiftJIS;
+}
+
+void refreshActiveMacroFileListForPlayer(int playerIdx)
+{
+	const int pIdx = (playerIdx == 1) ? 1 : 0;
+	const std::wstring dirPath = resolveMacroDirW(pIdx);
+	std::vector<ActiveMacroFileEntry> entries;
+	entries.push_back({L"", kAirTechNoneShiftJIS});
+
+	if (!dirPath.empty()) {
+		std::wstring pattern = dirPath;
+		if (pattern.back() != L'\\' && pattern.back() != L'/')
+			pattern.push_back(L'\\');
+		pattern += L"*.mcr";
+
+		std::vector<std::wstring> fileNames;
+		WIN32_FIND_DATAW fd{};
+		HANDLE hFind = ::FindFirstFileW(pattern.c_str(), &fd);
+		if (hFind != INVALID_HANDLE_VALUE) {
+			do {
+				if ((fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0)
+					continue;
+				std::wstring fname(fd.cFileName);
+				if (hasMcrExtension(fname))
+					fileNames.push_back(std::move(fname));
+			} while (::FindNextFileW(hFind, &fd) != FALSE);
+			::FindClose(hFind);
+		}
+
+		std::sort(fileNames.begin(), fileNames.end());
+		for (const auto &fname : fileNames) {
+			std::string sjis = wideToSjis(fname);
+			if (!sjis.empty())
+				entries.push_back({fname, std::move(sjis)});
+		}
+	}
+
+	g_activeMacroListDirW[pIdx] = dirPath;
+	g_activeMacroFiles[pIdx] = std::move(entries);
+	g_activeMacroFileIdx[pIdx] = 0;
+	if (!g_selectedActiveMacroFileW[pIdx].empty()) {
+		bool found = false;
+		for (size_t i = 1; i < g_activeMacroFiles[pIdx].size(); ++i) {
+			if (_wcsicmp(g_activeMacroFiles[pIdx][i].fileNameW.c_str(), g_selectedActiveMacroFileW[pIdx].c_str()) == 0) {
+				g_activeMacroFileIdx[pIdx] = static_cast<int>(i);
+				g_selectedActiveMacroFileW[pIdx] = g_activeMacroFiles[pIdx][i].fileNameW;
+				found = true;
+				break;
+			}
+		}
+		if (!found)
+			g_selectedActiveMacroFileW[pIdx].clear();
+	}
+}
+
+std::string getSelectedActiveMacroFileSjis(int playerIdx)
+{
+	const int pIdx = (playerIdx == 1) ? 1 : 0;
+	if (g_activeMacroFiles[pIdx].empty() || g_activeMacroListDirW[pIdx] != resolveMacroDirW(pIdx))
+		refreshActiveMacroFileListForPlayer(pIdx);
+	if (g_activeMacroFileIdx[pIdx] >= 0 && static_cast<size_t>(g_activeMacroFileIdx[pIdx]) < g_activeMacroFiles[pIdx].size())
+		return g_activeMacroFiles[pIdx][static_cast<size_t>(g_activeMacroFileIdx[pIdx])].labelSjis;
+	return kAirTechNoneShiftJIS;
 }
 
 void ensureCharacterMacroFolders(HMODULE hMyModule)
@@ -7158,16 +7561,8 @@ void ensureCharacterMacroFolders(HMODULE hMyModule)
 		}
 	}
 
-	// Shared macro folder for all characters ("全キャラ用マクロ")
-	std::wstring sharedDir = g_moduleDirW;
-	if (!sharedDir.empty() && sharedDir.back() != L'\\' && sharedDir.back() != L'/')
-		sharedDir.push_back(L'\\');
-	sharedDir += L"\u5168\u30AD\u30E3\u30E9\u7528\u30DE\u30AF\u30ED";
-	if (::GetFileAttributesW(sharedDir.c_str()) == INVALID_FILE_ATTRIBUTES) {
-		::CreateDirectoryW(sharedDir.c_str(), nullptr);
-	}
-
-	refreshRandomMacroFolderList();
+	for (int s = 0; s < kMacroFolderSlotCount; ++s)
+		refreshMacroFolderListForSlot(s);
 }
 
 } // namespace
