@@ -734,6 +734,7 @@ bool g_guardReversalFired = false;
 int g_guardReversalDelayRemaining = 0;
 int g_continuousGuardCount = 0;
 bool g_guardReversalZeniOnceDone = false;
+int g_guardReversalPendingBeDir = -1; // -1 = none, 0..3 = pending BE direction (fires 1 frame after Zeni)
 void resetGuardReversalState();
 bool g_postGuardArmed = false;
 bool g_postGuardCounting = false;
@@ -3823,6 +3824,7 @@ void resetGuardReversalState()
 	g_guardReversalDelayRemaining = 0;
 	g_continuousGuardCount = 0;
 	g_guardReversalZeniOnceDone = false;
+	g_guardReversalPendingBeDir = -1;
 }
 
 void resetPostGuardReversalState()
@@ -4201,13 +4203,16 @@ bool tryTriggerGuardReversal(SokuLib::CharacterManager &p2, int mode)
 	case GUARD_REV_BE_FWD: // Forward Border Escape (6D)
 	case GUARD_REV_BE_BACK: // Back Border Escape (4D)
 		return triggerBorderEscape(p2, mode - GUARD_REV_BE_UP);
-	case GUARD_REV_ZENI_BE_UP: // Zeni + Up Border Escape
-	case GUARD_REV_ZENI_BE_1: // Zeni + 1 Border Escape
-	case GUARD_REV_ZENI_BE_FWD: // Zeni + Forward Border Escape
-	case GUARD_REV_ZENI_BE_BACK: { // Zeni + Back Border Escape
-		const bool zeniOk = triggerYoigoshiZeni(p2);
-		const bool beOk = triggerBorderEscape(p2, mode - GUARD_REV_ZENI_BE_UP);
-		return zeniOk || beOk;
+	case GUARD_REV_ZENI_BE_UP: // Zeni + Up Border Escape (BE fires 1 frame after Zeni)
+	case GUARD_REV_ZENI_BE_1: // Zeni + 1 Border Escape (BE fires 1 frame after Zeni)
+	case GUARD_REV_ZENI_BE_FWD: // Zeni + Forward Border Escape (BE fires 1 frame after Zeni)
+	case GUARD_REV_ZENI_BE_BACK: { // Zeni + Back Border Escape (BE fires 1 frame after Zeni)
+		const int beDir = mode - GUARD_REV_ZENI_BE_UP;
+		if (triggerYoigoshiZeni(p2)) {
+			g_guardReversalPendingBeDir = beDir;
+			return true;
+		}
+		return triggerBorderEscape(p2, beDir);
 	}
 	default:
 		return false;
@@ -4262,6 +4267,7 @@ void updateGuardReversal(SokuLib::CharacterManager &p2)
 		g_guardReversalActive = false;
 		g_guardReversalFired = false;
 		g_guardReversalDelayRemaining = 0;
+		g_guardReversalPendingBeDir = -1;
 		return;
 	}
 
@@ -4272,6 +4278,15 @@ void updateGuardReversal(SokuLib::CharacterManager &p2)
 		(p2.objectBase.opponent != nullptr && p2.objectBase.opponent->timeStop > 0);
 	if (p2.objectBase.hitstop > 0 || oppTimeStop)
 		return;
+
+	if (g_guardReversalPendingBeDir >= 0) {
+		const int pendingDir = g_guardReversalPendingBeDir;
+		g_guardReversalPendingBeDir = -1;
+		if (!isAirGuard && isGroundRightBlock && triggerBorderEscape(p2, pendingDir)) {
+			refillInfiniteSpirit(p2);
+		}
+		return;
+	}
 
 	if (isZeniOnce) {
 		// Fire Yoigoshi no Zeni once during a continuous blockstring as soon as it becomes usable
