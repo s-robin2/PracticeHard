@@ -1,6 +1,7 @@
 # PracticeHard
 
-東方非想天則（th123.exe v1.10a）用の Practice 拡張モジュールです。
+東方非想天則（th123.exe v1.10a）用の Practice 拡張モジュールです。  
+PracticeEXの機能に加え、宵越しの銭関連のアクションを追加しました。
 
 ## ダウンロード
 
