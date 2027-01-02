@@ -179,7 +179,7 @@ constexpr const char kHud2PRecordShiftJIS[]   = "\x32\x50\x98\x5E\x89\xE6\x92\x8
 constexpr const char kKeyBindHintShiftJIS[]   = "\x5A\x2F\x31\x3A\x93\x6F\x98\x5E\x20\x20\x42\x53\x3A\x89\xF0\x8F\x9C\x20\x20\x45\x73\x63\x3A\x8E\xE6\x8F\xC1";
 constexpr const char kNumInputHintShiftJIS[]  = "\x5A\x2F\x31\x3A\x93\xFC\x97\xCD\x20\x20\x42\x53\x2F\x44\x65\x6C\x3A\x8F\x89\x8A\xFA\x92\x6C\x20\x20\x45\x6E\x74\x65\x72\x3A\x8C\x88\x92\xE8\x20\x20\x45\x73\x63\x3A\x8E\xE6\x8F\xC1";
 constexpr const char kConfirmBtnShiftJIS[] = "\x8C\x88\x92\xE8";
-constexpr const char kTrimBtnShiftJIS[] = "\x8D\xED\x8F\x9C";
+constexpr const char kTrimBtnShiftJIS[] = "\x8B\xF3\x94\x92\x8D\xED\x8F\x9C";
 constexpr const char kFilenamePlaceholderShiftJIS[] = "\x83\x74\x83\x40\x83\x43\x83\x8B\x96\xBC\x93\xFC\x97\xCD";
 constexpr const char kMacroEditorHintShiftJIS[] = "\x5A\x2F\x31\x3A\x93\xFC\x97\xCD\x2F\x8C\x88\x92\xE8\x20\x20\x42\x53\x2F\x44\x65\x6C\x3A\x8F\xC1\x8B\x8E\x20\x20\x35\x2F\x36\x3A\x83\x79\x81\x5B\x83\x57\x20\x20\x58\x2F\x45\x53\x43\x3A\x96\xDF\x82\xE9";
 constexpr const char kMacroEditorTypingHintShiftJIS[] = "\x83\x4C\x81\x5B\x83\x7B\x81\x5B\x83\x68\x93\xFC\x97\xCD\x20\x20\x45\x6E\x74\x65\x72\x3A\x8A\x6D\x92\xE8\x20\x20\x42\x53\x3A\x8D\xED\x8F\x9C\x20\x20\x45\x73\x63\x3A\x8E\xE6\x8F\xC1";
@@ -2328,8 +2328,8 @@ void loadAssets()
 	}
 
 	SokuLib::Vector2<int> trimBtnReal{0, 0};
-	if (createTextSprite(g_macroEditorTrimBtnSprite.sprite, kTrimBtnShiftJIS, g_compactMenuFont, 64, 24, &trimBtnReal)) {
-		g_macroEditorTrimBtnSprite.width = (trimBtnReal.x > 0 && trimBtnReal.x < 64) ? trimBtnReal.x : 26;
+	if (createTextSprite(g_macroEditorTrimBtnSprite.sprite, kTrimBtnShiftJIS, g_compactMenuFont, 96, 24, &trimBtnReal)) {
+		g_macroEditorTrimBtnSprite.width = (trimBtnReal.x > 0 && trimBtnReal.x < 96) ? trimBtnReal.x : 52;
 	}
 
 	SokuLib::Vector2<int> plusReal{0, 0};
@@ -3644,11 +3644,11 @@ void renderMacroEditorPage(int pageIdx, float offsetX, float offsetY)
 	// Bottom-center bar: [Trim] [Filename Input] [Confirm]
 	constexpr int barYBase = 394;
 	constexpr int barH = 22;
-	constexpr int trimXBase = 166;
-	constexpr int trimW = 56;
-	constexpr int boxXBase = 230;
+	constexpr int trimXBase = 156;
+	constexpr int trimW = 76;
+	constexpr int boxXBase = 240;
 	constexpr int boxW = 180;
-	constexpr int btnXBase = 418;
+	constexpr int btnXBase = 428;
 	constexpr int btnW = 56;
 	const int barY = barYBase + dy;
 	const int trimX = trimXBase + dx;
