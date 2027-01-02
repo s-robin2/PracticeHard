@@ -925,6 +925,7 @@ bool g_postBeCounting = false;
 int g_postBeDelayRemaining = 0;
 bool g_postBeFiredForCurrentBe = false;
 bool g_postBeIsAir = false;
+SokuLib::Action g_postBeSourceAction = SokuLib::ACTION_IDLE;
 bool g_postBePreMacroCounting = false;
 int g_postBePreMacroDelayRemaining = 0;
 bool g_wakeupArmed = false;
@@ -5722,6 +5723,7 @@ void resetPostBeReversalState()
 	g_postBeDelayRemaining = 0;
 	g_postBeFiredForCurrentBe = false;
 	g_postBeIsAir = false;
+	g_postBeSourceAction = SokuLib::ACTION_IDLE;
 	g_postBePreMacroCounting = false;
 	g_postBePreMacroDelayRemaining = 0;
 }
@@ -5732,6 +5734,48 @@ bool isGroundBorderEscapeAction(SokuLib::Action action)
 		action == SokuLib::ACTION_BE1 ||
 		action == SokuLib::ACTION_BE6 ||
 		action == SokuLib::ACTION_BE4;
+}
+
+bool isGroundDashBorderEscapeAction(SokuLib::Action action)
+{
+	return action == SokuLib::ACTION_BE6 ||
+		action == SokuLib::ACTION_BE4;
+}
+
+bool isGroundBeFollowupAction(SokuLib::Action action)
+{
+	// 204 = ACTION_GROUNDDASH_RECOVERY (BE6 skid recovery on 19 chars)
+	// 205 = Suika's backdash / BE4 recovery
+	return action == SokuLib::ACTION_GROUNDDASH_RECOVERY ||
+		action == static_cast<SokuLib::Action>(205);
+}
+
+int getBe6MinDashThreshold(SokuLib::Character chrId)
+{
+	// Exact counter (+0x7D0) threshold where each character's ACTION_BE6 exits blk=1 into 204 (or Remilia blk 3/6)
+	switch (chrId) {
+	case SokuLib::CHARACTER_REIMU:     return 13; // cmp ax, 12; jg
+	case SokuLib::CHARACTER_MARISA:    return 16; // cmp ax, 15; jg
+	case SokuLib::CHARACTER_SAKUYA:    return 14; // cmp ax, 13; jg
+	case SokuLib::CHARACTER_ALICE:     return 13; // cmp ax, 13; jge
+	case SokuLib::CHARACTER_PATCHOULI: return 15; // cmp ax, 15; jge
+	case SokuLib::CHARACTER_YOUMU:     return 16; // cmp ax, 15; jg
+	case SokuLib::CHARACTER_REMILIA:   return 16; // cmp ax, 15; jg
+	case SokuLib::CHARACTER_YUYUKO:    return 16; // cmp ax, 15; jg
+	case SokuLib::CHARACTER_YUKARI:    return 14; // cmp ax, 13; jg
+	case SokuLib::CHARACTER_SUIKA:     return 10; // cmp ax, 9; jg
+	case SokuLib::CHARACTER_REISEN:    return 16; // cmp ax, 15; jg
+	case SokuLib::CHARACTER_AYA:       return 16; // cmp ax, 15; jg
+	case SokuLib::CHARACTER_KOMACHI:   return 16; // cmp ax, 15; jg
+	case SokuLib::CHARACTER_IKU:       return 12; // cmp ax, 11; jg
+	case SokuLib::CHARACTER_TENSHI:    return 12; // cmp ax, 11; jg
+	case SokuLib::CHARACTER_SANAE:     return 16; // cmp ax, 15; jg
+	case SokuLib::CHARACTER_CIRNO:     return 16; // cmp ax, 15; jg
+	case SokuLib::CHARACTER_MEILING:   return 16; // cmp ax, 15; jg
+	case SokuLib::CHARACTER_UTSUHO:    return 16; // cmp ax, 15; jg
+	case SokuLib::CHARACTER_SUWAKO:    return 16; // cmp ax, 15; jg
+	default:                           return 16;
+	}
 }
 
 bool isAirBorderEscapeAction(SokuLib::Action action)
@@ -5811,20 +5855,166 @@ int getRemainingBorderEscapeFrames(const SokuLib::CharacterManager &chr)
 	if (!seqBytes)
 		return -1;
 
+	const auto act = chr.objectBase.action;
+	const auto chrId = static_cast<SokuLib::Character>(chr.characterIndex);
 	const auto *curFrameData = chr.objectBase.frameData;
 	const DWORD curFlags = curFrameData
 		? *reinterpret_cast<const DWORD *>(reinterpret_cast<const char *>(curFrameData) + 0x4C)
 		: 0u;
-	if (chr.objectBase.actionBlockId >= 1 && (curFlags & 0x20u) != 0)
-		return 0;
 
 	const int poseDur = static_cast<int>(chr.objectBase.animationSubFrameMax);
 	const int poseElapsed = static_cast<int>(chr.objectBase.animationSubFrame);
-	int remaining = (poseDur > poseElapsed) ? (poseDur - poseElapsed) : 0;
-	int blockId = static_cast<int>(chr.objectBase.actionBlockId);
+	int curBlockRem = (poseDur > poseElapsed) ? (poseDur - poseElapsed) : 0;
 
 	const auto *curBegin = *reinterpret_cast<const char *const *>(seqBytes + 0x04);
 	const auto *curEnd = *reinterpret_cast<const char *const *>(seqBytes + 0x08);
+	if (act == SokuLib::ACTION_GROUNDDASH_RECOVERY) {
+		if ((curFlags & 0x20u) != 0)
+			return 0;
+		int rem = curBlockRem;
+		if (curBegin != nullptr && curEnd != nullptr && curEnd >= curBegin) {
+			const size_t poseCount = static_cast<size_t>(curEnd - curBegin) / 0xA8u;
+			const size_t curPose = static_cast<size_t>(chr.objectBase.animationCounter);
+			for (size_t p = curPose + 1; p < poseCount; ++p) {
+				const char *posePtr = curBegin + p * 0xA8u;
+				const DWORD flags = *reinterpret_cast<const DWORD *>(posePtr + 0x4Cu);
+				if ((flags & 0x20u) != 0)
+					return rem;
+				const short dur = *reinterpret_cast<const short *>(posePtr + 0x08u);
+				if (dur > 0)
+					rem += static_cast<int>(dur);
+			}
+		}
+		return rem;
+	}
+
+	if (act == static_cast<SokuLib::Action>(205)) {
+		return getRemainingActionFrames(chr);
+	}
+
+	if (act == SokuLib::ACTION_BE6) {
+		if (chr.objectBase.actionBlockId >= 1 && (curFlags & 0x20u) != 0)
+			return 0;
+		const int counter = static_cast<int>(*reinterpret_cast<const short *>(reinterpret_cast<const char *>(&chr) + 0x7D0));
+		const int threshold = getBe6MinDashThreshold(chrId);
+		// Utsuho's ACTION_GROUNDDASH_RECOVERY starts with 6F of 0x411 (guardable only) before 0x431 (cancellable)
+		const int extraPostDash = (chrId == SokuLib::CHARACTER_UTSUHO) ? 6 : 0;
+		const bool inStartupBlock =
+			(chr.objectBase.actionBlockId == 0) ||
+			((chrId == SokuLib::CHARACTER_SAKUYA || chrId == SokuLib::CHARACTER_TENSHI) && chr.objectBase.actionBlockId == 2) ||
+			(chrId == SokuLib::CHARACTER_REMILIA && chr.objectBase.actionBlockId == 4);
+		if (inStartupBlock) {
+			int rem = curBlockRem;
+			if (curBegin != nullptr && curEnd != nullptr && curEnd >= curBegin) {
+				const size_t poseCount = static_cast<size_t>(curEnd - curBegin) / 0xA8u;
+				const size_t curPose = static_cast<size_t>(chr.objectBase.animationCounter);
+				for (size_t p = curPose + 1; p < poseCount; ++p) {
+					const short dur = *reinterpret_cast<const short *>(curBegin + p * 0xA8u + 0x08u);
+					if (dur > 0)
+						rem += static_cast<int>(dur);
+				}
+			}
+			int dashRem = threshold - counter;
+			// Reimu increments +0x7D0 once during blk=0 pose 3 before entering blk=1
+			if (chrId == SokuLib::CHARACTER_REIMU && counter == 0 && dashRem > 0)
+				--dashRem;
+			if (dashRem < 0)
+				dashRem = 0;
+			return rem + dashRem + extraPostDash;
+		}
+		int dashRem = threshold - counter;
+		if (dashRem < 0)
+			dashRem = 0;
+		return dashRem + extraPostDash;
+	}
+
+	if (act == SokuLib::ACTION_BE4) {
+		if (chrId == SokuLib::CHARACTER_SUIKA) {
+			constexpr int kSuikaBe4StopDur = 14; // Suika act=205 total duration (2+3+3+3+3)
+			if (chr.objectBase.actionBlockId == 0) {
+				int rem = curBlockRem;
+				if (curBegin != nullptr && curEnd != nullptr && curEnd >= curBegin) {
+					const size_t poseCount = static_cast<size_t>(curEnd - curBegin) / 0xA8u;
+					const size_t curPose = static_cast<size_t>(chr.objectBase.animationCounter);
+					for (size_t p = curPose + 1; p < poseCount; ++p) {
+						const short dur = *reinterpret_cast<const short *>(curBegin + p * 0xA8u + 0x08u);
+						if (dur > 0)
+							rem += static_cast<int>(dur);
+					}
+				}
+				return rem + 10 + kSuikaBe4StopDur;
+			}
+			const int counter = static_cast<int>(*reinterpret_cast<const short *>(reinterpret_cast<const char *>(&chr) + 0x7D0));
+			int dashRem = 10 - counter;
+			if (dashRem < 0)
+				dashRem = 0;
+			return dashRem + kSuikaBe4StopDur;
+		}
+
+		// Check if currently in the final grounded landing block (no following block)
+		const auto *nextSeqCheck = *reinterpret_cast<const char *const *>(seqBytes + 0x1C);
+		const bool hasNextBlock =
+			(nextSeqCheck != nullptr && nextSeqCheck != seqBytes &&
+			 *reinterpret_cast<const char *const *>(nextSeqCheck + 0x18) != nullptr);
+		if (!hasNextBlock)
+			return getRemainingActionFrames(chr);
+
+		// Find the final landing recovery block duration
+		const char *lastSeq = seqBytes;
+		const char *walkSeq = nextSeqCheck;
+		int walkSteps = 0;
+		while (walkSeq != nullptr && walkSeq != seqBytes && walkSteps < 32) {
+			const auto *prevPtr = *reinterpret_cast<const char *const *>(walkSeq + 0x18);
+			if (prevPtr == nullptr)
+				break;
+			lastSeq = walkSeq;
+			walkSeq = *reinterpret_cast<const char *const *>(walkSeq + 0x1C);
+			++walkSteps;
+		}
+		int finalBlockDur = 0;
+		const auto *fBegin = *reinterpret_cast<const char *const *>(lastSeq + 0x04);
+		const auto *fEnd = *reinterpret_cast<const char *const *>(lastSeq + 0x08);
+		if (fBegin != nullptr && fEnd != nullptr && fEnd >= fBegin) {
+			const size_t fCount = static_cast<size_t>(fEnd - fBegin) / 0xA8u;
+			for (size_t p = 0; p < fCount; ++p) {
+				const short dur = *reinterpret_cast<const short *>(fBegin + p * 0xA8u + 0x08u);
+				if (dur > 0)
+					finalBlockDur += static_cast<int>(dur);
+			}
+		}
+
+		if (chr.objectBase.position.y > 0.0f || chr.objectBase.speed.y > 0.0f) {
+			float simY = chr.objectBase.position.y;
+			float simVy = chr.objectBase.speed.y;
+			int airFrames = 0;
+			while (airFrames < 60 && (simY > 0.0f || simVy > 0.0f)) {
+				simVy -= 0.5f;
+				simY += simVy;
+				++airFrames;
+			}
+			return airFrames + finalBlockDur;
+		}
+
+		// Still in ground startup block before backstep hop launch
+		int rem = curBlockRem;
+		if (curBegin != nullptr && curEnd != nullptr && curEnd >= curBegin) {
+			const size_t poseCount = static_cast<size_t>(curEnd - curBegin) / 0xA8u;
+			const size_t curPose = static_cast<size_t>(chr.objectBase.animationCounter);
+			for (size_t p = curPose + 1; p < poseCount; ++p) {
+				const short dur = *reinterpret_cast<const short *>(curBegin + p * 0xA8u + 0x08u);
+				if (dur > 0)
+					rem += static_cast<int>(dur);
+			}
+		}
+		return rem + 16 + finalBlockDur;
+	}
+
+	if (chr.objectBase.actionBlockId >= 1 && (curFlags & 0x20u) != 0)
+		return 0;
+
+	int remaining = curBlockRem;
+	int blockId = static_cast<int>(chr.objectBase.actionBlockId);
+
 	if (curBegin != nullptr && curEnd != nullptr && curEnd >= curBegin) {
 		const size_t poseCount = static_cast<size_t>(curEnd - curBegin) / 0xA8u;
 		const size_t curPose = static_cast<size_t>(chr.objectBase.animationCounter);
@@ -8003,10 +8193,16 @@ void __fastcall HookedCharPostUpdate(SokuLib::CharacterManager *This)
 			 act == SokuLib::ACTION_NEUTRAL_TECH);
 		const bool inGrdHit = isGroundHitstunAction(act) && (This->objectBase.position.y <= 0.0f);
 		const bool inBe = isBorderEscapeAction(act);
+		const bool inBeFollowup = isGroundBeFollowupAction(act);
 		const DWORD fFlags = This->objectBase.frameData
 			? *reinterpret_cast<const DWORD *>(reinterpret_cast<const char *>(This->objectBase.frameData) + 0x4C)
 			: 0u;
-		const bool beNowActionable = !inBe || (This->objectBase.actionBlockId >= 1 && (fFlags & 0x20u) != 0);
+		bool beNowActionable = true;
+		if (inBe) {
+			beNowActionable = (This->objectBase.actionBlockId >= 1 && (fFlags & 0x20u) != 0);
+		} else if (inBeFollowup) {
+			beNowActionable = (act == SokuLib::ACTION_GROUNDDASH_RECOVERY) && ((fFlags & 0x20u) != 0);
+		}
 
 		bool stillInStun = false;
 		bool cancelPre = false;
@@ -8554,6 +8750,7 @@ void __fastcall HookedCharPostUpdate(SokuLib::CharacterManager *This)
 					g_postBePreMacroCounting = false;
 					g_postBePreMacroDelayRemaining = 0;
 					g_postBeIsAir = inAirBe;
+					g_postBeSourceAction = postAction;
 				}
 			}
 			if (g_postBeArmed) {
@@ -8561,9 +8758,19 @@ void __fastcall HookedCharPostUpdate(SokuLib::CharacterManager *This)
 				if (activeBeMode == AFTER_BE_NONE) {
 					resetPostBeReversalState();
 				} else {
+					const bool isDashGroundBe =
+						!g_postBeIsAir && isGroundDashBorderEscapeAction(g_postBeSourceAction);
+					const bool inGroundBeFollowup =
+						isDashGroundBe && isGroundBeFollowupAction(postAction);
+					const bool inBeOrFollowup = inBorderEscape || inGroundBeFollowup;
+
 					const auto *beFrameData = This->objectBase.frameData;
 					const DWORD beFrameFlags = beFrameData
 						? *reinterpret_cast<const DWORD *>(reinterpret_cast<const char *>(beFrameData) + 0x4C)
+						: 0u;
+					const auto *beSeqReader = This->objectBase.frameDataReader;
+					const unsigned short curActionLock = beSeqReader
+						? *reinterpret_cast<const unsigned short *>(reinterpret_cast<const char *>(beSeqReader) + 0x12)
 						: 0u;
 					const bool isAirMove =
 						(activeBeMode >= AFTER_BE_FLY_1 && activeBeMode <= AFTER_BE_BACK_AIRDASH);
@@ -8574,8 +8781,37 @@ void __fastcall HookedCharPostUpdate(SokuLib::CharacterManager *This)
 					const bool airHeightOk =
 						!isAirMove || !(This->objectBase.speed.y > 0.0f && This->objectBase.position.y <= 100.0f);
 
+					auto isGroundedBeCancelReady = [&](bool allowBlockZero) -> bool {
+						if (!allowBlockZero && This->objectBase.actionBlockId < 1)
+							return false;
+						if (activeBeMode == AFTER_BE_GUARD)
+							return (beFrameFlags & 0x10u) != 0;
+						if (activeBeMode == AFTER_BE_FWD_AIRDASH || activeBeMode == AFTER_BE_FLY_6)
+							return (beFrameFlags & 0x20u) != 0 && curActionLock <= 5 &&
+								postAction != SokuLib::ACTION_GROUNDDASH_RECOVERY;
+						if (activeBeMode == AFTER_BE_BACK_AIRDASH || activeBeMode == AFTER_BE_FLY_4)
+							return ((beFrameFlags & 0x20u) != 0 && curActionLock <= 5) ||
+								(beFrameFlags & 0x200000u) != 0;
+						if (activeBeMode >= AFTER_BE_FLY_7 && activeBeMode <= AFTER_BE_FLY_9)
+							return ((beFrameFlags & 0x20u) != 0 && curActionLock <= 9) ||
+								(beFrameFlags & 0x200000u) != 0;
+						if (activeBeMode >= AFTER_BE_FLY_1 && activeBeMode <= AFTER_BE_FLY_3)
+							return (beFrameFlags & 0x20u) != 0 && curActionLock <= 5;
+						return (beFrameFlags & 0x20u) != 0;
+					};
+
 					bool beActionable = false;
-					if (inBorderEscape) {
+					if (isDashGroundBe) {
+						if (inBorderEscape) {
+							beActionable = isGroundedBeCancelReady(false);
+						} else if (inGroundBeFollowup) {
+							beActionable = isGroundedBeCancelReady(true);
+						} else if (isGroundedRecoverable) {
+							beActionable = true;
+						} else if (isAirRecoverable) {
+							beActionable = airHeightOk;
+						}
+					} else if (inBorderEscape) {
 						if (This->objectBase.actionBlockId >= 1) {
 							if (isAirMove)
 								beActionable = ((beFrameFlags & (0x20u | 0x200000u)) != 0) && airHeightOk;
@@ -8591,7 +8827,7 @@ void __fastcall HookedCharPostUpdate(SokuLib::CharacterManager *This)
 					}
 
 					if (isBeMacro && g_postBePreMacroCounting) {
-						if (inBorderEscape || isAirRecoverable || isGroundedRecoverable) {
+						if (inBeOrFollowup || isAirRecoverable || isGroundedRecoverable) {
 							if (canActThisFrame) {
 								if (g_postBePreMacroDelayRemaining > 0) {
 									--g_postBePreMacroDelayRemaining;
@@ -8603,8 +8839,9 @@ void __fastcall HookedCharPostUpdate(SokuLib::CharacterManager *This)
 									g_postBeDelayRemaining = 0;
 									g_postBePreMacroCounting = false;
 									g_postBePreMacroDelayRemaining = 0;
+									g_postBeSourceAction = SokuLib::ACTION_IDLE;
 									g_postBeFiredForCurrentBe = inBorderEscape;
-									if (inBorderEscape && !beActionable) {
+									if (inBeOrFollowup && !beActionable) {
 										const int curBeRem = getRemainingBorderEscapeFrames(*This);
 										startedPreRecoveryThisFrame = startPreRecoveryMacro(
 											*This, activeBeMode == AFTER_BE_RANDOM_MACRO, PreRecoverySource::AfterBe, curBeRem);
@@ -8618,7 +8855,7 @@ void __fastcall HookedCharPostUpdate(SokuLib::CharacterManager *This)
 						} else {
 							resetPostBeReversalState();
 						}
-					} else if (isBeMacro && inBorderEscape && macroLeadFrames > 0) {
+					} else if (isBeMacro && inBeOrFollowup && macroLeadFrames > 0) {
 						const int rem = getRemainingBorderEscapeFrames(*This);
 						if (canActThisFrame && rem >= 0 && rem <= macroLeadFrames) {
 							const int delay = getConfiguredAfterGuardDelay();
@@ -8633,7 +8870,8 @@ void __fastcall HookedCharPostUpdate(SokuLib::CharacterManager *This)
 								g_postBeDelayRemaining = 0;
 								g_postBePreMacroCounting = false;
 								g_postBePreMacroDelayRemaining = 0;
-								g_postBeFiredForCurrentBe = true;
+								g_postBeSourceAction = SokuLib::ACTION_IDLE;
+								g_postBeFiredForCurrentBe = inBorderEscape;
 								if (!beActionable) {
 									startedPreRecoveryThisFrame = startPreRecoveryMacro(
 										*This, activeBeMode == AFTER_BE_RANDOM_MACRO, PreRecoverySource::AfterBe, rem);
@@ -8657,13 +8895,14 @@ void __fastcall HookedCharPostUpdate(SokuLib::CharacterManager *This)
 								g_postBeDelayRemaining = 0;
 								g_postBePreMacroCounting = false;
 								g_postBePreMacroDelayRemaining = 0;
+								g_postBeSourceAction = SokuLib::ACTION_IDLE;
 								g_postBeFiredForCurrentBe = inBorderEscape;
 								triggeredAfterBeMode = activeBeMode;
 							}
 						} else if (g_postBeCounting) {
 							suppressDummyAutoAction = true;
 						}
-					} else if (!inBorderEscape && !isAirRecoverable) {
+					} else if (!inBeOrFollowup && !isAirRecoverable) {
 						resetPostBeReversalState();
 					}
 				}
