@@ -130,10 +130,12 @@ constexpr const char kWakeupReversal3ShiftJIS[]   = "\x8B\x4E\x82\xAB\x8F\xE3\x8
 constexpr const char kWakeupStartLabelShiftJIS[]  = "\x8B\x4E\x82\xAB\x8F\xE3\x82\xAA\x82\xE8\x8A\x4A\x8E\x6E";
 constexpr const char kAfterHitShiftJIS[]          = "\x83\x71\x83\x62\x83\x67\x8C\xE3";
 constexpr const char kGuardOptionShiftJIS[]       = "\x83\x4B\x81\x5B\x83\x68";
+constexpr const char kChickenGuardOptionShiftJIS[] = "\x83\x60\x83\x4C\x83\x93\x83\x4B\x81\x5B\x83\x68";
 constexpr const char kGuardTimeShiftJIS[]         = "\x83\x4B\x81\x5B\x83\x68\x8E\x9E\x8A\xD4";
 constexpr const char kTalismanShiftJIS[]          = "\x97\xEC\x8C\x82";
 constexpr const char kUseCardShiftJIS[]           = "\x83\x4A\x81\x5B\x83\x68\x8E\x67\x97\x70";
 constexpr const char kJumpShiftJIS[]              = "\x83\x57\x83\x83\x83\x93\x83\x76";
+constexpr const char kNormalJumpShiftJIS[]        = "\x92\xCA\x8F\xED\x83\x57\x83\x83\x83\x93\x83\x76";
 constexpr const char kBackJumpShiftJIS[]          = "\x8C\xE3\x82\xEB\x83\x57\x83\x83\x83\x93\x83\x76";
 constexpr const char kBackHighJumpShiftJIS[]      = "\x8C\xE3\x82\xEB\x83\x6E\x83\x43\x83\x57\x83\x83\x83\x93\x83\x76";
 constexpr const char kFwdJumpShiftJIS[]           = "\x91\x4F\x83\x57\x83\x83\x83\x93\x83\x76";
@@ -270,10 +272,23 @@ constexpr const char *kBoolOptionsShiftJIS[] = {
 	kEnabledShiftJIS,
 };
 
-constexpr const char *kHighJumpOptionsShiftJIS[] = {
+enum AutoJumpMode : int {
+	AUTO_JUMP_DISABLED = 0,
+	AUTO_JUMP_FWD = 1,
+	AUTO_JUMP_NEUTRAL = 2,
+	AUTO_JUMP_BACK = 3,
+	AUTO_JUMP_FWD_HIGH = 4,
+	AUTO_JUMP_NEUTRAL_HIGH = 5,
+	AUTO_JUMP_BACK_HIGH = 6,
+};
+
+constexpr const char *kAutoJumpOptionsShiftJIS[] = {
 	kDisabledShiftJIS,
-	kEnabledShiftJIS,
+	kFwdJumpShiftJIS,
+	kNormalJumpShiftJIS,
+	kBackJumpShiftJIS,
 	kFwdHighJumpShiftJIS,
+	kHighJumpShiftJIS,
 	kBackHighJumpShiftJIS,
 };
 
@@ -467,8 +482,9 @@ enum AfterGuardMode : int {
 	AFTER_GUARD_DASH = 19,
 	AFTER_GUARD_BACKSTEP = 20,
 	AFTER_GUARD_GUARD = 21,
-	AFTER_GUARD_MACRO = 22,
-	AFTER_GUARD_RANDOM_MACRO = 23,
+	AFTER_GUARD_CHICKEN_GUARD = 22,
+	AFTER_GUARD_MACRO = 23,
+	AFTER_GUARD_RANDOM_MACRO = 24,
 };
 
 constexpr const char *kAfterGuardOptionsShiftJIS[] = {
@@ -494,6 +510,7 @@ constexpr const char *kAfterGuardOptionsShiftJIS[] = {
 	kDashShiftJIS,
 	kBackstepShiftJIS,
 	kGuardOptionShiftJIS,
+	kChickenGuardOptionShiftJIS,
 	kMacroOptionShiftJIS,
 	kRandomMacroOptionShiftJIS,
 };
@@ -522,6 +539,7 @@ constexpr const char *kAfterGuardSlotOptionsShiftJIS[] = {
 	kDashShiftJIS,
 	kBackstepShiftJIS,
 	kGuardOptionShiftJIS,
+	kChickenGuardOptionShiftJIS,
 	kMacroOptionShiftJIS,
 	kRandomMacroOptionShiftJIS,
 };
@@ -706,7 +724,7 @@ constexpr MenuPageSpec kGuardWakeupPageSpec = {
 		makeNumInputItem(kHp1PShiftJIS, kNumInputHp1P),
 		makeNumInputItem(kHp2PShiftJIS, kNumInputHp2P),
 		makeOptionsItem(kAutoRecoverHpShiftJIS, kOnOffOptionsShiftJIS, 2, 1),
-		makeOptionsItem(kHighJumpShiftJIS, kHighJumpOptionsShiftJIS, 4, 0),
+		makeOptionsItem(kJumpShiftJIS, kAutoJumpOptionsShiftJIS, static_cast<int>(sizeof(kAutoJumpOptionsShiftJIS) / sizeof(kAutoJumpOptionsShiftJIS[0])), 0),
 		makeOptionsItem(kGuardBackWalkShiftJIS, kGuardBackWalkOptionsShiftJIS, 2, 0),
 		makeOptionsItem(kGuardDirRandomShiftJIS, kOnOffOptionsShiftJIS, 2, 0),
 		makeOptionsItem(kDefaultCrouchGuardShiftJIS, kOnOffOptionsShiftJIS, 2, 0),
@@ -933,8 +951,19 @@ void resetPostBeReversalState();
 void resetWakeupReversalState();
 void resetPostHitReversalState();
 int g_timedGuardFrames = 0;
+bool g_chickenGuardActive = false;
+bool g_chickenGuardAirborneSeen = false;
+int g_chickenGuardLaunchTimeout = 0;
 bool g_backWalkApplied = false;
+bool g_autoJumpApplied = false;
 bool g_postGuardCleanupNextFrame = false;
+
+void resetChickenGuardState()
+{
+	g_chickenGuardActive = false;
+	g_chickenGuardAirborneSeen = false;
+	g_chickenGuardLaunchTimeout = 0;
+}
 std::array<bool, 2> g_charBuffDirty = {false, false};
 std::array<bool, 2> g_dropsInvulApplied = {false, false};
 
@@ -4316,7 +4345,9 @@ PracticeMenu *__fastcall PracticeMenu_OnDestruct(PracticeMenu *This, int, unsign
 	resetWakeupReversalState();
 	resetPostHitReversalState();
 	g_timedGuardFrames = 0;
+	resetChickenGuardState();
 	g_backWalkApplied = false;
+	g_autoJumpApplied = false;
 	g_postGuardCleanupNextFrame = false;
 	resetFrameAdvTracker(!isShowFrameAdvantageEnabled());
 	stopMacroPlayback();
@@ -5424,7 +5455,9 @@ SokuLib::Battle *__fastcall Battle_OnDestruct(SokuLib::Battle *This, int, char u
 	resetWakeupReversalState();
 	resetPostHitReversalState();
 	g_timedGuardFrames = 0;
+	resetChickenGuardState();
 	g_backWalkApplied = false;
+	g_autoJumpApplied = false;
 	g_postGuardCleanupNextFrame = false;
 	resetFrameAdvTracker(true);
 	resetKeyLogTracker();
@@ -5442,9 +5475,9 @@ int getConfiguredInputDelay()
 	return g_guardPageState.values[0]; // Page 1, Menu 1: 0..10 frames
 }
 
-int getConfiguredHighJumpMode()
+int getConfiguredAutoJumpMode()
 {
-	return g_guardPageState.values[4]; // Page 1, Menu 5: 0=Disabled, 1=Neutral, 2=Forward, 3=Backward
+	return g_guardPageState.values[4]; // Page 1, Menu 5: AutoJumpMode (0=Disabled..6=BackHighJump)
 }
 
 int getConfiguredGuardBackWalkMode()
@@ -5986,7 +6019,8 @@ void buildAfterGuardInput(
 		outInput.verticalAxis = -1;
 		outInput.d = 1;
 		break;
-	case 15: // Back Jump
+	case AFTER_GUARD_BACK_JUMP: // Back Jump
+	case AFTER_GUARD_CHICKEN_GUARD: // Chicken Guard (Back Jump + guard until landing)
 		outInput.horizontalAxis = -dir;
 		outInput.verticalAxis = -1;
 		break;
@@ -6844,7 +6878,9 @@ void resetPracticeToInitialPositions()
 	resetWakeupReversalState();
 	resetPostHitReversalState();
 	g_timedGuardFrames = 0;
+	resetChickenGuardState();
 	g_backWalkApplied = false;
+	g_autoJumpApplied = false;
 	stopMacroPlayback();
 	stop1PMacroPlayback();
 	resetFrameAdvTracker(true);
@@ -7660,7 +7696,9 @@ void __fastcall P2_ReadInputs(SokuLib::CharacterManager *This)
 		resetWakeupReversalState();
 		resetPostHitReversalState();
 		g_timedGuardFrames = 0;
+		resetChickenGuardState();
 		g_backWalkApplied = false;
+		g_autoJumpApplied = false;
 		stopMacroPlayback();
 		g_postGuardCleanupNextFrame = false;
 		return;
@@ -7672,6 +7710,13 @@ void __fastcall P2_ReadInputs(SokuLib::CharacterManager *This)
 	if (g_backWalkApplied) {
 		This->keyMap.horizontalAxis = 0;
 		g_backWalkApplied = false;
+	}
+
+	if (g_autoJumpApplied) {
+		This->keyMap.horizontalAxis = 0;
+		This->keyMap.verticalAxis = 0;
+		This->keyMap.d = 0;
+		g_autoJumpApplied = false;
 	}
 
 	if (g_postGuardCleanupNextFrame) {
@@ -7770,6 +7815,7 @@ void __fastcall P2_ReadInputs(SokuLib::CharacterManager *This)
 		resetWakeupReversalState();
 		resetPostHitReversalState();
 		g_timedGuardFrames = 0;
+		resetChickenGuardState();
 		stopMacroPlayback();
 	}
 
@@ -7803,6 +7849,7 @@ void __fastcall P2_ReadInputs(SokuLib::CharacterManager *This)
 		resetWakeupReversalState();
 		resetPostHitReversalState();
 		g_timedGuardFrames = 0;
+		resetChickenGuardState();
 		return;
 	}
 
@@ -7832,21 +7879,26 @@ void __fastcall P2_ReadInputs(SokuLib::CharacterManager *This)
 	if (timedGuardActive && This->keyMap.verticalAxis < 0)
 		This->keyMap.verticalAxis = 0;
 
-	const int hjMode = getConfiguredHighJumpMode();
-	if (hjMode > 0) {
-		// Do not inject High Jump while a recovery reversal or timed guard is active
-		if (reversalPending || timedGuardActive || !isGroundedActionable) {
+	const int jumpMode = getConfiguredAutoJumpMode();
+	if (jumpMode != AUTO_JUMP_DISABLED) {
+		// Do not inject continuous Jump while a recovery reversal, timed guard, or chicken guard is active
+		if (reversalPending || timedGuardActive || g_chickenGuardActive || !isGroundedActionable) {
 			This->keyMap.d = 0;
 		} else {
 			const int dir = (This->objectBase.direction >= 0) ? 1 : -1;
-			if (hjMode == 2)
+			const bool isHighJump =
+				(jumpMode == AUTO_JUMP_FWD_HIGH ||
+				 jumpMode == AUTO_JUMP_NEUTRAL_HIGH ||
+				 jumpMode == AUTO_JUMP_BACK_HIGH);
+			if (jumpMode == AUTO_JUMP_FWD || jumpMode == AUTO_JUMP_FWD_HIGH)
 				This->keyMap.horizontalAxis = dir;
-			else if (hjMode == 3)
+			else if (jumpMode == AUTO_JUMP_BACK || jumpMode == AUTO_JUMP_BACK_HIGH)
 				This->keyMap.horizontalAxis = -dir;
 			else
 				This->keyMap.horizontalAxis = 0;
 			This->keyMap.verticalAxis = -1;
-			This->keyMap.d = 1;
+			This->keyMap.d = isHighJump ? 1 : 0;
+			g_autoJumpApplied = true;
 			return;
 		}
 	}
@@ -7896,6 +7948,46 @@ void __fastcall HookedCharPostUpdate(SokuLib::CharacterManager *This)
 		This == &SokuLib::getBattleMgr().rightCharacterManager;
 
 	const int macroLeadFrames = getConfiguredMacroPlayLeadFrames();
+
+	if (isDummyP2Post && g_chickenGuardActive) {
+		const auto cgAct = This->objectBase.action;
+		const bool cgInGroundBlk =
+			(cgAct >= SokuLib::ACTION_RIGHTBLOCK_HIGH_SMALL_BLOCKSTUN &&
+			 cgAct <= SokuLib::ACTION_RIGHTBLOCK_LOW_HUGE_BLOCKSTUN) ||
+			(cgAct >= SokuLib::ACTION_WRONGBLOCK_HIGH_SMALL_BLOCKSTUN &&
+			 cgAct <= SokuLib::ACTION_WRONGBLOCK_LOW_HUGE_BLOCKSTUN);
+		const bool cgHitOrCrushed =
+			isCharHitAction(cgAct) ||
+			cgAct == SokuLib::ACTION_GROUND_CRUSHED ||
+			cgAct == SokuLib::ACTION_AIR_CRUSHED;
+		const auto *cgFd = This->objectBase.frameData;
+		const bool cgFlagAirborne = cgFd &&
+			((*reinterpret_cast<const DWORD *>(reinterpret_cast<const char *>(cgFd) + 0x4C) & 0x04u) != 0);
+		const bool cgInAir =
+			(This->objectBase.position.y > 0.0f) || cgFlagAirborne || (cgAct == SokuLib::ACTION_AIR_GUARD);
+
+		if (cgHitOrCrushed) {
+			resetChickenGuardState();
+		} else if (cgInAir) {
+			g_chickenGuardAirborneSeen = true;
+			g_chickenGuardLaunchTimeout = 0;
+		} else if (g_chickenGuardAirborneSeen) {
+			// Landed back on the ground: end chicken guard state
+			resetChickenGuardState();
+		} else if (cgInGroundBlk) {
+			// Guarded a grounded attack before leaving the ground
+			resetChickenGuardState();
+		} else {
+			const bool cgOppTimeStop =
+				(This->objectBase.opponent != nullptr && This->objectBase.opponent->timeStop > 0);
+			if (This->objectBase.hitstop == 0 && !cgOppTimeStop) {
+				if (g_chickenGuardLaunchTimeout > 0)
+					--g_chickenGuardLaunchTimeout;
+				if (g_chickenGuardLaunchTimeout <= 0)
+					resetChickenGuardState();
+			}
+		}
+	}
 
 	if (isDummyP2Post && g_macroPlaying && g_macroPlayOrigin == MacroPlayOrigin::PreRecovery) {
 		const auto act = This->objectBase.action;
@@ -8613,6 +8705,11 @@ void __fastcall HookedCharPostUpdate(SokuLib::CharacterManager *This)
 				refillInfiniteSpirit(*This);
 				applyCharacterSkillSettings(*This, 1);
 			} else {
+				if (triggeredReversalMode == AFTER_GUARD_CHICKEN_GUARD) {
+					g_chickenGuardActive = true;
+					g_chickenGuardAirborneSeen = false;
+					g_chickenGuardLaunchTimeout = 16;
+				}
 				clearInjectedP2Inputs(*This);
 				SokuLib::KeyInput injected{};
 				std::vector<unsigned short> prefixMasks;
@@ -9023,7 +9120,7 @@ int runCheckGuardWithDirection(
 
 	const bool randomGuardDir = isGuardDirRandomEnabled();
 	const bool defaultCrouchGuard = isDefaultCrouchGuardEnabled();
-	const bool timedGuardActive = isDummyP2 && (g_timedGuardFrames > 0);
+	const bool timedGuardActive = isDummyP2 && (g_timedGuardFrames > 0 || g_chickenGuardActive);
 	const bool effectiveGuardEnabled =
 		isDummyP2 && (timedGuardActive || SokuLib::practiceSettings->guard != SokuLib::GUARD_OFF);
 	const bool overrideGuardDir =
